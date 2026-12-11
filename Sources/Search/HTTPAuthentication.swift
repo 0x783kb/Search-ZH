@@ -70,16 +70,16 @@ final class HTTPAuthPrompt {
     let alert = NSAlert()
     let name = NSTextField(frame: NSRect(x: 0, y: 60, width: 260, height: 24))
     let password = NSSecureTextField(frame: NSRect(x: 0, y: 28, width: 260, height: 24))
-    let remember = NSButton(checkboxWithTitle: "Remember this sign-in", target: nil, action: nil)
+    let remember = NSButton(checkboxWithTitle: "记住这次登录", target: nil, action: nil)
 
     init(space: URLProtectionSpace, failures: Int, canRemember: Bool) {
         alert.messageText = "\(HTTPAuthSpace(space)?.origin ?? space.host) asks you to sign in"
         alert.informativeText = space.realm.map { "“\($0)”" } ?? "The site wants a name and a password."
         if failures > 0 { alert.informativeText += "\nThat wasn't accepted. Try again." }
-        alert.addButton(withTitle: "Sign In")
-        alert.addButton(withTitle: "Cancel")
-        name.placeholderString = "Name"
-        password.placeholderString = "Password"
+        alert.addButton(withTitle: "登录")
+        alert.addButton(withTitle: "取消")
+        name.placeholderString = "名称"
+        password.placeholderString = "密码"
         for field in [name, password] {
             field.cell?.usesSingleLineMode = true
             field.cell?.wraps = false

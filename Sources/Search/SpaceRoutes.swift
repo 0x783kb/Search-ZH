@@ -227,8 +227,8 @@ struct SpaceRouteList: View {
         ForEach(prefs.spaceRoutes) { route in
             Rule()
             Line(route.site, choices.first { $0.id == route.space }.map { "Opens in \($0.name)" }
-                 ?? "Its space is gone, so links open as usual") {
-                Pill("Remove") { SpaceRoutes.remove(route.site) }
+                 ?? "它的空间已不存在，链接会照常打开") {
+                Pill("移除") { SpaceRoutes.remove(route.site) }
             }
         }
         Rule()
@@ -241,25 +241,25 @@ struct SpaceRouteList: View {
                 .padding(.vertical, 6)
                 .background(Palette.wash, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .onSubmit(add)
-            Picker("Space", selection: Binding(get: { chosen ?? choices.first?.id }, set: { chosen = $0 })) {
+            Picker("空间", selection: Binding(get: { chosen ?? choices.first?.id }, set: { chosen = $0 })) {
                 ForEach(choices, id: \.id) { Text($0.name).tag(Optional($0.id)) }
             }
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-            Pill("Add", action: add)
+            Pill("添加", action: add)
                 .disabled(SpaceRoutes.site(typed) == nil)
                 .opacity(SpaceRoutes.site(typed) == nil ? 0.5 : 1)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
         Rule()
-        Line("Everything else", "Default space for links that match no site") {
+        Line("其他所有链接", "不匹配任何网站的链接所用的默认空间") {
             // A deleted space shows as Current space, which is where links go then.
-            Picker("Everything else", selection: Binding(
+            Picker("其他所有", selection: Binding(
                 get: { prefs.spaceForOtherLinks.flatMap { id in choices.contains { $0.id == id } ? id : nil } },
                 set: { prefs.spaceForOtherLinks = $0 })) {
-                Text("Current space").tag(UUID?.none)
+                Text("当前空间").tag(UUID?.none)
                 Divider()
                 ForEach(choices, id: \.id) { Text($0.name).tag(Optional($0.id)) }
             }

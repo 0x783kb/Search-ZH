@@ -19,10 +19,10 @@ struct SpreadDoor: View {
     var body: some View {
         if browser.showsSpaces && prefs.showsSpreadDoor {
             Door(icon: "rectangle.split.3x1", on: browser.spacesSpread,
-                 help: browser.spacesSpread ? "Put the spaces away" : "Every space side by side") {
+                 help: browser.spacesSpread ? "收起所有空间" : "并排显示所有空间") {
                 browser.toggleSpacesSpread()
             }
-            .accessibilityLabel("Every space side by side")
+            .accessibilityLabel("并排显示所有空间")
         }
     }
 }
@@ -780,27 +780,27 @@ private struct SpreadTray: View {
             if browser.prefs.spreadPages {
                 // Each shows its place beside the tray, in the panels' room;
                 // the one shown is picked (#1958).
-                TrayButton(icon: "square.on.square", label: "Spaces", on: shows(.spaces)) { browser.showInSpread(.spaces) }
-                TrayButton(icon: "bookmark", label: "Bookmarks", on: shows(.bookmarks)) { browser.showInSpread(.bookmarks) }
-                TrayButton(icon: "arrow.down.circle", label: "Downloads", on: shows(.downloads)) { browser.showInSpread(.downloads) }
-                TrayButton(icon: "gearshape", label: "Settings", on: shows(.settings)) { browser.showInSpread(.settings) }
-                TrayButton(icon: "clock", label: "History", on: shows(.history)) { browser.showInSpread(.history) }
-                TrayButton(icon: "archivebox", label: "Archive", on: shows(.archive)) { browser.showInSpread(.archive) }
+                TrayButton(icon: "square.on.square", label: "空间", on: shows(.spaces)) { browser.showInSpread(.spaces) }
+                TrayButton(icon: "bookmark", label: "书签", on: shows(.bookmarks)) { browser.showInSpread(.bookmarks) }
+                TrayButton(icon: "arrow.down.circle", label: "下载", on: shows(.downloads)) { browser.showInSpread(.downloads) }
+                TrayButton(icon: "gearshape", label: "设置", on: shows(.settings)) { browser.showInSpread(.settings) }
+                TrayButton(icon: "clock", label: "历史记录", on: shows(.history)) { browser.showInSpread(.history) }
+                TrayButton(icon: "archivebox", label: "归档", on: shows(.archive)) { browser.showInSpread(.archive) }
             } else {
                 // The panels are the spaces, so it is the one picked; a click
                 // is the spaces' menu, as the space's button at the foot gives.
-                TrayButton(icon: "square.on.square", label: "Spaces", on: true) { SpaceMenu.show(for: browser) }
-                TrayButton(icon: "bookmark", label: "Bookmarks") { open(.bookmarks) }
-                TrayButton(icon: "arrow.down.circle", label: "Downloads") { open(.downloads) }
-                TrayButton(icon: "gearshape", label: "Settings") { open(.settings) }
-                TrayButton(icon: "clock", label: "History") { open(.history) }
-                TrayButton(icon: "archivebox", label: "Archive") { open(.archive) }
+                TrayButton(icon: "square.on.square", label: "空间", on: true) { SpaceMenu.show(for: browser) }
+                TrayButton(icon: "bookmark", label: "书签") { open(.bookmarks) }
+                TrayButton(icon: "arrow.down.circle", label: "下载") { open(.downloads) }
+                TrayButton(icon: "gearshape", label: "设置") { open(.settings) }
+                TrayButton(icon: "clock", label: "历史记录") { open(.history) }
+                TrayButton(icon: "archivebox", label: "归档") { open(.archive) }
             }
             Spacer(minLength: 0)
-            Door(icon: "rectangle.split.3x1", on: true, help: "Put the spaces away") {
+            Door(icon: "rectangle.split.3x1", on: true, help: "收起所有空间") {
                 browser.toggleSpacesSpread()
             }
-            .accessibilityLabel("Put the spaces away")
+            .accessibilityLabel("收起所有空间")
             // Where the column's foot has it, 10 in from the window's edge
             // and 10 up, not centred in the tray: the button stays put as
             // the panels come and go.
@@ -986,7 +986,7 @@ private struct SpreadPanel: View {
                         tabRow(tab, active: row.active)
                     }
                     if tabs.isEmpty && groups.isEmpty {
-                        Text("No tabs")
+                        Text("无标签页")
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.muted)
                             .padding(.horizontal, 8)
@@ -1053,7 +1053,7 @@ extension SpreadPanel {
                 Image(systemName: "plus")
                     .font(.system(size: 10, weight: .semibold))
                     .frame(width: 15)
-                Text("Add new Group")
+                Text("添加新分组")
                     .font(.system(size: 12))
                 Spacer(minLength: 0)
             }
@@ -1066,7 +1066,7 @@ extension SpreadPanel {
         .opacity(hoveringPanel ? 1 : 0)
         .allowsHitTesting(hoveringPanel)
         .animation(Motion.quick, value: hoveringPanel)
-        .help("A new group, for tabs to be dragged into")
+        .help("新分组，可把标签页拖进去")
     }
 
     /// The space's icon and name: a click on either goes there; a
@@ -1079,9 +1079,9 @@ extension SpreadPanel {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Double-click to pick another icon")
-            .accessibilityLabel("\(space.name)’s icon")
-            .accessibilityAction(named: "Pick Icon") { pickIcon() }
+            .help("双击以选择其他图标")
+            .accessibilityLabel("「\(space.name)」的图标")
+            .accessibilityAction(named: "选择图标") { pickIcon() }
             Button { click(double: rename) } label: {
                 HStack(spacing: 6) {
                     Text(space.name)
@@ -1094,7 +1094,7 @@ extension SpreadPanel {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Go to \(space.name) — double-click to rename it")
+            .help("前往「\(space.name)」—— 双击可重命名")
             .accessibilityAction(named: "Rename") { rename() }
         }
         .padding(.horizontal, 8)
@@ -1142,7 +1142,7 @@ extension SpreadPanel {
                 .onSubmit(keep)
                 .onExitCommand { draft = nil }
                 .onChange(of: typing) { _, now in if !now { keep() } }
-                .accessibilityLabel("Space name")
+                .accessibilityLabel("空间名称")
             here
         }
         .padding(.horizontal, 8)
@@ -1161,7 +1161,7 @@ extension SpreadPanel {
 
     @ViewBuilder private var here: some View {
         if space.id == browser.spaceID {
-            Text("Here")
+            Text("此处")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(Palette.muted)
         }
@@ -1198,7 +1198,7 @@ private struct SpreadGroupHeading: View {
         Group {
             if renaming == group.id {
                 line {
-                    TextField("Group name", text: $draft)
+                    TextField("组名称", text: $draft)
                         .textFieldStyle(.plain)
                         .font(.system(size: 11, weight: .semibold))
                         .focused($typing)
@@ -1209,7 +1209,7 @@ private struct SpreadGroupHeading: View {
                             draft = group.name
                             typing = true
                         }
-                        .accessibilityLabel("Group name")
+                        .accessibilityLabel("组名称")
                 }
                 .background(Palette.ground, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             } else {
@@ -1325,8 +1325,8 @@ private struct SpreadRow: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, 1)
-                .help("Close Tab")
-                .accessibilityLabel("Close \(tab.label)")
+                .help("关闭标签页")
+                .accessibilityLabel("关闭 \(tab.label)")
                 .transition(.opacity)
             }
         }
@@ -1334,6 +1334,6 @@ private struct SpreadRow: View {
         .animation(Motion.quick, value: hovering)
         .help(tab.label)
         .accessibilityAddTraits(live ? .isSelected : [])
-        .accessibilityAction(named: "Close Tab") { close?() }
+        .accessibilityAction(named: "关闭标签页") { close?() }
     }
 }

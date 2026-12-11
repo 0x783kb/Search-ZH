@@ -261,10 +261,10 @@ struct PinPreviewCard: View {
                     }
                     if let unread {
                         Text("·")
-                        Text("\(unread) unread").foregroundStyle(Palette.ink)
+                        Text("\(unread) 条未读").foregroundStyle(Palette.ink)
                     } else if tab.asleep {
                         Text("·")
-                        Text("Asleep")
+                        Text("已休眠")
                     }
                 }
                 .font(.system(size: 11))

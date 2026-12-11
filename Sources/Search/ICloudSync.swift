@@ -795,11 +795,11 @@ final class ICloudSync: ObservableObject {
     nonisolated static func line(_ account: Account) -> String? {
         switch account {
         case .signedIn, .unknown: return nil
-        case .signedOut: return "Sign in to iCloud in System Settings"
-        case .offForSearch: return "Turn on iCloud for Search in System Settings › Apple Account › iCloud"
-        case .restricted: return "iCloud is restricted on this Mac"
-        case .needsAttention: return "Your Apple Account needs attention in System Settings"
-        case .unreachable: return "Couldn't reach iCloud. Trying again."
+        case .signedOut: return "在系统设置里登录 iCloud"
+        case .offForSearch: return "在「系统设置 › Apple 账户 › iCloud」里为 Search 打开 iCloud"
+        case .restricted: return "这台 Mac 上 iCloud 被限制使用"
+        case .needsAttention: return "你的 Apple 账户需要在系统设置里处理"
+        case .unreachable: return "连不上 iCloud，正在重试。"
         }
     }
 
@@ -1641,7 +1641,7 @@ final class ICloudSync: ObservableObject {
         for (_, device) in devices {
             for page in device.tabs where page.title.lowercased().contains(words) || page.url.lowercased().contains(words) {
                 guard let url = URL(string: page.url) else { continue }
-                out.append(Suggestion(key: Address.editable(url), title: "On \(ICloudSync.title(device))", url: url, kind: .elsewhere))
+                out.append(Suggestion(key: Address.editable(url), title: "在 \(ICloudSync.title(device)) 上", url: url, kind: .elsewhere))
                 if out.count == limit { return out }
             }
         }
@@ -1694,10 +1694,10 @@ final class ICloudSync: ObservableObject {
     nonisolated static func say(_ error: Error) -> String {
         guard let error = error as? CKError else { return error.localizedDescription }
         switch error.code {
-        case .notAuthenticated: return "Sign in to iCloud in System Settings to sync"
-        case .quotaExceeded: return "Your iCloud is full"
-        case .limitExceeded: return "Too big for iCloud to take in one piece"
-        case .networkFailure, .networkUnavailable: return "Offline. Sync carries on when you're back"
+        case .notAuthenticated: return "在系统设置里登录 iCloud 才能同步"
+        case .quotaExceeded: return "你的 iCloud 满了"
+        case .limitExceeded: return "太大，iCloud 一次收不下"
+        case .networkFailure, .networkUnavailable: return "离线。恢复连接后继续同步"
         default: return error.localizedDescription
         }
     }

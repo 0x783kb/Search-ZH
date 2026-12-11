@@ -1104,8 +1104,8 @@ final class PaneDivider: NSView {
     /// may be folded away.
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
-        let all = (stage?.pageCount ?? 2) > 2 ? "Close All" : "Close Both"
-        for (title, action) in [("Swap Pages", PaneStage.Action.swap), ("Even Out", .even),
+        let all = (stage?.pageCount ?? 2) > 2 ? "关闭全部" : "关闭两侧"
+        for (title, action) in [("交换页面", PaneStage.Action.swap), ("平均分配", .even),
                                 ("Separate", .separate), (all, .closeBoth)] {
             let item = NSMenuItem(title: title, action: #selector(chose(_:)), keyEquivalent: "")
             item.target = self
@@ -1125,7 +1125,7 @@ final class PaneDivider: NSView {
 
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .splitter }
-    override func accessibilityLabel() -> String? { "Divider between the pages" }
+    override func accessibilityLabel() -> String? { "页面之间的分隔条" }
     override func accessibilityValue() -> Any? { Int(((stage?.currentShare(at: parts) ?? 0.5) * 100).rounded()) }
     override func accessibilityPerformIncrement() -> Bool {
         stage.map { $0.setShare($0.currentShare(at: parts) + 0.05, at: parts) } != nil

@@ -14,10 +14,10 @@ struct CaptivePortalBar: View {
                     Image(systemName: "wifi.exclamationmark")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Palette.muted)
-                    Text("Wi-Fi sign-in required")
+                    Text("需要 Wi-Fi 登录")
                         .font(.system(size: 12.5))
                         .foregroundStyle(Palette.ink)
-                    Button("Open Login Page") { portal.openPortal(in: browser) }
+                    Button("打开登录页面") { portal.openPortal(in: browser) }
                         .buttonStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.ground)
@@ -32,7 +32,7 @@ struct CaptivePortalBar: View {
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .help("Dismiss")
+                    .help("关闭")
                 }
                 .padding(.leading, 16)
                 .padding(.trailing, 10)

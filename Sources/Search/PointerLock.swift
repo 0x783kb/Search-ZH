@@ -11,7 +11,7 @@ import WebKit
 // agent's tab, and only right after a real click or key in that page (the
 // page's own trusted input, PopupGesture) — a page can't take the pointer
 // from someone just moving across it. While it is held a pill over the page
-// says "Press Esc to show your pointer" for a few seconds; Escape always
+// says "按 Esc 显示指针" for a few seconds; Escape always
 // reaches the page then, ahead of Search's own Escape jobs, and WebKit lets
 // the pointer go on it (WebCore unlocks on Escape itself).
 //
@@ -171,21 +171,21 @@ private final class PointerLockPanel: NSPanel {
     }
 }
 
-/// "Press Esc to show your pointer", the key as a key, light on dark
+/// "按 Esc 显示指针", the key as a key, light on dark
 /// whatever the page is.
 private struct PointerLockHint: View {
-    static let words = "Press Esc to show your pointer"
+    static let words = "按 Esc 显示指针"
 
     var body: some View {
         HStack(spacing: 6) {
-            Text("Press")
+            Text("按")
             Text("Esc")
                 .font(.system(size: 12, weight: .semibold))
                 .padding(.horizontal, 6)
                 .frame(height: 20)
                 .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
-            Text("to show your pointer")
+            Text("以显示指针")
         }
         .font(.system(size: 14, weight: .medium))
         .foregroundStyle(Color.white)

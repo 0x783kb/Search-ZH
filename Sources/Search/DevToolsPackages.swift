@@ -234,13 +234,13 @@ final class DevToolsPackages: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .missing: "The package's files are missing."
-            case .hash: "The package isn't the one the feed lists."
-            case .signature: "The package's signature doesn't hold up."
-            case .searchTooOld: "This package needs a newer Search. Update Search."
-            case .packageTooOld: "This package is too old for this Search. Update the package."
-            case .notAPackage: "This isn't a developer tools package."
-            case .layout: "The download isn't laid out as a package should be."
+            case .missing: "该包的文件缺失。"
+            case .hash: "该包与源列表中的不是同一个。"
+            case .signature: "该包的签名校验未通过。"
+            case .searchTooOld: "此包需要更新版本的 Search。请更新 Search。"
+            case .packageTooOld: "此包对当前 Search 而言太旧。请更新该包。"
+            case .notAPackage: "这不是开发者工具包。"
+            case .layout: "下载内容的结构不符合包的要求。"
             }
         }
     }
@@ -505,7 +505,7 @@ final class DevToolsPackages: ObservableObject {
             // (Updater.overridden), as the feed itself; the package is still
             // checked by hash and by the release signature rules.
             guard scheme == "https" || (scheme == "http" && Updater.overridden) else {
-                throw AIDownload.Failure("Not a secure address.")
+                throw AIDownload.Failure("不是安全的地址。")
             }
             let configuration = URLSessionConfiguration.ephemeral
             configuration.httpCookieStorage = nil
@@ -524,7 +524,7 @@ final class DevToolsPackages: ObservableObject {
         let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? -1
         let hash = try await Task.detached(priority: .utility) { try digest(file) }.value
         guard size == offer.size, hash == offer.sha256 else {
-            throw AIDownload.Failure("What arrived isn't what the feed lists, so it was deleted.")
+            throw AIDownload.Failure("收到的内容与源列表不符，已删除。")
         }
         return file
     }
@@ -536,11 +536,11 @@ final class DevToolsPackages: ObservableObject {
         let (bytes, response) = try await session.bytes(from: url)
         guard (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false else {
             bytes.task.cancel()
-            throw AIDownload.Failure("The download was refused.")
+            throw AIDownload.Failure("下载被拒绝。")
         }
-        let tooBig = AIDownload.Failure("What arrived isn't what the feed lists, so it was deleted.")
+        let tooBig = AIDownload.Failure("收到的内容与源列表不符，已删除。")
         if response.expectedContentLength > limit { bytes.task.cancel(); throw tooBig }
-        guard FileManager.default.createFile(atPath: file.path, contents: nil) else { throw AIDownload.Failure("The package couldn't be saved.") }
+        guard FileManager.default.createFile(atPath: file.path, contents: nil) else { throw AIDownload.Failure("该包无法保存。") }
         let handle = try FileHandle(forWritingTo: file)
         defer { try? handle.close() }
         var written: Int64 = 0
@@ -877,7 +877,7 @@ struct DevToolsStage: ViewModifier {
                                     resize(Double((start ?? length) + sign * moved))
                                 }
                                 .onEnded { _ in start = nil })
-                            .accessibilityLabel("Resize the developer tools")
+                            .accessibilityLabel("调整开发者工具大小")
                     }
                 }
                 .zIndex(1)
@@ -897,7 +897,7 @@ struct DevToolsPackageList: View {
         let installed = packages.installed
         if listed.isEmpty {
             Rule()
-            Line("No packages offered right now", "They come with the next check for updates") { EmptyView() }
+            Line("当前没有可用的包", "它们会在下次检查更新时出现") { EmptyView() }
         }
         ForEach(listed) { offer in
             Rule()
@@ -905,7 +905,7 @@ struct DevToolsPackageList: View {
         }
         if installed.count > 1 {
             Rule()
-            Line("View › Developer uses", "Its menu and keys") {
+            Line("「显示 › 开发者」使用", "它的菜单和快捷键") {
                 Picker("", selection: Binding(get: { packages.primary?.offer.id ?? "" }, set: { packages.primaryID = $0 })) {
                     ForEach(installed.values.map(\.offer).sorted { $0.id < $1.id }) { Text($0.name).tag($0.id) }
                 }
@@ -920,32 +920,32 @@ struct DevToolsPackageList: View {
     private func row(_ offer: DevToolsOffer, installed: DevToolsPackages.Installed?) -> some View {
         let fresh = packages.offered.first { $0.id == offer.id }
         let size = ByteCountFormatter.string(fromByteCount: (fresh ?? offer).size, countStyle: .file)
-        let version = installed != nil ? "Installed" : "\(size) download"
-        let adds = offer.adds.isEmpty ? "" : "\nAdds: " + offer.adds.joined(separator: ", ")
+        let version = installed != nil ? "已安装" : "\(size) 下载"
+        let adds = offer.adds.isEmpty ? "" : "\n新增：" + offer.adds.joined(separator: ", ")
         switch packages.states[offer.id] ?? .idle {
         case .downloading(let done):
-            Line(offer.name, "Downloading… \(Int(done * 100))%") { Pill("Cancel") { packages.cancel(offer.id) } }
+            Line(offer.name, "正在下载… \(Int(done * 100))%") { Pill("取消") { packages.cancel(offer.id) } }
         case .failed(let why):
             Line(offer.name, why) {
                 HStack(spacing: 6) {
-                    if fresh != nil { Pill("Try Again") { packages.install(offer.id) } }
-                    if installed != nil { Pill("Remove") { packages.remove(offer.id) } }
+                    if fresh != nil { Pill("重试") { packages.install(offer.id) } }
+                    if installed != nil { Pill("移除") { packages.remove(offer.id) } }
                 }
             }
         case .removedLoaded:
-            Line(offer.name, "Removed. Restart Search to unload it.") { Pill("Restart") { Updater.shared.relaunch() } }
+            Line(offer.name, "已移除。重启 Search 以卸载它。") { Pill("重新启动") { Updater.shared.relaunch() } }
         case .updatedLoaded:
-            Line(offer.name, "Updated. Restart Search to use the new version.") { Pill("Restart") { Updater.shared.relaunch() } }
+            Line(offer.name, "已更新。重启 Search 以使用新版本。") { Pill("重新启动") { Updater.shared.relaunch() } }
         case .idle:
             Line(offer.name + (installed.map { " \($0.offer.display)" } ?? ""), "\(offer.summary)\(adds)\n\(version)") {
                 HStack(spacing: 6) {
                     if let fresh, let installed, fresh.version > installed.offer.version {
-                        Pill("Update", filled: true) { packages.install(offer.id) }
+                        Pill("更新", filled: true) { packages.install(offer.id) }
                     }
                     if installed != nil {
-                        Pill("Remove") { packages.remove(offer.id) }
+                        Pill("移除") { packages.remove(offer.id) }
                     } else if fresh != nil {
-                        Pill("Download", filled: true) { packages.install(offer.id) }
+                        Pill("下载", filled: true) { packages.install(offer.id) }
                     }
                 }
             }

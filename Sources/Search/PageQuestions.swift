@@ -32,7 +32,7 @@ struct CaptureQuestion: View {
                   : ask.wants == "cookies" ? "person.crop.circle" : "video")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Palette.muted)
-            Text(ask.wants == "location" ? "\(ask.host) wants to know your location"
+            Text(ask.wants == "位置" ? "\(ask.host) wants to know your location"
                  : ask.wants == "notifications" ? "\(ask.host) wants to send you notifications"
                  // Safari's question, in fewer words: a yes lets the framed
                  // site know you were on this one.
@@ -51,17 +51,17 @@ struct CaptureQuestion: View {
     @ViewBuilder
     private var buttons: some View {
         Button { ask.once ? browser.allowCaptureOnce() : browser.allowCapture() } label: {
-            Text(ask.once ? "Allow once" : "Allow")
+            Text(ask.once ? "允许一次" : "Allow")
                 .foregroundStyle(Palette.ground)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 5)
                 .background(Palette.ink, in: Capsule())
         }
         if ask.once, ask.keeps {
-            Button("Always allow") { browser.allowCapture() }
+            Button("始终允许") { browser.allowCapture() }
                 .foregroundStyle(Palette.ink)
         }
-        Button("Don't allow") { browser.denyCapture() }
+        Button("不允许") { browser.denyCapture() }
             .foregroundStyle(Palette.muted)
     }
 }
@@ -88,7 +88,7 @@ struct ScreenQuestion: View {
             }
             HStack(spacing: 12) {
                 Button { browser.denyShare() } label: {
-                    Text("Don't allow")
+                    Text("不允许")
                         .padding(.horizontal, 8)
                         .padding(.vertical, 7)
                         .contentShape(Rectangle())
@@ -97,13 +97,13 @@ struct ScreenQuestion: View {
                 // A window gives away less than a whole screen: it is the
                 // one drawn as the answer.
                 Button { browser.shareScreen() } label: {
-                    Text("Share a Screen")
+                    Text("共享屏幕")
                         .padding(.horizontal, 8)
                         .padding(.vertical, 7)
                         .contentShape(Rectangle())
                 }
                 Button { browser.shareWindow() } label: {
-                    Text("Share a Window")
+                    Text("共享窗口")
                         .foregroundStyle(Palette.ground)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
@@ -165,15 +165,15 @@ struct PasswordOffer: View {
 
     @ViewBuilder
     private var buttons: some View {
-        Button(offer.changed ? "Update" : "Save") { browser.keepOffer() }
+        Button(offer.changed ? "更新" : "Save") { browser.keepOffer() }
             .foregroundStyle(Palette.ground)
             .padding(.horizontal, 11)
             .padding(.vertical, 5)
             .background(Palette.ink, in: Capsule())
-        Button("Not now") { browser.dropOffer() }
+        Button("稍后") { browser.dropOffer() }
             .foregroundStyle(Palette.muted)
         if !offer.changed {
-            Button("Never here") { browser.neverOffer() }
+            Button("此处不再询问") { browser.neverOffer() }
                 .foregroundStyle(Palette.muted)
         }
     }

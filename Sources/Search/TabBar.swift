@@ -272,7 +272,7 @@ struct TabBar: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .shortcutHelp("New Tab", "file.newTab")
+                    .shortcutHelp("新建标签页", "file.newTab")
                     .onHover { plussed = $0 }
                     .opacity(nearby ? 1 : 0)
                     .scaleEffect(nearby ? 1 : 0.7, anchor: .leading)
@@ -627,7 +627,7 @@ struct TabBar: View {
     /// Where each tab of a row drawn for the bench was laid out (RecordsItem).
     static var drawnItems: [UUID: CGRect] = [:]
     /// Each title of a row drawn for the bench (RecordsTitle), by its tab's
-    /// id and which line: "title" or "rest", the address said at rest.
+    /// id and which line: "title" 或 "rest", the address said at rest.
     static var drawnTitles: [String: DrawnTitle] = [:]
     struct DrawnTitle {
         var text: String
@@ -900,11 +900,11 @@ struct Helm: View {
                     // ⌥⌘R has no button. Nothing to offer while the door is Stop.
                     .contextMenu {
                         if !nav.loading && enabled {
-                            Button("Reload Page") { front(); browser.reload() }
+                            Button("重新加载页面") { front(); browser.reload() }
                                 .shortcut("view.reload")
                         }
                         if !nav.loading && tab.isWeb {
-                            Button("Reload Page From Origin") { front(); browser.reload(fromOrigin: true) }
+                            Button("忽略缓存重新加载") { front(); browser.reload(fromOrigin: true) }
                                 .shortcut("view.reloadOrigin")
                             Button(SiteDataReload.title) { browser.clearSiteAndReload() }
                                 .shortcut(SiteDataReload.command)
@@ -1096,7 +1096,7 @@ private struct TabPill: View, Equatable {
     /// Its cross closes it, in a group as anywhere (idea 1412); putting a
     /// grouped tab's page away is ⌘W and the tab's menu.
     private var crossSymbol: String { "xmark" }
-    private var crossHelp: String { "Close Tab" }
+    private var crossHelp: String { "关闭标签页" }
 
     /// A pinned tab is a square, an edited one is a field, everything else is
     /// its share of what is left.
@@ -1275,7 +1275,7 @@ private struct TabPill: View, Equatable {
                     Image(systemName: "flask")
                         .font(.system(size: 9))
                         .foregroundStyle(colour.opacity(0.7))
-                        .help("Opened by a script")
+                        .help("由脚本打开")
                 }
                 if tab.shy {
                     // Quiet, and only on the tabs that keep nothing.
@@ -1288,7 +1288,7 @@ private struct TabPill: View, Equatable {
                     Image(systemName: "record.circle")
                         .font(.system(size: 10))
                         .foregroundStyle(colour.opacity(0.8))
-                        .help("Recording")
+                        .help("正在录制")
                 }
                 // The camera and the microphone the page has, each to pause
                 // (CaptureSign.swift).
@@ -2093,9 +2093,9 @@ struct TabMenu: View {
             // Right-clicked among tabs picked in the column: all of them, as
             // a drag onto a group takes them (see carried).
             let moving = browser.carried(with: tab)
-            Menu("Move to Group") {
+            Menu("移动到分组") {
                 // All of them at once, in their order: one step for ⌘Z.
-                Button("New Group") { browser.addTabGroup(containing: [tab] + moving.filter { $0 !== tab }) }
+                Button("新建分组") { browser.addTabGroup(containing: [tab] + moving.filter { $0 !== tab }) }
                 if !browser.tabGroups.isEmpty { Divider() }
                 ForEach(browser.tabGroups) { group in
                     Button(group.name) { browser.move(moving, toGroup: group.id) }
@@ -2103,7 +2103,7 @@ struct TabMenu: View {
                 }
                 if moving.contains(where: { $0.groupID != nil }) {
                     Divider()
-                    Button("Remove from Group") { browser.move(moving, toGroup: nil) }
+                    Button("从分组中移除") { browser.move(moving, toGroup: nil) }
                 }
             }
         }
@@ -2118,17 +2118,17 @@ struct TabMenu: View {
         let count = picked.count
         if picked.allSatisfy({ $0.pin == nil && !$0.shy && !$0.bench }) { groupMenu }
         if picked.allSatisfy({ $0.pin == nil && $0.isWeb && !$0.shy }) {
-            Button("Pin \(count) Tabs") { for each in picked { browser.pin(each) } }
+            Button("固定 \(count) 个标签页") { for each in picked { browser.pin(each) } }
             if browser.prefs.showsPinRows {
-                Button("Pin \(count) Tabs as Rows") { for each in picked { browser.pin(each, listed: true) } }
+                Button("将 \(count) 个标签页固定为行") { for each in picked { browser.pin(each, listed: true) } }
             }
         } else if picked.allSatisfy({ $0.pin != nil }) {
-            Button("Unpin \(count) Tabs") { for each in picked { browser.unpin(each) } }
+            Button("取消固定 \(count) 个标签页") { for each in picked { browser.unpin(each) } }
             pickedFolderMenu(picked)
         }
         if browser.showsSpaces, picked.allSatisfy({ !$0.bench && !$0.everywhere
                && $0.address.flatMap({ Browser.extensionHost(of: $0) }) == nil }) {
-            Menu("Move to Space") {
+            Menu("移动到空间") {
                 ForEach(browser.spaces.filter { $0.id != browser.spaceID }) { space in
                     Button {
                         browser.move(picked, toSpace: space.id)
@@ -2137,7 +2137,7 @@ struct TabMenu: View {
                     }
                 }
                 if browser.spaces.count > 1 { Divider() }
-                Button("New Space…") {
+                Button("新建空间…") {
                     browser.askForSpace { space in
                         browser.move(picked, toSpace: space.id) {
                             browser.switchSpace(to: space.id)
@@ -2145,10 +2145,10 @@ struct TabMenu: View {
                     }
                 }
             }
-            .help("Pages moved to a Space with different sign-ins reopen there.")
+            .help("标签页移到登录状态不同的空间后，会在那边重新打开。")
         }
         if browser.prefs.splitView && !browser.pickedTabsArePaired {
-            Button("Open \(count) Tabs in Split View") { browser.pairPickedTabs(focus: tab) }
+            Button("在分屏视图中打开 \(count) 个标签页") { browser.pairPickedTabs(focus: tab) }
                 .disabled(browser.pickedSplit == nil)
         }
         // Into a window already open, as Move to Window lists them.
@@ -2156,31 +2156,31 @@ struct TabMenu: View {
             other.isOpen && picked.allSatisfy { browser.acceptsMove(of: $0, to: other) }
         }
         if !others.isEmpty, picked.allSatisfy({ $0.pin == nil && !$0.bench }) {
-            Menu("Move to Window") {
+            Menu("移动到窗口") {
                 ForEach(Array(others.enumerated()), id: \.offset) { _, other in
                     Button(other.windowName) { for each in picked { browser.moveToWindow(each, other) } }
                 }
             }
         }
         Divider()
-        Button("Copy Addresses") { browser.copySelectedTabLinks() }
+        Button("复制地址") { browser.copySelectedTabLinks() }
             .disabled(browser.selectedTabLinkCount == 0)
-        Button("Share…") { browser.share(picked, atPointer: true) }
+        Button("共享…") { browser.share(picked, atPointer: true) }
             .disabled(browser.selectedTabLinkCount == 0)
         // Unmute when every one is muted; otherwise the ones still playing
         // are muted and the rest left as they are.
         let muted = picked.allSatisfy(\.muted)
-        Button(muted ? "Unmute \(count) Tabs" : "Mute \(count) Tabs") {
+        Button(muted ? "取消静音 \(count) 个标签页" : "静音 \(count) 个标签页") {
             for each in picked where each.muted == muted { each.toggleMute() }
         }
-        Button("Put \(count) Tabs to Sleep") {
+        Button("让 \(count) 个标签页休眠") {
             for each in picked where browser.awake(because: each, byHand: true) == nil { browser.sleep(each, byHand: true) }
         }
         .disabled(picked.allSatisfy { browser.awake(because: $0, byHand: true) != nil })
         Divider()
-        Button("Close \(count) Tabs") { browser.closePickedTabs() }
+        Button("关闭 \(count) 个标签页") { browser.closePickedTabs() }
             .disabled(!picked.contains { browser.canClose($0) })
-        Button("Close Other Tabs") { browser.closeOthers(but: picked) }
+        Button("关闭其他标签页") { browser.closeOthers(but: picked) }
             .disabled(browser.tabs.count <= count)
     }
 
@@ -2190,19 +2190,19 @@ struct TabMenu: View {
     private func pickedFolderMenu(_ picked: [Tab]) -> some View {
         if browser.prefs.showsPinFolders && picked.allSatisfy({ browser.canEnterFolder($0) }), !picked.isEmpty {
             let allPinned = picked.allSatisfy { $0.pin != nil }
-            Button(allPinned ? "New Folder with \(picked.count) Pins" : "New Folder with \(picked.count) Tabs") {
+            Button(allPinned ? "新建包含 \(picked.count) 个固定项的文件夹" : "新建包含 \(picked.count) 个标签页的文件夹") {
                 _ = browser.newPinFolder(holding: picked)
             }
             let folders = browser.pinFolders
             if !folders.isEmpty {
-                Menu("Move to Folder") {
+                Menu("移动到文件夹") {
                     ForEach(PinFolderMenu.entries(folders), id: \.folder.id) { entry in
                         Button(entry.title) { browser.putInFolder(picked, into: entry.folder.id) }
                             .disabled(picked.allSatisfy { $0.pinFolder == entry.folder.id })
                     }
                     if picked.contains(where: { $0.pinFolder != nil }) {
                         Divider()
-                        Button("Remove from Folder") { browser.movePins(picked, into: nil) }
+                        Button("从文件夹中移除") { browser.movePins(picked, into: nil) }
                     }
                 }
             }
@@ -2217,40 +2217,40 @@ struct TabMenu: View {
             // A page in Split View pins the whole split, kept together, as
             // rows (see Browser.pin).
             if browser.pinnableSplit(tab) != nil {
-                Button("Pin Split View") { browser.pin(tab) }
+                Button("固定分屏") { browser.pin(tab) }
             } else {
-                Button("Pin") { browser.pin(tab) }
+                Button("固定") { browser.pin(tab) }
                     .disabled(!tab.isWeb || tab.shy)
                 if rows {
-                    Button("Pin as Row") { browser.pin(tab, listed: true) }
+                    Button("固定为行") { browser.pin(tab, listed: true) }
                         .disabled(!tab.isWeb || tab.shy)
                 }
             }
         } else {
             // A split pinned whole is rows only.
             if rows && browser.pinnedPair(of: tab) == nil {
-                Button(tab.listed ? "Show as Square" : "Show as Row") { browser.setListed(tab, !tab.listed) }
+                Button(tab.listed ? "显示为方块" : "显示为行") { browser.setListed(tab, !tab.listed) }
             }
             // Settings › Tabs › Folders in pinned rows: a row of this
             // space's own into a folder, a new one or one there is.
             // New Live Folder… on a square too, where it lands at the top
             // of the rows: it holds a feed, not this pin.
             if browser.prefs.showsPinFolders && !browser.takesFolder(tab) {
-                Button("New Live Folder…") { LiveFolders.ask(for: browser, in: nil) }
+                Button("新建智能文件夹…") { LiveFolders.ask(for: browser, in: nil) }
             }
             if browser.prefs.showsPinFolders && browser.takesFolder(tab) {
-                Button("New Folder") { browser.undoableMove { browser.newPinFolder(holding: tab) } }
-                Button("New Live Folder…") { LiveFolders.ask(for: browser, in: tab.pinFolder) }
+                Button("新建文件夹") { browser.undoableMove { browser.newPinFolder(holding: tab) } }
+                Button("新建智能文件夹…") { LiveFolders.ask(for: browser, in: tab.pinFolder) }
                 let folders = browser.pinFolders
                 if !folders.isEmpty {
-                    Menu("Move to Folder") {
+                    Menu("移动到文件夹") {
                         ForEach(PinFolderMenu.entries(folders), id: \.folder.id) { entry in
                             Button(entry.title) { browser.movePin(tab, into: entry.folder.id) }
                                 .disabled(tab.pinFolder == entry.folder.id)
                         }
                         if tab.pinFolder != nil {
                             Divider()
-                            Button("Remove from Folder") { browser.movePin(tab, into: nil) }
+                            Button("从文件夹中移除") { browser.movePin(tab, into: nil) }
                         }
                     }
                 }
@@ -2259,32 +2259,32 @@ struct TabMenu: View {
             // the address, so the way home a square's double-click is
             // (Browser.goHome) is here instead, while it has wandered.
             if rows && tab.listed {
-                Button("Back to Pinned Page") { browser.goHome(tab) }
+                Button("返回固定页面") { browser.goHome(tab) }
                     .disabled(tab.home.map { Browser.samePage($0, tab.address) } ?? true)
             } else {
-                Button("Change Letter") { browser.editLetter(tab) }
+                Button("更改字母") { browser.editLetter(tab) }
             }
-            Button("Replace Pinned Page with Current URL") { browser.rehome(tab) }
+            Button("用当前网址替换固定页面") { browser.rehome(tab) }
                 .disabled(!tab.isWeb || tab.home.map { Browser.samePage($0, tab.address) } ?? false)
             // A pinned pair can't be shared: a shared pin lives in every space,
             // but the pair's partner wouldn't — one would stay here, breaking
             // the pair in every other space.
             if browser.prefs.showsSharedPins, browser.pinnedPair(of: tab) == nil {
-                Button(tab.everywhere ? "Only in This Space" : "Keep in Every Space") {
+                Button(tab.everywhere ? "仅在此空间中" : "在所有空间中保留") {
                     if tab.everywhere { browser.keepHere(tab) } else { browser.shareEverywhere(tab) }
                 }
             }
-            Button("Unpin") { browser.unpin(tab) }
+            Button("取消固定") { browser.unpin(tab) }
             // Away for good in one go, where Unpin, finding the row and its
             // × took three (#834); ⇧⌘T brings it back as a tab. A pinned
             // pair goes together, so Delete on either is Close Both Pages
             // with its pins taken off (see unpin).
-            Button("Delete") { browser.deletePin(tab) }
+            Button("删除") { browser.deletePin(tab) }
         }
         // A shared pin is in every space already: nowhere to move it.
         if browser.showsSpaces, !tab.bench, !tab.everywhere,
            tab.address.flatMap({ Browser.extensionHost(of: $0) }) == nil {
-            Menu("Move to Space") {
+            Menu("移动到空间") {
                 ForEach(browser.spaces.filter { $0.id != browser.spaceID }) { space in
                     Button {
                         browser.move(tab, toSpace: space.id)
@@ -2293,7 +2293,7 @@ struct TabMenu: View {
                     }
                 }
                 if browser.spaces.count > 1 { Divider() }
-                Button("New Space…") {
+                Button("新建空间…") {
                     browser.askForSpace { space in
                         browser.move(tab, toSpace: space.id) {
                             browser.switchSpace(to: space.id)
@@ -2301,7 +2301,7 @@ struct TabMenu: View {
                     }
                 }
             }
-            .help("Pages moved to a Space with different sign-ins reopen there.")
+            .help("标签页移到登录状态不同的空间后，会在那边重新打开。")
         }
         // Settings › Spaces & Pins › Send links to a space, from here: the
         // tab's site to the space it is in, or back out of it.
@@ -2309,23 +2309,23 @@ struct TabMenu: View {
            let site = tab.address.flatMap(SpaceRoutes.site(of:)) {
             let space = browser.space
             if browser.prefs.spaceRoutes.contains(SpaceRoute(site: site, space: space.id)) {
-                Button("Stop Opening \(site) in \(space.name)") { SpaceRoutes.remove(site) }
+                Button("停止在 \(space.name) 中打开 \(site)") { SpaceRoutes.remove(site) }
             } else {
-                Button("Always Open \(site) in \(space.name)") { SpaceRoutes.set(site, to: space.id) }
+                Button("始终在 \(space.name) 中打开 \(site)") { SpaceRoutes.set(site, to: space.id) }
             }
         }
         if browser.prefs.splitView {
             if let pair = browser.split(for: tab) {
-                Button("Swap Pages") {
+                Button("交换页面") {
                     browser.focusPane(tab)
                     browser.swapSplit()
                 }
                 if pair.tabs.count > 2 {
                     // This page alone out of it; the others stay together.
-                    Button("Remove from Split View") { browser.leaveSplit(tab) }
+                    Button("从分屏中移除") { browser.leaveSplit(tab) }
                 }
-                Button("Separate Split Tabs") { browser.detachSplit(tab) }
-                Button(pair.tabs.count > 2 ? "Close All Pages" : "Close Both Pages") {
+                Button("分离分屏标签页") { browser.detachSplit(tab) }
+                Button(pair.tabs.count > 2 ? "关闭所有页面" : "关闭两个页面") {
                     browser.focusPane(tab)
                     browser.closeSplit()
                 }
@@ -2334,7 +2334,7 @@ struct TabMenu: View {
                 // page beside it. On a split with room, one more page in it.
                 let current = browser.active
                 let adding = browser.activeSplit != nil && current?.id != tab.id
-                Button(adding ? "Add to Split View" : "Open in Split View") { browser.openInSplit(tab) }
+                Button(adding ? "添加到分屏" : "在分屏视图中打开") { browser.openInSplit(tab) }
                     .disabled(tab.bench || (adding && current.map { !browser.canJoin(tab, beside: $0) } ?? true))
             }
         }
@@ -2345,11 +2345,11 @@ struct TabMenu: View {
             if browser.privateWindow {
                 EmptyView()
             } else if others.isEmpty {
-                Button("Move to New Window") { browser.moveToWindow(tab, nil) }
+                Button("移动到新窗口") { browser.moveToWindow(tab, nil) }
                     .disabled(browser.tabs.count < 2)
             } else {
-                Menu("Move to Window") {
-                    Button("New Window") { browser.moveToWindow(tab, nil) }
+                Menu("移动到窗口") {
+                    Button("新建窗口") { browser.moveToWindow(tab, nil) }
                         .disabled(browser.tabs.count < 2)
                     Divider()
                     ForEach(Array(others.enumerated()), id: \.offset) { _, other in
@@ -2358,68 +2358,68 @@ struct TabMenu: View {
                 }
             }
             if browser.prefs.littleLinks {
-                Button("Open in Small Window") { browser.openInLittleWindow(tab) }
+                Button("在小窗口中打开") { browser.openInLittleWindow(tab) }
                     .disabled(!browser.liftable(tab))
             }
         }
         Divider()
-        Button("Rename") { browser.beginTabRename(tab) }
-        Button("Duplicate") { browser.duplicate(tab) }
+        Button("重命名") { browser.beginTabRename(tab) }
+        Button("复制") { browser.duplicate(tab) }
         .disabled(!tab.isWeb)
         // Settings › Bookmarks from the right-click menu: this tab's page,
         // as ⇧⌘B does for the tab in front, or its card once it is kept.
         if browser.prefs.bookmarksFromMenu {
-            Button(tab.address.map(browser.bookmarks.contains) == true ? "Edit Bookmark\u{2026}" : "Bookmark This Tab") {
+            Button(tab.address.map(browser.bookmarks.contains) == true ? "Edit Bookmark\u{2026}" : "将此标签页加入书签") {
                 browser.bookmark(tab)
             }
             .disabled(!tab.isWeb || tab.address == nil)
         }
         // Settings › Site tiles on a new tab: this page as one (HomeTiles.swift).
         if browser.offersTile(tab) {
-            Button("Add to New Tabs") { browser.addTile(from: tab) }
+            Button("添加到新标签页") { browser.addTile(from: tab) }
         }
         // The card a click on the tab you are on shows under its address.
-        Button("Site Information…") { browser.showSiteInformation(tab) }
+        Button("网站信息…") { browser.showSiteInformation(tab) }
             .disabled(!Browser.offersSiteInformation(tab))
-        Button("Copy Address") {
+        Button("复制地址") {
             browser.copyAddress(of: tab)
         }
         .disabled(!tab.isWeb)
-        Button("Copy as Markdown Link") {
+        Button("复制为 Markdown 链接") {
             browser.copyMarkdownLink(of: tab)
         }
         .disabled(!tab.isWeb)
-        Button("Copy Clean Link") {
+        Button("复制纯净链接") {
             browser.copyCleanLink(of: tab)
         }
         .disabled(!tab.isWeb)
-        Button("Share…") { browser.share(tab, atPointer: true) }
+        Button("共享…") { browser.share(tab, atPointer: true) }
             .disabled(!tab.isWeb || tab.address == nil)
         if browser.prefs.sitesInPanel {
-            Button("Open in Side Panel") { browser.openInSidePanel(tab) }
+            Button("在侧边面板中打开") { browser.openInSidePanel(tab) }
                 .disabled(!tab.isWeb || tab.shy)
         }
-        Button(tab.muted ? "Unmute Tab" : "Mute Tab") { tab.toggleMute() }
+        Button(tab.muted ? "取消标签页静音" : "静音标签页") { tab.toggleMute() }
         CaptureMenuItems(tab: tab)
         // Its page let go of now, as it would be after half an hour unseen:
         // the row keeps its title and picture, and it loads again when gone
         // to. Not the tab on screen, nor one that has to stay awake (#310).
         // Something typed asks first (idea 1654).
-        Button("Put to Sleep") { browser.sleepByHand(tab) }
+        Button("进入休眠") { browser.sleepByHand(tab) }
         .disabled(browser.awake(because: tab, byHand: true) != nil)
         Divider()
         if browser.canPutAway(tab) {
-            Button("Put Away") { browser.putAway(tab) }
-            Button("Close Tab") { browser.close(tab) }
+            Button("收起") { browser.putAway(tab) }
+            Button("关闭标签页") { browser.close(tab) }
         } else {
-            Button("Close Tab", action: close)
+            Button("关闭标签页", action: close)
                 .disabled(!browser.canClose(tab))
         }
-        Button("Close Other Tabs") { browser.closeOthers(but: tab) }
+        Button("关闭其他标签页") { browser.closeOthers(but: tab) }
             .disabled(browser.tabs.count < 2)
-        Button(browser.prefs.sidebar ? "Close Tabs Above" : "Close Tabs to the Left") { browser.closeTabsAbove(tab) }
+        Button(browser.prefs.sidebar ? "关闭上方标签页" : "关闭左侧标签页") { browser.closeTabsAbove(tab) }
             .disabled(browser.tabsAbove(tab).isEmpty)
-        Button(browser.prefs.sidebar ? "Close Tabs Below" : "Close Tabs to the Right") { browser.closeTabsBelow(tab) }
+        Button(browser.prefs.sidebar ? "关闭下方标签页" : "关闭右侧标签页") { browser.closeTabsBelow(tab) }
             .disabled(browser.tabsBelow(tab).isEmpty)
         // ⌘⇧T, and the History menu's Recently Closed, where few think to
         // look for it: here too, where tabs are closed.

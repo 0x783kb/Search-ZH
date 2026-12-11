@@ -195,7 +195,7 @@ struct StylePanel: View {
         let shown = CGSize(width: min(size.width, most.width), height: min(size.height, most.height))
         return Plate(host, width: shown.width, close: close) {
             VStack(alignment: .leading, spacing: 6) {
-                Caption("CSS for every page of this site")
+                Caption("用于此网站所有页面的 CSS")
                 TextEditor(text: $text)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(Palette.ink)
@@ -208,9 +208,9 @@ struct StylePanel: View {
             }
         } foot: {
             HStack(spacing: 8) {
-                Pill("Done", filled: true, action: close)
+                Pill("完成", filled: true, action: close)
                 if !text.isEmpty {
-                    Pill("Clear") { text = "" }
+                    Pill("清除") { text = "" }
                 }
                 Spacer()
             }
@@ -259,7 +259,7 @@ struct StylePanel: View {
                 size = Self.first
                 Self.keep(size)
             }
-            .help("Drag to resize")
+            .help("拖动以调整大小")
             .accessibilityHidden(true)
     }
 
@@ -285,10 +285,10 @@ struct SiteStylesControl: View {
     var body: some View {
         HStack(spacing: 10) {
             if !styles.hosts.isEmpty {
-                Menu(styles.hosts.count == 1 ? "1 site" : "\(styles.hosts.count) sites") {
+                Menu(styles.hosts.count == 1 ? "1 个网站" : "\(styles.hosts.count) 个网站") {
                     ForEach(styles.hosts, id: \.self) { host in
                         Menu(host) {
-                            Button("Remove Style") { styles.remove(on: host) }
+                            Button("移除样式") { styles.remove(on: host) }
                         }
                     }
                 }

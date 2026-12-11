@@ -22,10 +22,10 @@ enum HomeTheme: String, CaseIterable, Identifiable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .off: return "Off"
-            case .solid: return "Solid colour"
-            case .gradient: return "Gradient"
-            case .image: return "Image"
+            case .off: return "关闭"
+            case .solid: return "纯色"
+            case .gradient: return "渐变"
+            case .image: return "图片"
             }
         }
         /// What choosing the family alone puts on the wall.
@@ -52,21 +52,21 @@ enum HomeTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .off: return "Off"
-        case .openRoad: return "Open Road"
-        case .desertHighway: return "Desert Highway"
-        case .coastalCliffs: return "Coastal Cliffs"
-        case .mountainLake: return "Mountain Lake"
-        case .riceTerraces: return "Rice Terraces"
-        case .northernLights: return "Northern Lights"
-        case .saturnRise: return "Saturn Rise"
-        case .moonscape: return "Moonscape"
-        case .cityAtNight: return "City at Night"
-        case .monsoonForest: return "Monsoon Forest"
-        case .stickers: return "Stickers"
-        case .solid: return "Solid colour"
-        case .gradient: return "Gradient"
-        case .custom: return "Image"
+        case .off: return "关闭"
+        case .openRoad: return "开阔公路"
+        case .desertHighway: return "沙漠公路"
+        case .coastalCliffs: return "海岸悬崖"
+        case .mountainLake: return "山间湖泊"
+        case .riceTerraces: return "梯田"
+        case .northernLights: return "极光"
+        case .saturnRise: return "土星升起"
+        case .moonscape: return "月面"
+        case .cityAtNight: return "城市夜色"
+        case .monsoonForest: return "雨季森林"
+        case .stickers: return "贴纸"
+        case .solid: return "纯色"
+        case .gradient: return "渐变"
+        case .custom: return "图片"
         }
     }
 
@@ -117,7 +117,7 @@ enum HomeTheme: String, CaseIterable, Identifiable {
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.prompt = "Choose"
+        panel.prompt = "选择"
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         return keep(url)
     }
@@ -128,15 +128,15 @@ enum StickerPack: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .space: return "Space"
-        case .roadTrip: return "Road Trip"
-        case .ocean: return "Ocean"
-        case .jungle: return "Jungle"
-        case .streetFood: return "Street Food"
-        case .retroTech: return "Retro Tech"
-        case .weather: return "Weather"
-        case .music: return "Music"
-        case .wonders: return "Wonders"
+        case .space: return "太空"
+        case .roadTrip: return "公路旅行"
+        case .ocean: return "海洋"
+        case .jungle: return "丛林"
+        case .streetFood: return "街头小吃"
+        case .retroTech: return "复古科技"
+        case .weather: return "天气"
+        case .music: return "音乐"
+        case .wonders: return "奇观"
         case .search: return "Search"
         }
     }

@@ -431,7 +431,7 @@ private struct SiteChip: View {
         .frame(height: 22)
         .background(Palette.wash, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Searching \(site.name)")
+        .accessibilityLabel("正在搜索 \(site.name)")
     }
 }
 
@@ -442,12 +442,12 @@ private struct SiteOfferRow: View {
     var body: some View {
         HStack(spacing: 10) {
             SiteIcon(site: site)
-            Text("Search \(site.name)")
+            Text("搜索 \(site.name)")
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
             Spacer(minLength: 0)
-            Text("Tab")
+            Text("标签页")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Palette.muted)
                 .padding(.horizontal, 6)
@@ -461,7 +461,7 @@ private struct SiteOfferRow: View {
         }
         .onHover { hovering = $0 }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Search \(site.name), press Tab")
+        .accessibilityLabel("搜索 \(site.name)，按 Tab")
     }
 }
 
@@ -666,12 +666,12 @@ struct AddressField: NSViewRepresentable {
     /// In the address bar there is no doubt where: it is the tab's own.
     private static func placeholderWords(for browser: Browser) -> String {
         if let site = browser.siteChip { return "Search \(site.name)" }
-        if browser.editingInline { return "Enter a web address" }
+        if browser.editingInline { return "输入网址" }
         switch browser.fieldMode {
-        case .blank: return "Enter a web address"
-        case .newTab: return "New tab: enter a web address"
-        case .thisTab: return "This tab: enter a web address"
-        case .switcher: return "Switch to an open tab"
+        case .blank: return "输入网址"
+        case .newTab: return "新标签页：输入网址"
+        case .thisTab: return "此标签页：输入网址"
+        case .switcher: return "切换到已打开的标签页"
         }
     }
 
@@ -679,10 +679,10 @@ struct AddressField: NSViewRepresentable {
     /// after the placeholder has gone.
     private static func accessibilityName(for browser: Browser) -> String {
         switch browser.fieldMode {
-        case .blank: return "Address"
-        case .newTab: return "Address, new tab"
-        case .thisTab: return "Address, this tab"
-        case .switcher: return "Switch to an open tab"
+        case .blank: return "地址"
+        case .newTab: return "地址，新标签页"
+        case .thisTab: return "地址，此标签页"
+        case .switcher: return "切换到已打开的标签页"
         }
     }
 
@@ -1165,7 +1165,7 @@ private final class AddressEditor: NSTextView {
         else { return native }
 
         let menu = native.copy() as! NSMenu
-        let item = NSMenuItem(title: "Paste and Go", action: #selector(go(_:)), keyEquivalent: "")
+        let item = NSMenuItem(title: "粘贴并前往", action: #selector(go(_:)), keyEquivalent: "")
         item.target = self
         if let paste = menu.items.firstIndex(where: { $0.action == #selector(NSText.paste(_:)) }) {
             menu.insertItem(item, at: paste + 1)

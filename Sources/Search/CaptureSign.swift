@@ -24,14 +24,14 @@ struct CaptureSign: View {
         if tab.capture.camera != .none {
             mark(live: tab.capture.camera == .active, on: "video.fill", off: "video.slash.fill",
                  tint: Color(nsColor: .systemGreen),
-                 label: tab.capture.camera == .active ? "Pause Camera" : "Resume Camera") {
+                 label: tab.capture.camera == .active ? "暂停摄像头" : "恢复摄像头") {
                 tab.pauseCamera(tab.capture.camera == .active)
             }
         }
         if tab.capture.microphone != .none {
             mark(live: tab.capture.microphone == .active, on: "mic.fill", off: "mic.slash.fill",
                  tint: Color(nsColor: .systemOrange),
-                 label: tab.capture.microphone == .active ? "Pause Microphone" : "Resume Microphone") {
+                 label: tab.capture.microphone == .active ? "暂停麦克风" : "恢复麦克风") {
                 tab.pauseMicrophone(tab.capture.microphone == .active)
             }
         }
@@ -60,13 +60,13 @@ struct CaptureSign: View {
     static func words(_ tab: Tab) -> [String] {
         var said: [String] = []
         switch tab.capture.camera {
-        case .active: said.append("Using the camera")
-        case .muted: said.append("Camera paused")
+        case .active: said.append("正在使用摄像头")
+        case .muted: said.append("摄像头已暂停")
         default: break
         }
         switch tab.capture.microphone {
-        case .active: said.append("Using the microphone")
-        case .muted: said.append("Microphone paused")
+        case .active: said.append("正在使用麦克风")
+        case .muted: said.append("麦克风已暂停")
         default: break
         }
         return said
@@ -98,12 +98,12 @@ struct CaptureMenuItems: View {
 
     var body: some View {
         if tab.capture.camera != .none {
-            Button(tab.capture.camera == .active ? "Pause Camera" : "Resume Camera") {
+            Button(tab.capture.camera == .active ? "暂停摄像头" : "恢复摄像头") {
                 tab.pauseCamera(tab.capture.camera == .active)
             }
         }
         if tab.capture.microphone != .none {
-            Button(tab.capture.microphone == .active ? "Pause Microphone" : "Resume Microphone") {
+            Button(tab.capture.microphone == .active ? "暂停麦克风" : "恢复麦克风") {
                 tab.pauseMicrophone(tab.capture.microphone == .active)
             }
         }

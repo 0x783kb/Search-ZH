@@ -32,10 +32,10 @@ enum AIError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .noKey: return "No key is kept for this provider."
-        case .refusedHost: return "That address isn't the provider's."
+        case .noKey: return "这个服务商没有保存密钥。"
+        case .refusedHost: return "那个地址不属于这个服务商。"
         case .http(let status, let said): return said.isEmpty ? "The provider answered \(status)." : "\(said) (\(status))"
-        case .unreadable: return "The provider's answer couldn't be read."
+        case .unreadable: return "读不懂服务商返回的内容。"
         case .unreachable(let why): return why
         }
     }
@@ -307,7 +307,7 @@ final class AIClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private static func reason(_ error: URLError, _ provider: AIProvider) -> String {
         switch error.code {
         case .cannotConnectToHost where provider.isLocal: return "\(provider.name) isn't running on this Mac."
-        case .notConnectedToInternet: return "This Mac is offline."
+        case .notConnectedToInternet: return "这台 Mac 离线了。"
         case .timedOut: return "\(provider.name) took too long to answer."
         case .serverCertificateUntrusted, .serverCertificateHasBadDate, .serverCertificateNotYetValid,
              .serverCertificateHasUnknownRoot, .secureConnectionFailed:

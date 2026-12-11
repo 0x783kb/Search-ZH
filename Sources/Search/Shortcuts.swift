@@ -192,6 +192,21 @@ struct KeyCombo: Codable, Hashable {
 struct Command: Identifiable {
     enum Section: String, CaseIterable {
         case app = "Search", file = "File", edit = "Edit", view = "View", tabs = "Tabs", spaces = "Spaces", profiles = "Profiles", bookmarks = "Bookmarks", history = "History"
+
+        /// 显示用的分组名（rawValue 留着英文，供按英文菜单名搜索）。
+        var title: String {
+            switch self {
+            case .app: return "Search"
+            case .file: return "文件"
+            case .edit: return "编辑"
+            case .view: return "显示"
+            case .tabs: return "标签页"
+            case .spaces: return "空间"
+            case .profiles: return "身份资料"
+            case .bookmarks: return "书签"
+            case .history: return "历史记录"
+            }
+        }
     }
 
     /// Settings › Shortcuts' search: by name, by key as the menus write it
@@ -203,6 +218,7 @@ struct Command: Identifiable {
         let display = key?.display ?? ""
         return title.localizedCaseInsensitiveContains(words)
             || section.rawValue.localizedCaseInsensitiveContains(words)
+            || section.title.localizedCaseInsensitiveContains(words)
             || display.localizedCaseInsensitiveContains(words.replacingOccurrences(of: " ", with: ""))
     }
 
@@ -234,102 +250,103 @@ struct Command: Identifiable {
     private static let byID = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
     /// The same commands, keys and order as the menus (see App.swift).
-    static let all: [Command] = [
-        Command("app.settings", "Settings…", .app, KeyCombo(",")) { $0.tuning = true },
-        Command("app.welcome", "Welcome…", .app, nil) { $0.welcoming = true },
-        Command("app.passwords", "Passwords…", .app, KeyCombo("l", option: true)) { $0.managing = true },
-
-        Command("file.newWindow", "New Window", .file, KeyCombo("n")) { _ in Browsers.newWindow() },
-        Command("file.newTab", "New Tab", .file, KeyCombo("t")) { $0.launch() },
-        Command("file.newPrivateTab", "New Private Tab", .file, KeyCombo("n", shift: true)) { $0.newShyTab() },
-        Command("file.reopen", "Reopen Closed Tab", .file, KeyCombo("t", shift: true)) { $0.reopen() },
-        Command("file.openAddress", "Open Address…", .file, KeyCombo("l")) { $0.edit() },
-        Command("file.openFile", "Open File…", .file, KeyCombo("o")) { $0.openFile() },
-        Command("file.closeTab", "Close Tab", .file, KeyCombo("w")) { $0.closeFront() },
-        Command("file.closeWindow", "Close Window", .file, KeyCombo("w", shift: true)) { $0.closeWindow() },
-        Command("file.import", "Bring Things Over…", .file, nil) { $0.bringingIn = "" },
-        Command("file.exportSpaces", "Export Spaces…", .file, nil) { $0.exportSpaces() },
-        Command("file.exportBookmarks", "Export Bookmarks…", .file, nil) { $0.exportBookmarks() },
-        Command("file.exportHistory", "Export History…", .file, nil) { $0.exportHistory() },
-        Command("file.share", "Share…", .file, nil) { $0.share() },
-        Command("file.savePage", "Save Page As…", .file, nil) { $0.savePage() },
-        Command("file.exportPDF", "Export as PDF…", .file, nil) { $0.exportPDF() },
-        Command("file.print", "Print…", .file, KeyCombo("p")) { $0.printPage() },
+    private static let allBase: [Command] = [
+        [
+        Command("app.settings", "设置…", .app, KeyCombo(",")) { $0.tuning = true },
+        Command("app.welcome", "欢迎…", .app, nil) { $0.welcoming = true },
+        Command("app.passwords", "密码…", .app, KeyCombo("l", option: true)) { $0.managing = true },
+        Command("file.newWindow", "新建窗口", .file, KeyCombo("n")) { _ in Browsers.newWindow() },
+        Command("file.newTab", "新建标签页", .file, KeyCombo("t")) { $0.launch() },
+        Command("file.newPrivateTab", "新建无痕标签页", .file, KeyCombo("n", shift: true)) { $0.newShyTab() },
+        Command("file.reopen", "重新打开关闭的标签页", .file, KeyCombo("t", shift: true)) { $0.reopen() },
+        Command("file.openAddress", "打开地址…", .file, KeyCombo("l")) { $0.edit() },
+        Command("file.openFile", "打开文件…", .file, KeyCombo("o")) { $0.openFile() },
+        Command("file.closeTab", "关闭标签页", .file, KeyCombo("w")) { $0.closeFront() },
+        Command("file.closeWindow", "关闭窗口", .file, KeyCombo("w", shift: true)) { $0.closeWindow() },
+        Command("file.import", "导入数据…", .file, nil) { $0.bringingIn = "" },
+        Command("file.exportSpaces", "导出空间…", .file, nil) { $0.exportSpaces() },
+        Command("file.exportBookmarks", "导出书签…", .file, nil) { $0.exportBookmarks() },
+        Command("file.exportHistory", "导出历史记录…", .file, nil) { $0.exportHistory() },
+        Command("file.share", "共享…", .file, nil) { $0.share() },
+        Command("file.savePage", "页面另存为…", .file, nil) { $0.savePage() },
+        Command("file.exportPDF", "导出为 PDF…", .file, nil) { $0.exportPDF() },
+        Command("file.print", "打印…", .file, KeyCombo("p")) { $0.printPage() },
         // A coding agent connected (AgentControl): Stop from the keyboard.
-        Command("file.stopAgent", "Stop Agent", .file, KeyCombo(".", option: true, control: true)) { _ in
+        Command("file.stopAgent", "停止智能体", .file, KeyCombo(".", option: true, control: true)) { _ in
             AgentControl.shared.stopSession()
         },
-
-        Command("edit.pasteMatchStyle", "Paste and Match Style", .edit, KeyCombo("v", shift: true, option: true)) { _ in
+        Command("edit.pasteMatchStyle", "粘贴并匹配样式", .edit, KeyCombo("v", shift: true, option: true)) { _ in
             Browser.pasteMatchingStyle()
         },
-        Command("edit.find", "Find on Page…", .edit, KeyCombo("f")) { $0.openFind() },
-        Command("edit.findNext", "Find Next", .edit, KeyCombo("g")) { $0.look(forward: true) },
-        Command("edit.findPrevious", "Find Previous", .edit, KeyCombo("g", shift: true)) { $0.look(forward: false) },
-        Command("edit.copyCleanLink", "Copy Clean Link", .edit, KeyCombo("c", shift: true, option: true)) { $0.copyCleanLink() },
-
-        Command("view.sidebar", "Show Tabs in Sidebar", .view, KeyCombo("s", shift: true)) { $0.toggleSidebar() },
-        Command("view.fold", "Hide Sidebar or Tab Bar", .view, KeyCombo("s")) { $0.toggleFold() },
+        Command("edit.find", "在页面中查找…", .edit, KeyCombo("f")) { $0.openFind() },
+        Command("edit.findNext", "查找下一个", .edit, KeyCombo("g")) { $0.look(forward: true) },
+        Command("edit.findPrevious", "查找上一个", .edit, KeyCombo("g", shift: true)) { $0.look(forward: false) },
+        Command("edit.copyCleanLink", "复制纯净链接", .edit, KeyCombo("c", shift: true, option: true)) { $0.copyCleanLink() },
+        Command("view.sidebar", "在边栏显示标签页", .view, KeyCombo("s", shift: true)) { $0.toggleSidebar() },
+        Command("view.fold", "隐藏边栏或标签栏", .view, KeyCombo("s")) { $0.toggleFold() },
         // As Arc's View › Show Toolbar: the address row above the page, on or off.
-        Command("view.toolbar", "Show Toolbar", .view, nil) { $0.prefs.toggleToolbar() },
-        Command(Command.floatingSidebar, "Toggle Floating Sidebar", .view, nil) { $0.toggleFloatingSidebar() },
+        Command("view.toolbar", "显示工具栏", .view, nil) { $0.prefs.toggleToolbar() },
+        Command(Command.floatingSidebar, "切换悬浮边栏", .view, nil) { $0.toggleFloatingSidebar() },
         // Every tab group of the space at once, as Arc's folders (⌥⌘[ and ⌥⌘],
         // beside ⌘[ and ⌘], which go back and forward).
-        Command("view.foldGroups", "Fold All Groups", .view, KeyCombo("[", option: true)) { $0.foldAllGroups(true) },
-        Command("view.unfoldGroups", "Unfold All Groups", .view, KeyCombo("]", option: true)) { $0.foldAllGroups(false) },
-        Command("view.reload", "Reload Page", .view, KeyCombo("r")) { $0.reload() },
-        Command("view.reloadOrigin", "Reload Page From Origin", .view, KeyCombo("r", option: true)) { $0.reload(fromOrigin: true) },
+        Command("view.foldGroups", "折叠所有组", .view, KeyCombo("[", option: true)) { $0.foldAllGroups(true) },
+        ],
+        [
+        Command("view.unfoldGroups", "展开所有组", .view, KeyCombo("]", option: true)) { $0.foldAllGroups(false) },
+        Command("view.reload", "重新加载页面", .view, KeyCombo("r")) { $0.reload() },
+        Command("view.reloadOrigin", "忽略缓存重新加载", .view, KeyCombo("r", option: true)) { $0.reload(fromOrigin: true) },
         Command(SiteDataReload.command, SiteDataReload.title, .view, nil) { $0.clearSiteAndReload() },
-        Command("view.reader", "Reading Mode", .view, KeyCombo("r", shift: true)) { $0.toggleReader() },
-        Command("view.float", "Float Video", .view, KeyCombo("p", shift: true)) { $0.toggleFloat() },
+        Command("view.reader", "阅读模式", .view, KeyCombo("r", shift: true)) { $0.toggleReader() },
+        Command("view.float", "悬浮视频", .view, KeyCombo("p", shift: true)) { $0.toggleFloat() },
         // Native always-on-top window level (#1974). No default key so nothing
         // collides with existing shortcuts (⇧⌘T is Reopen Closed Tab); bindable
         // in Settings › Shortcuts.
-        Command("view.alwaysOnTop", "Keep Window on Top", .view, nil) { $0.toggleAlwaysOnTop() },
-        Command("view.sitePanel", "Show Side Panel", .view, nil) { $0.toggleSitePanel() },
-        Command("view.dusk", "Darken This Site", .view, KeyCombo("d", shift: true)) { $0.toggleDusk() },
-        Command("view.duskPause", "Pause Darkening", .view, KeyCombo("d", shift: true, option: true)) { $0.pauseDusk() },
-        Command("view.summarize", "Summarize Page", .view, nil) { $0.summarizePage() },
-        Command("view.ask", "Ask About This Page…", .view, nil) { $0.askAboutPage() },
+        Command("view.alwaysOnTop", "窗口置顶", .view, nil) { $0.toggleAlwaysOnTop() },
+        Command("view.sitePanel", "显示侧边面板", .view, nil) { $0.toggleSitePanel() },
+        Command("view.dusk", "暗化此网站", .view, KeyCombo("d", shift: true)) { $0.toggleDusk() },
+        Command("view.duskPause", "暂停暗化", .view, KeyCombo("d", shift: true, option: true)) { $0.pauseDusk() },
+        Command("view.summarize", "总结页面", .view, nil) { $0.summarizePage() },
+        Command("view.ask", "询问此页面…", .view, nil) { $0.askAboutPage() },
         // No key until you give one: Arc's ⇧⌘2 is a shifted digit, which
         // the menus read as a different character on many keyboards.
-        Command("view.capture", "Capture…", .view, nil) { $0.toggleSnap() },
-        Command("view.hide", "Hide Elements…", .view, KeyCombo("h", shift: true)) { $0.toggleHiding() },
-        Command("view.hidden", "Hidden on This Site…", .view, KeyCombo("u", shift: true)) { $0.reviewing.toggle() },
-        Command("view.style", "Edit Site Style…", .view, nil) { $0.editSiteStyle() },
-        Command("view.zoomIn", "Zoom In", .view, KeyCombo("+")) { $0.zoom(by: 1.1) },
-        Command("view.zoomOut", "Zoom Out", .view, KeyCombo("-")) { $0.zoom(by: 1 / 1.1) },
-        Command("view.actualSize", "Actual Size", .view, KeyCombo("0")) { $0.resetZoom() },
-        Command("view.inspector", "Web Inspector", .view, KeyCombo("i", option: true)) { $0.toggleInspector() },
-        Command("view.console", "JavaScript Console", .view, KeyCombo("j", option: true)) { $0.showConsole() },
-        Command("view.inspect", "Inspect Element", .view, KeyCombo("c", option: true)) { $0.inspectElement() },
+        Command("view.capture", "截图…", .view, nil) { $0.toggleSnap() },
+        Command("view.hide", "隐藏元素…", .view, KeyCombo("h", shift: true)) { $0.toggleHiding() },
+        Command("view.hidden", "此网站已隐藏元素…", .view, KeyCombo("u", shift: true)) { $0.reviewing.toggle() },
+        Command("view.style", "编辑网站样式…", .view, nil) { $0.editSiteStyle() },
+        Command("view.zoomIn", "放大", .view, KeyCombo("+")) { $0.zoom(by: 1.1) },
+        Command("view.zoomOut", "缩小", .view, KeyCombo("-")) { $0.zoom(by: 1 / 1.1) },
+        Command("view.actualSize", "实际大小", .view, KeyCombo("0")) { $0.resetZoom() },
+        Command("view.inspector", "网页检查器", .view, KeyCombo("i", option: true)) { $0.toggleInspector() },
+        Command("view.console", "JavaScript 控制台", .view, KeyCombo("j", option: true)) { $0.showConsole() },
+        Command("view.inspect", "检查元素", .view, KeyCombo("c", option: true)) { $0.inspectElement() },
         // Not ⌃D, Cra's: in a page's text field that deletes forward.
-        Command("view.developerMode", "Developer Mode", .view, KeyCombo("i", shift: true, option: true)) {
+        Command("view.developerMode", "开发者模式", .view, KeyCombo("i", shift: true, option: true)) {
             $0.toggleDeveloperMode()
         },
-
-        Command("tabs.back", "Back", .tabs, KeyCombo("[")) { $0.back() },
-        Command("tabs.forward", "Forward", .tabs, KeyCombo("]")) { $0.forward() },
-        Command("tabs.next", "Next Tab", .tabs, KeyCombo("]", shift: true)) { $0.step(1) },
+        Command("tabs.back", "后退", .tabs, KeyCombo("[")) { $0.back() },
+        Command("tabs.forward", "前进", .tabs, KeyCombo("]")) { $0.forward() },
+        Command("tabs.next", "下一个标签页", .tabs, KeyCombo("]", shift: true)) { $0.step(1) },
         // ⌃Tab's switcher, most recently used first, on a key of your own
         // (Arc lets you move it). Held, its ⌃, ⌥ or ⌘ keeps the switcher up;
         // with ⇧ too it walks back. No menu line: the key is read before the
         // menus (see ContentView.take and ShortcutStore.recentSwitch).
-        Command(Command.recentTabs, "Switch to Recent Tab", .tabs, KeyCombo("tab", command: false, control: true)) {
+        Command(Command.recentTabs, "切换到最近标签页", .tabs, KeyCombo("tab", command: false, control: true)) {
             $0.switchTabs(backwards: false)
         },
-        Command("tabs.previous", "Previous Tab", .tabs, KeyCombo("[", shift: true)) { $0.step(-1) },
+        Command("tabs.previous", "上一个标签页", .tabs, KeyCombo("[", shift: true)) { $0.step(-1) },
         // A jump list of the tabs you were on, one press a step: no key of
         // their own, so nothing changes for anyone who doesn't set one
         // (⌃- and ⌃= are free).
-        Command("tabs.visitedBack", "Previous Visited Tab", .tabs, nil) { $0.jumpTab(back: true) },
-        Command("tabs.visitedForward", "Next Visited Tab", .tabs, nil) { $0.jumpTab(back: false) },
-        Command("tabs.search", "Search Tabs…", .tabs, KeyCombo("k")) { browser in
+        Command("tabs.visitedBack", "上一个访问过的标签页", .tabs, nil) { $0.jumpTab(back: true) },
+        Command("tabs.visitedForward", "下一个访问过的标签页", .tabs, nil) { $0.jumpTab(back: false) },
+        ],
+        [
+        Command("tabs.search", "搜索标签页…", .tabs, KeyCombo("k")) { browser in
             browser.searchTabsKey()
         },
         // ⌥⌘N, Chrome's on the Mac: ⌃⌘S is the Mac's own Show Sidebar, and
         // sits beside ⌘S, which folds the tabs away.
-        Command("tabs.split", "Split Current Page", .tabs, KeyCombo("n", option: true)) { browser in
+        Command("tabs.split", "拆分当前页面", .tabs, KeyCombo("n", option: true)) { browser in
             guard browser.prefs.splitView else { return }
             browser.splitKey()
         },
@@ -337,95 +354,95 @@ struct Command: Identifiable {
         // one with the keys, up to four, and on a page alone a split as
         // ⌥⌘N makes one. Given ⌥⌘N, a split grows to four rather than
         // coming apart.
-        Command("tabs.addPane", "Add Page to Split View", .tabs, nil) { browser in
+        Command("tabs.addPane", "将页面添加到分屏", .tabs, nil) { browser in
             guard browser.prefs.splitView else { return }
             browser.addPaneKey()
         },
-        Command("tabs.focusLeftPane", "Focus Left Page", .tabs, KeyCombo("left", control: true)) { browser in
+        Command("tabs.focusLeftPane", "聚焦左侧页面", .tabs, KeyCombo("left", control: true)) { browser in
             guard browser.prefs.splitView else { return }
             browser.focusPane(onLeft: true)
         },
-        Command("tabs.focusRightPane", "Focus Right Page", .tabs, KeyCombo("right", control: true)) { browser in
+        Command("tabs.focusRightPane", "聚焦右侧页面", .tabs, KeyCombo("right", control: true)) { browser in
             guard browser.prefs.splitView else { return }
             browser.focusPane(onLeft: false)
         },
-        Command("tabs.focusOtherPane", "Focus Other Page", .tabs, nil) { browser in
+        Command("tabs.focusOtherPane", "聚焦另一页面", .tabs, nil) { browser in
             guard browser.prefs.splitView else { return }
             browser.focusOtherPane()
         },
-        Command("tabs.swapSplit", "Swap Pages", .tabs, nil) { browser in
+        Command("tabs.swapSplit", "交换页面", .tabs, nil) { browser in
             guard browser.prefs.splitView else { return }
             browser.swapSplit()
         },
-        Command("tabs.separateSplit", "Separate Split Tabs", .tabs, nil) { browser in
+        Command("tabs.separateSplit", "分离分屏标签页", .tabs, nil) { browser in
             guard browser.prefs.splitView, let tab = browser.active else { return }
             browser.detachSplit(tab)
         },
         // No key until you give one: either unpins a pinned tab, as ⌥⌘N
         // takes away the split it made. With the rows off every pin is a
         // square, and so is the row's.
-        Command("tabs.pin", "Pin Tab", .tabs, nil) { browser in
+        Command("tabs.pin", "固定标签页", .tabs, nil) { browser in
             guard let tab = browser.active else { return }
             if tab.pin != nil { browser.unpin(tab) } else if tab.isWeb { browser.pin(tab) }
         },
-        Command("tabs.pinRow", "Pin Tab as Row", .tabs, nil) { browser in
+        Command("tabs.pinRow", "将标签页固定为行", .tabs, nil) { browser in
             guard let tab = browser.active else { return }
             if tab.pin != nil { browser.unpin(tab) } else if tab.isWeb { browser.pin(tab, listed: browser.prefs.showsPinRows) }
         },
-        Command("tabs.rename", "Rename Tab", .tabs, nil) { browser in
+        Command("tabs.rename", "重命名标签页", .tabs, nil) { browser in
             if let tab = browser.active { browser.beginTabRename(tab) }
         },
-        Command("tabs.duplicate", "Duplicate Tab", .tabs, KeyCombo("d")) { $0.duplicate() },
-        Command("tabs.copyAddress", "Copy Address", .tabs, KeyCombo("c", shift: true)) { $0.copyAddress() },
-        Command("tabs.copyMarkdown", "Copy as Markdown Link", .tabs, nil) { $0.copyMarkdownLink() },
-        Command("tabs.pasteAndGo", "Paste and Go", .tabs, KeyCombo("v", shift: true)) { $0.pasteAndGo() },
-        Command("tabs.closeOthers", "Close Other Tabs", .tabs, nil) { browser in
+        Command("tabs.duplicate", "复制标签页", .tabs, KeyCombo("d")) { $0.duplicate() },
+        Command("tabs.copyAddress", "复制地址", .tabs, KeyCombo("c", shift: true)) { $0.copyAddress() },
+        Command("tabs.copyMarkdown", "复制为 Markdown 链接", .tabs, nil) { $0.copyMarkdownLink() },
+        Command("tabs.pasteAndGo", "粘贴并前往", .tabs, KeyCombo("v", shift: true)) { $0.pasteAndGo() },
+        Command("tabs.closeOthers", "关闭其他标签页", .tabs, nil) { browser in
             if let tab = browser.active { browser.closeOthers(but: tab) }
         },
         // No key until you give one: the right-click menu's, for the tab in
         // front, so a key can be given in Settings › Shortcuts.
-        Command("tabs.closeBelow", "Close Tabs Below", .tabs, nil) { browser in
+        Command("tabs.closeBelow", "关闭下方标签页", .tabs, nil) { browser in
             if let tab = browser.active { browser.closeTabsBelow(tab) }
         },
-        Command("tabs.closeAbove", "Close Tabs Above", .tabs, nil) { browser in
+        Command("tabs.closeAbove", "关闭上方标签页", .tabs, nil) { browser in
             if let tab = browser.active { browser.closeTabsAbove(tab) }
         },
         // No key until you give one, as Pin Tab (#1790).
-        Command("tabs.sleep", "Put Tab to Sleep", .tabs, nil) { $0.sleepFront() },
-        Command("tabs.mute", "Stop Sound in Tab", .tabs, KeyCombo("m", shift: true)) { $0.pauseMedia() },
-
-        Command("bookmarks.add", "Add This Page", .bookmarks, KeyCombo("b", shift: true)) { $0.bookmarkCurrent() },
-        Command("bookmarks.show", "Show Bookmarks…", .bookmarks, nil) { $0.bookmarking = true },
-        Command("bookmarks.bar", "Show Bookmarks Bar", .bookmarks, nil) { browser in
+        Command("tabs.sleep", "让标签页休眠", .tabs, nil) { $0.sleepFront() },
+        Command("tabs.mute", "停止标签页声音", .tabs, KeyCombo("m", shift: true)) { $0.pauseMedia() },
+        Command("bookmarks.add", "添加此页面", .bookmarks, KeyCombo("b", shift: true)) { $0.bookmarkCurrent() },
+        Command("bookmarks.show", "显示书签…", .bookmarks, nil) { $0.bookmarking = true },
+        Command("bookmarks.bar", "显示书签栏", .bookmarks, nil) { browser in
             withAnimation(Motion.glide) { browser.prefs.bookmarksBar.toggle() }
         },
-
-        Command("history.show", "Show History…", .history, KeyCombo("y")) { $0.recalling = true },
-        Command("history.downloads", "Downloads…", .history, KeyCombo("j", shift: true)) { $0.showDownloads() },
-        Command(Command.downloadsPanel, "Toggle Downloads Side Panel", .history, nil) { browser in
+        Command("history.show", "显示历史记录…", .history, KeyCombo("y")) { $0.recalling = true },
+        Command("history.downloads", "下载…", .history, KeyCombo("j", shift: true)) { $0.showDownloads() },
+        Command(Command.downloadsPanel, "切换下载侧边面板", .history, nil) { browser in
             guard !browser.isPopup else { return }
             browser.toggleDownloadsPanel()
         },
-        Command("history.archive", "Archived Tabs…", .history, nil) { $0.archiving = true },
-        Command("history.clearData", "Clear Browsing Data…", .history, KeyCombo("delete", shift: true)) { $0.clearBrowsingData() },
-        Command("history.clear", "Clear History…", .history, nil) { $0.clearBrowsingData() },
-    ] + (1...9).map { number in
-        Command("spaces.\(number)", "Space \(number)", .spaces,
+        Command("history.archive", "已归档标签页…", .history, nil) { $0.archiving = true },
+        Command("history.clearData", "清除浏览数据…", .history, KeyCombo("delete", shift: true)) { $0.clearBrowsingData() },
+        Command("history.clear", "清除历史记录…", .history, nil) { $0.clearBrowsingData() },
+        ],
+    ].flatMap { $0 }
+    static let all: [Command] = allBase + (1...9).map { number in
+        Command("spaces.\(number)", "空间 \\(number)", .spaces,
                 KeyCombo(String(number), command: false, control: true)) { browser in
             browser.switchSpace(index: number - 1)
         }
     } + [
         // As the swipe goes, and stopping at the ends as it does. No key
         // until you give one in Settings › Shortcuts (idea 761).
-        Command("spaces.next", "Next Space", .spaces, nil) { $0.stepSpace(1) },
-        Command("spaces.previous", "Previous Space", .spaces, nil) { $0.stepSpace(-1) },
+        Command("spaces.next", "下一个空间", .spaces, nil) { $0.stepSpace(1) },
+        Command("spaces.previous", "上一个空间", .spaces, nil) { $0.stepSpace(-1) },
         // No key until you give one, and listed only once there are two
         // profiles (#1437). Next and Previous go round, so one key goes
         // back and forth between two profiles.
-        Command("profiles.next", "Next Profile", .profiles, nil) { Profiles.step(1, from: $0) },
-        Command("profiles.previous", "Previous Profile", .profiles, nil) { Profiles.step(-1, from: $0) },
+        Command("profiles.next", "下一个配置文件", .profiles, nil) { Profiles.step(1, from: $0) },
+        Command("profiles.previous", "上一个配置文件", .profiles, nil) { Profiles.step(-1, from: $0) },
     ] + (1...9).map { number in
-        Command("profiles.\(number)", "Profile \(number)", .profiles, nil) { Profiles.go(index: number - 1, from: $0) }
+        Command("profiles.\(number)", "配置文件 \\(number)", .profiles, nil) { Profiles.go(index: number - 1, from: $0) }
     }
 }
 

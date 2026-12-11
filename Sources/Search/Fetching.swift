@@ -184,7 +184,7 @@ final class FetchEntry: ObservableObject, Identifiable {
     /// only Retry, to a name of its own, is left.
     func lostPartialFile() {
         resumeData = nil
-        errorDescription = "The file changed while the download was stopped."
+        errorDescription = "下载暂停期间文件已发生变化。"
         state = .failed
     }
 
@@ -202,7 +202,7 @@ final class FetchEntry: ObservableObject, Identifiable {
         } else {
             // WKDownload explicitly returns nil when its server cannot
             // produce resume data. Retry stays, where it may.
-            errorDescription = "The server doesn't let this download pause."
+            errorDescription = "服务器不允许暂停此下载。"
             state = .failed
         }
     }
@@ -295,7 +295,7 @@ final class FetchEntry: ObservableObject, Identifiable {
 
     private static func reason(for error: Error) -> String {
         let text = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? "The download failed for an unknown reason." : text
+        return text.isEmpty ? "下载因未知原因失败。" : text
     }
 
     private func trackPartialFile() {
@@ -844,7 +844,7 @@ struct FetchDoor: View {
             }
             .buttonStyle(.plain)
             .onHover { hovering = $0 }
-            .shortcutHelp("Downloads", "history.downloads")
+            .shortcutHelp("下载", "history.downloads")
             .background(ButtonSpot { view in
                 spot.view = view
                 if live { browser.doorSpot.view = view }

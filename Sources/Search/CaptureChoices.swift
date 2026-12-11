@@ -8,11 +8,11 @@ enum CaptureChoices {
         var id: Self { self }
         var title: String {
             switch self {
-            case .camera: return "Camera"
-            case .microphone: return "Microphone"
-            case .cameraAndMicrophone: return "Camera and microphone together"
-            case .location: return "Location"
-            case .notifications: return "Notifications"
+            case .camera: return "摄像头"
+            case .microphone: return "麦克风"
+            case .cameraAndMicrophone: return "摄像头与麦克风"
+            case .location: return "位置"
+            case .notifications: return "通知"
             }
         }
         var suffix: String {
@@ -46,10 +46,10 @@ enum CaptureChoices {
         case ask, allow, refuse, different
         var title: String {
             switch self {
-            case .ask: return "Ask"
-            case .allow: return "Allow"
-            case .refuse: return "Refuse"
-            case .different: return "Different"
+            case .ask: return "询问"
+            case .allow: return "允许"
+            case .refuse: return "拒绝"
+            case .different: return "不一致"
             }
         }
     }

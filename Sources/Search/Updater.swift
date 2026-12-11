@@ -40,14 +40,9 @@ final class Updater: ObservableObject {
         if overridden, let set = ProcessInfo.processInfo.environment["SEARCH_FEED"], let url = URL(string: set) {
             return url
         }
-        // An Intel Mac has a download of its own from 1.0.5 (build.sh,
-        // SEARCH_ARCH=x86_64) and a feed beside it naming only Intel builds,
-        // so neither kind of Mac is ever offered the other's.
-        #if arch(x86_64)
-        return URL(string: "https://officecommun.com/search/intel/appcast.json")!
-        #else
-        return URL(string: "https://officecommun.com/search/appcast.json")!
-        #endif
+        // 本地汉化版：更新源指向回环地址，作为禁用自动更新的双保险。
+        // 即使手动检查或未来任何路径触达此处，也不会连接原作者的服务器。
+        return URL(string: "http://127.0.0.1:1/offline-appcast.json")!
     }()
 
     static var overridden: Bool {
@@ -129,21 +124,13 @@ final class Updater: ObservableObject {
         ) { _ in Swap.sweep() }
     }
 
-    /// At launch, then every hour, quietly. A test run, pointed at its own feed,
-    /// checks every time.
+    /// 本地汉化版：已禁用自动更新。
+    /// 原实现会在启动时检查、并注册每小时一次的 Timer 联网访问原作者的 feed，
+    /// 可能用官方新版覆盖本地汉化。此处保留 Sweep 以清理遗留的待交换包，
+    /// 但不建立 Timer、不发出任何检查请求，汉化版不主动连原作者服务器。
     func checkIfDue(then say: @escaping (String) -> Void) {
         self.say = say
         Swap.sweep()
-        // And again every hour for as long as the app is up — a browser that
-        // is left open for a week would otherwise never look.
-        if clock == nil {
-            clock = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.checkIfDue() }
-            }
-            clock?.tolerance = 60 * 5
-        }
-        // At every launch, whenever the last look was.
-        check { _ in }
     }
 
     private var clock: Timer?

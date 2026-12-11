@@ -60,12 +60,12 @@ struct HistoryPanel: View {
         // The row reads the click's keys (TabClick); watched from here too,
         // so a window whose tabs were never drawn still reads them.
         _ = TabClick.watching
-        return Plate("History", width: 600, close: { browser.recalling = false }) {
+        return Plate("历史记录", width: 600, close: { browser.recalling = false }) {
             VStack(alignment: .leading, spacing: 14) {
-                Hunt(text: $browser.recallHunt, prompt: "Search everywhere you have been", focus: $hunting)
+                Hunt(text: $browser.recallHunt, prompt: "搜索你去过的所有地方", focus: $hunting)
 
                 if traces.isEmpty {
-                    Card { Nothing(browser.recallHunt.isEmpty ? "Nothing yet." : "Nothing matches.") }
+                    Card { Nothing(browser.recallHunt.isEmpty ? "还没有内容。" : "没有匹配项。") }
                 } else {
                     // Lazy: only the lines in view are made. Two thousand of
                     // them, each with its icon, took the panel a third of a
@@ -130,12 +130,12 @@ struct HistoryPanel: View {
                 sweeps
             } else {
                 HStack {
-                    Text(traces.count == 1 ? "1 page" : "\(traces.count) pages")
+                    Text(traces.count == 1 ? "1 个页面" : "\(traces.count) pages")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                     Spacer()
-                    Pill("Export…") { browser.exportHistory() }
-                    Pill("Clear…") { withAnimation(Motion.settle) { browser.recallMode = .clearing } }
+                    Pill("导出…") { browser.exportHistory() }
+                    Pill("清除…") { withAnimation(Motion.settle) { browser.recallMode = .clearing } }
                 }
             }
         }
@@ -154,20 +154,20 @@ struct HistoryPanel: View {
     private var sweeps: some View {
         VStack(alignment: .leading, spacing: 10) {
             Card {
-                Line("History", historyDetail) {
+                Line("历史记录", historyDetail) {
                     let scopes = browser.historyScopes
                     VStack(alignment: .trailing, spacing: 8) {
                         HStack {
                             if !scopes.isEmpty {
-                                Picker("History scope", selection: $clearsIn) {
-                                    Text("All Spaces").tag(UUID?.none)
+                                Picker("历史记录范围", selection: $clearsIn) {
+                                    Text("所有空间").tag(UUID?.none)
                                     ForEach(scopes, id: \.space) { Text($0.name).tag(UUID?.some($0.space)) }
                                 }
                                 .labelsHidden()
                                 .pickerStyle(.menu)
                                 .fixedSize()
                             }
-                            Picker("Time range", selection: $clearsSpan) {
+                            Picker("时间范围", selection: $clearsSpan) {
                                 ForEach(History.Span.allCases) { span in
                                     Text(span.title).tag(span)
                                 }
@@ -177,13 +177,13 @@ struct HistoryPanel: View {
                             .fixedSize()
                         }
                         if clearsSpan == .custom {
-                            DatePicker("Start date and time", selection: $customStart, in: ...Date(),
+                            DatePicker("开始日期与时间", selection: $customStart, in: ...Date(),
                                        displayedComponents: [.date, .hourAndMinute])
                                 .labelsHidden()
                                 .fixedSize()
                         }
                     }
-                    Pill("Clear") {
+                    Pill("清除") {
                         browser.clearHistory(in: scopes.contains { $0.space == clearsIn } ? clearsIn : nil,
                                              span: clearsSpan, since: clearsSpan == .custom ? customStart : nil)
                         clearsIn = nil
@@ -192,17 +192,17 @@ struct HistoryPanel: View {
                     }
                 }
                 Rule()
-                Line("Cookies and sign-ins", "Signs you out of every site") {
-                    Pill("Sign out of everything") { browser.clearSites() }
+                Line("Cookie 与登录状态", "会让你从所有网站退出登录") {
+                    Pill("退出所有账号") { browser.clearSites() }
                 }
                 Rule()
-                Line("Cache", "Only what was fetched to draw pages") {
-                    Pill("Clear") { browser.clearCache() }
+                Line("缓存", "仅为渲染页面而获取的内容") {
+                    Pill("清除") { browser.clearCache() }
                 }
             }
             HStack {
                 Spacer()
-                Pill("Back") { withAnimation(Motion.settle) { browser.recallMode = .history } }
+                Pill("后退") { withAnimation(Motion.settle) { browser.recallMode = .history } }
             }
         }
         .transition(.opacity)
@@ -213,14 +213,14 @@ struct HistoryPanel: View {
         let place = scope.map { " in \($0)" } ?? ""
         let period: String
         switch clearsSpan {
-        case .lastHour: period = "in the last hour"
+        case .lastHour: period = "最近一小时"
         case .today: period = "today"
-        case .todayAndYesterday: period = "today and yesterday"
-        case .lastDay: period = "in the last 24 hours"
-        case .lastWeek: period = "in the last 7 days"
-        case .lastMonth: period = "in the last 30 days"
-        case .all: return scope == nil ? "Everywhere you have been" : "Where you have been\(place)"
-        case .custom: period = "since \(customStart.formatted(date: .abbreviated, time: .shortened))"
+        case .todayAndYesterday: period = "今天和昨天"
+        case .lastDay: period = "最近 24 小时"
+        case .lastWeek: period = "最近 7 天"
+        case .lastMonth: period = "最近 30 天"
+        case .all: return scope == nil ? "你去过的所有地方" : "你去过的地方\(place)"
+        case .custom: period = "自 \(customStart.formatted(date: .abbreviated, time: .shortened)) 起"
         }
         // History keeps one record per page: a page visited again in the range goes whole.
         return "Pages visited\(place) \(period), and their earlier visits"
@@ -299,7 +299,7 @@ struct HistoryPanel: View {
                 }
                 Spacer(minLength: 8)
                 if hovering {
-                    Quick("Remove", tint: .red.opacity(0.75), act: forget)
+                    Quick("移除", tint: .red.opacity(0.75), act: forget)
                 } else {
                     Text(When.clock(trace.last))
                         .font(.system(size: 11.5))
@@ -350,11 +350,11 @@ struct DownloadsPanel: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text("Downloads")
+                Text("下载内容")
                     .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
-                Door(icon: "folder", help: "Open the Downloads Folder") {
+                Door(icon: "folder", help: "打开下载文件夹") {
                     NSWorkspace.shared.open(browser.downloadsFolder)
                 }
                 if let close { Door(icon: "xmark", help: "Close", act: close) }
@@ -369,7 +369,7 @@ struct DownloadsPanel: View {
                 Rectangle().fill(Palette.hairline).frame(height: 1)
                 HStack {
                     Spacer()
-                    Pill("Clear list") { loot.forgetAll() }
+                    Pill("清除列表") { loot.forgetAll() }
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -379,17 +379,17 @@ struct DownloadsPanel: View {
     }
 
     private var plate: some View {
-        Plate("Downloads", width: 560, close: close ?? { browser.hoarding = false }) {
+        Plate("下载", width: 560, close: close ?? { browser.hoarding = false }) {
             list
         } foot: {
             HStack {
-                Text(loot.kept.isEmpty ? "Files land in \(browser.downloadsFolder.lastPathComponent)"
-                     : "Clearing the list leaves the files where they are")
+                Text(loot.kept.isEmpty ? "文件会存到 \(browser.downloadsFolder.lastPathComponent)"
+                     : "清除列表不会删除文件")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                 Spacer()
                 if !loot.kept.isEmpty {
-                    Pill("Clear list") { loot.forgetAll() }
+                    Pill("清除列表") { loot.forgetAll() }
                 }
             }
         }
@@ -402,13 +402,13 @@ struct DownloadsPanel: View {
     private var list: some View {
         let current = current
         if current.isEmpty && loot.kept.isEmpty {
-            Card { Nothing("Nothing downloaded yet.") }
+            Card { Nothing("还没有下载任何内容。") }
         } else {
             FadingScroll {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if !current.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            Caption("Current downloads")
+                            Caption("正在下载")
                             Card {
                                 ForEach(Array(current.enumerated()), id: \.element.id) { index, entry in
                                     if index > 0 { Rule() }
@@ -427,7 +427,7 @@ struct DownloadsPanel: View {
 
                     if !loot.kept.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            Caption("Completed")
+                            Caption("已完成")
                             Card {
                                 ForEach(Array(loot.kept.enumerated()), id: \.element.id) { index, keep in
                                     if index > 0 { Rule() }
@@ -493,11 +493,11 @@ struct DownloadsPanel: View {
             })
             .mask {
                 VStack(spacing: 0) {
-                    LinearGradient(colors: [.black.opacity(1 - min(1, max(0, -start) / fade)), .black],
+                    LinearGradient(colors: [.black.opacity(CGFloat(1) - min(CGFloat(1), max(CGFloat(0), (CGFloat(0) - start) / fade))), .black],
                                    startPoint: .top, endPoint: .bottom)
                         .frame(height: fade)
                     Rectangle()
-                    LinearGradient(colors: [.black, .black.opacity(1 - min(1, max(0, end - height) / fade))],
+                    LinearGradient(colors: [.black, .black.opacity(CGFloat(1) - min(CGFloat(1), max(CGFloat(0), (end - height) / fade)))],
                                    startPoint: .top, endPoint: .bottom)
                         .frame(height: fade)
                 }
@@ -520,16 +520,16 @@ struct DownloadsPanel: View {
         private var bytes: String {
             guard entry.totalBytes > 0 else { return received + " downloaded" }
             let total = ByteCountFormatter.string(fromByteCount: entry.totalBytes, countStyle: .file)
-            return "\(received) of \(total)"
+            return "\(received) / \(total)"
         }
 
         private var stateLabel: String {
             switch entry.state {
-            case .downloading: return entry.stalled ? "Stalled" : "Downloading"
+            case .downloading: return entry.stalled ? "停滞" : "下载中"
             case .pausing: return entry.stopping
-            case .paused: return "Paused"
-            case .resuming: return "Resuming…"
-            case .failed: return "Failed"
+            case .paused: return "已暂停"
+            case .resuming: return "正在继续…"
+            case .failed: return "失败"
             }
         }
 
@@ -583,7 +583,7 @@ struct DownloadsPanel: View {
                         }
                     }
                     if case .failed = entry.state {
-                        Text(entry.errorDescription ?? "The download failed.")
+                        Text(entry.errorDescription ?? "下载失败。")
                             .font(.system(size: 11.5))
                             .foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -602,8 +602,8 @@ struct DownloadsPanel: View {
                 // and status.
                 if iconsBeside {
                     HStack(spacing: 2) {
-                        if entry.canResume { QuickIcon("play", "Resume", act: resume) }
-                        QuickIcon("xmark", "Remove", tint: .red, act: cancel)
+                        if entry.canResume { QuickIcon("play", "继续", act: resume) }
+                        QuickIcon("xmark", "移除", tint: .red, act: cancel)
                     }
                     .padding(.top, 6)
                 }
@@ -641,29 +641,29 @@ struct DownloadsPanel: View {
             switch entry.state {
             case .downloading:
                 HStack(spacing: 4) {
-                    if entry.canPause { Quick("Pause", act: pause) }
-                    Quick("Cancel", act: cancel)
+                    if entry.canPause { Quick("暂停", act: pause) }
+                    Quick("取消", act: cancel)
                 }
             case .pausing:
                 HStack(spacing: 4) {
                     Quick(entry.stopping, act: {})
                         .disabled(true)
-                    Quick("Cancel", act: cancel)
+                    Quick("取消", act: cancel)
                 }
             case .paused, .failed:
                 HStack(spacing: 4) {
-                    if !iconsBeside, entry.canResume { Quick("Resume", act: resume) }
+                    if !iconsBeside, entry.canResume { Quick("继续", act: resume) }
                     if retryShown {
-                        Quick("Retry", act: retry)
-                            .help("Start the download again from the beginning")
+                        Quick("重试", act: retry)
+                            .help("从头重新下载")
                     }
-                    if !iconsBeside { Quick("Remove", act: cancel) }
+                    if !iconsBeside { Quick("移除", act: cancel) }
                 }
             case .resuming:
                 HStack(spacing: 4) {
-                    Quick("Resuming…", act: {})
+                    Quick("正在继续…", act: {})
                         .disabled(true)
-                    Quick("Cancel", act: cancel)
+                    Quick("取消", act: cancel)
                 }
             }
         }
@@ -699,12 +699,12 @@ struct DownloadsPanel: View {
                 if hovering {
                     if prefs.downloadIcons {
                         HStack(spacing: 2) {
-                            if keep.stillThere { QuickIcon("folder", "Show in Finder", act: reveal) }
-                            QuickIcon("xmark", "Remove", tint: .red, act: forget)
+                            if keep.stillThere { QuickIcon("folder", "在访达中显示", act: reveal) }
+                            QuickIcon("xmark", "移除", tint: .red, act: forget)
                         }
                     } else {
-                        if keep.stillThere { Quick("Show in Finder", act: reveal) }
-                        Quick("Remove", tint: .red.opacity(0.75), act: forget)
+                        if keep.stillThere { Quick("在访达中显示", act: reveal) }
+                        Quick("移除", tint: .red.opacity(0.75), act: forget)
                     }
                 }
             }
@@ -747,7 +747,7 @@ struct DownloadsPanel: View {
         let address: String
 
         var body: some View {
-            Button("Copy Address") {
+            Button("复制地址") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(address, forType: .string)
             }

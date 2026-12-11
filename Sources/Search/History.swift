@@ -493,14 +493,14 @@ final class History: ObservableObject {
 
         var title: String {
             switch self {
-            case .lastHour: return "The last hour"
-            case .today: return "Today"
-            case .todayAndYesterday: return "Today and yesterday"
-            case .lastDay: return "Last 24 hours"
-            case .lastWeek: return "Last 7 days"
-            case .lastMonth: return "Last 30 days"
-            case .all: return "All history"
-            case .custom: return "Custom…"
+            case .lastHour: return "过去一小时"
+            case .today: return "今天"
+            case .todayAndYesterday: return "今天和昨天"
+            case .lastDay: return "过去 24 小时"
+            case .lastWeek: return "过去 7 天"
+            case .lastMonth: return "过去 30 天"
+            case .all: return "全部历史记录"
+            case .custom: return "自定义…"
             }
         }
 

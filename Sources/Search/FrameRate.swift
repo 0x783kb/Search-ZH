@@ -23,9 +23,9 @@ enum FastPages: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .never: return "Never"
-        case .onPower: return "On power"
-        case .always: return "Always"
+        case .never: return "从不"
+        case .onPower: return "接电源时"
+        case .always: return "总是"
         }
     }
 }

@@ -17,12 +17,12 @@ struct ShieldSettings: View {
 
     var body: some View {
         Rule()
-        Line("Sites it's off for", "Includes subdomains. Open pages change when reloaded.") {
+        Line("已对其关闭的网站", "包含子域名。已打开的页面会在重新载入后生效。") {
             HStack(spacing: 8) {
-                TextField("Site", text: $site, prompt: Text(verbatim: "example.com"))
+                TextField("网站", text: $site, prompt: Text(verbatim: "example.com"))
                     .frame(maxWidth: 145)
                     .onSubmit(addSite)
-                Pill("Add", action: addSite)
+                Pill("添加", action: addSite)
                     .fixedSize(horizontal: true, vertical: false)
                     .disabled(newSite == nil)
             }
@@ -30,14 +30,14 @@ struct ShieldSettings: View {
         ForEach(shield.paused.sorted(), id: \.self) { host in
             Rule()
             Line(host) {
-                Pill("Remove") { shield.pause(host, false) }
-                    .accessibilityLabel("Remove \(host) from sites Shield is off for")
+                Pill("移除") { shield.pause(host, false) }
+                    .accessibilityLabel("将 \(host) 从已关闭 Shield 的网站中移除")
             }
         }
         Rule()
-        Line("Use my own filters", "Add rules and filter lists in uBlock Origin or Adblock Plus syntax.") {
+        Line("使用我自己的过滤器", "用 uBlock Origin 或 Adblock Plus 语法添加规则和过滤列表。") {
             Switch(on: Binding(get: { custom.enabled }, set: custom.setEnabled))
-                .accessibilityLabel("Use my own filters")
+                .accessibilityLabel("使用我自己的过滤器")
         }
         if custom.enabled {
             customSettings
@@ -48,16 +48,16 @@ struct ShieldSettings: View {
         Group {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("My filters").font(.system(size: 13)).foregroundStyle(Palette.ink)
+                    Text("我的过滤器").font(.system(size: 13)).foregroundStyle(Palette.ink)
                     Spacer()
-                    Pill("Save") { custom.save(draft) }.disabled(draft == custom.myFilters)
+                    Pill("保存") { custom.save(draft) }.disabled(draft == custom.myFilters)
                 }
                 TextEditor(text: $draft)
                     .font(.system(size: 12, design: .monospaced))
                     .frame(height: 100)
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.hairline))
-                    .accessibilityLabel("My filters")
-                Text("Enter one filter per line. Exceptions apply to custom filters only. Use Sites it's off for to turn off all Shield blocking for a site.")
+                    .accessibilityLabel("我的过滤器")
+                Text("每行一条过滤规则。例外只对自定义过滤生效。要彻底关闭某个网站的拦截，请使用「已对其关闭的网站」。")
                     .font(.system(size: 11.5))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -69,12 +69,12 @@ struct ShieldSettings: View {
                 if draft == old { draft = new }
             }
             Rule()
-            Line("Filter subscriptions", "Add an HTTPS filter list URL.") {
+            Line("过滤订阅", "添加一个 HTTPS 过滤列表网址。") {
                 HStack(spacing: 8) {
-                    TextField("Filter list URL", text: $listURL, prompt: Text(verbatim: "https://example.com/filters.txt"))
+                    TextField("过滤列表网址", text: $listURL, prompt: Text(verbatim: "https://example.com/filters.txt"))
                         .frame(maxWidth: 160)
                         .onSubmit(addList)
-                    Pill("Add", action: addList)
+                    Pill("添加", action: addList)
                         .fixedSize(horizontal: true, vertical: false)
                         .disabled(newList == nil)
                 }
@@ -82,15 +82,15 @@ struct ShieldSettings: View {
             ForEach(custom.lists, id: \.self) { list in
                 Rule()
                 Line(list, listStatus(list)) {
-                    Pill("Remove") { custom.remove(list) }
-                        .accessibilityLabel("Remove subscription \(list)")
+                    Pill("移除") { custom.remove(list) }
+                        .accessibilityLabel("移除订阅 \(list)")
                 }
             }
             Rule()
             Line("\(custom.ruleCount) rules, \(custom.skippedCount) skipped",
-                 custom.trouble ?? (custom.refreshing ? "Updating subscriptions…"
-                    : (custom.compiling ? "Preparing filters, this can take a few minutes…" : nil))) {
-                Pill("Update now") { custom.updateNow() }
+                 custom.trouble ?? (custom.refreshing ? "正在更新订阅…"
+                    : (custom.compiling ? "正在准备过滤规则，可能需要几分钟…" : nil))) {
+                Pill("立即更新") { custom.updateNow() }
                     .disabled(custom.lists.isEmpty || custom.refreshing)
             }
         }

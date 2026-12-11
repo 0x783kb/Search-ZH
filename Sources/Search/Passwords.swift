@@ -11,11 +11,11 @@ struct PasswordsPanel: View {
     @State private var adding = false
 
     var body: some View {
-        Plate("Passwords", width: 620, close: { browser.managing = false }) {
+        Plate("密码", width: 620, close: { browser.managing = false }) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Hunt(text: $browser.hunting, prompt: "Search sites and accounts", focus: $hunting)
-                    Pill(adding ? "Cancel" : "Add", filled: !adding) { adding.toggle() }
+                    Hunt(text: $browser.hunting, prompt: "搜索网站与账号", focus: $hunting)
+                    Pill(adding ? "取消" : "添加", filled: !adding) { adding.toggle() }
                 }
 
                 if adding {
@@ -26,8 +26,8 @@ struct PasswordsPanel: View {
                 if browser.shownSites.isEmpty {
                     Card {
                         Nothing(browser.saved.isEmpty
-                                ? "Nothing kept yet. Sign in somewhere and say yes, or bring yours in below."
-                                : "Nothing matches.")
+                                ? "还没有保存任何密码。在某个网站登录时选择保存，或在下方导入。"
+                                : "没有匹配项。")
                     }
                 } else {
                     ScrollView {
@@ -52,27 +52,27 @@ struct PasswordsPanel: View {
         } foot: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Text("Bring in from")
+                    Text("从以下来源导入")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                     // Which browser, which profile and what of it: the sheet.
-                    Pill("Bring in…") { browser.lead(to: InternalPage(.importing)) }
-                    Pill("File…") { browser.importFile() }
+                    Pill("导入…") { browser.lead(to: InternalPage(.importing)) }
+                    Pill("文件…") { browser.importFile() }
                     Spacer(minLength: 0)
                     // What the list shows, all of it or what the search
                     // leaves: never more than can be seen (Browser.forgetShown).
                     let shown = browser.shownSites.reduce(0) { $0 + $1.logins.count }
                     if shown > 0 {
-                        Pill(browser.hunting.trimmingCharacters(in: .whitespaces).isEmpty ? "Remove All…" : "Remove \(shown)…") {
+                        Pill(browser.hunting.trimmingCharacters(in: .whitespaces).isEmpty ? "全部移除…" : "移除 \(shown) 个…") {
                             browser.forgetShown()
                         }
                         .disabled(browser.forgetting)
                     }
-                    Text(browser.saved.count == 1 ? "1 password" : "\(browser.saved.count) passwords")
+                    Text(browser.saved.count == 1 ? "1 个密码" : "\(browser.saved.count) 个密码")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                 }
-                Text("macOS asks once for that browser's keychain key. Nothing is changed there; everything lands in your own keychain, under Search.")
+                Text("macOS 会询问一次那个浏览器的钥匙串密钥。那边不会有任何改动，所有内容都进入你自己的钥匙串，归在 Search 名下。")
                     .font(.system(size: 11.5))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -103,7 +103,7 @@ struct PasswordsPanel: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     if logins.count > 1 {
-                        Text("\(logins.count) accounts")
+                        Text("\(logins.count) 个账号")
                             .font(.system(size: 11.5))
                             .foregroundStyle(Palette.muted)
                     } else if let only = logins.first, !only.user.isEmpty, !open {
@@ -159,7 +159,7 @@ struct PasswordsPanel: View {
         var body: some View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(login.user.isEmpty ? "No username" : login.user)
+                    Text(login.user.isEmpty ? "无用户名" : login.user)
                         .font(.system(size: 12))
                         .foregroundStyle(login.user.isEmpty ? Palette.faint : Palette.ink)
                         .lineLimit(1)
@@ -171,7 +171,7 @@ struct PasswordsPanel: View {
                         .textSelection(.enabled)
 
                     if let http = login.http {
-                        Text((["HTTP sign-in", http.origin] + (http.realm.map { [$0] } ?? [])).joined(separator: " · "))
+                        Text((["HTTP 登录", http.origin] + (http.realm.map { [$0] } ?? [])).joined(separator: " · "))
                             .font(.system(size: 11))
                             .foregroundStyle(Palette.muted)
                             .lineLimit(2)
@@ -191,9 +191,9 @@ struct PasswordsPanel: View {
                 Spacer(minLength: 8)
 
                 if hovering || shown {
-                    Quick(shown ? "Hide" : "Show") { shown ? conceal() : reveal() }
-                    Quick("Copy", act: copy)
-                    Quick("Remove", tint: .red.opacity(0.75), act: forget)
+                    Quick(shown ? "隐藏" : "显示") { shown ? conceal() : reveal() }
+                    Quick("复制", act: copy)
+                    Quick("移除", tint: .red.opacity(0.75), act: forget)
                 }
             }
             .padding(.horizontal, 10)
@@ -243,12 +243,12 @@ struct PasswordsPanel: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    field("Site", text: $site, tag: 0)
-                    field("Username", text: $user, tag: 1)
+                    field("网站", text: $site, tag: 0)
+                    field("用户名", text: $user, tag: 1)
                 }
                 HStack(spacing: 8) {
                     TypedPasswordBox(password: $password, focus: $focus, tag: 2, submit: keep)
-                    Pill("Save", filled: true, action: keep)
+                    Pill("保存", filled: true, action: keep)
                         .disabled(Vault.host(of: site).isEmpty || password.isEmpty)
                 }
             }

@@ -26,7 +26,7 @@ struct ProxySettingsValue: Codable, Equatable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .system: return "Off, or the Mac's own"
+            case .system: return "关闭，或用 Mac 自己的设置"
             case .http: return "HTTP"
             case .socks5: return "SOCKS5"
             }
@@ -344,8 +344,8 @@ struct ProxySettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Line("Send everything through a proxy", draft.mode == .system ? "Off: Search follows the Mac's own network settings." : note) {
-                Picker("Proxy", selection: $draft.mode) {
+            Line("通过代理发送所有流量", draft.mode == .system ? "Off: Search follows the Mac's own network settings." : note) {
+                Picker("代理", selection: $draft.mode) {
                     ForEach(ProxySettingsValue.Mode.allCases) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
@@ -367,7 +367,7 @@ struct ProxySettings: View {
             }
             if let validation = draft.validation { small(validation) }
             HStack(spacing: 10) {
-                Pill("Apply", filled: true) {
+                Pill("应用", filled: true) {
                     do {
                         try proxy.save(draft, password: password)
                         message = draft.mode == .system ? "Proxy turned off." : "Proxy applied. Reload a page to fetch it through the proxy."

@@ -41,7 +41,7 @@ struct Profile: Codable, Identifiable, Equatable {
 
     static let personalID = UUID(uuidString: "00000000-0000-0000-0000-0000000000A1") ?? UUID()
     var isPersonal: Bool { id == Profile.personalID }
-    static let personal = Profile(id: personalID, name: "Personal", home: Space.firstID)
+    static let personal = Profile(id: personalID, name: "个人", home: Space.firstID)
 }
 
 @MainActor
@@ -317,8 +317,8 @@ struct ProfileBadge: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("Profile: \(name)")
-        .accessibilityLabel("Profile \(name)")
+        .help("配置文件：\(name)")
+        .accessibilityLabel("配置文件 \(name)")
         .animation(Motion.quick, value: hovering)
     }
 }
@@ -351,7 +351,7 @@ enum ProfileMenu {
             })
         }
         items.append(.separator())
-        items.append(item("New Profile…") { askNew() })
+        items.append(item("新建配置文件…") { askNew() })
         return items
     }
 
@@ -364,10 +364,10 @@ enum ProfileMenu {
 
     /// Its name, then a window of its own.
     static func askNew() {
-        Ask.name("New Profile", detail: OneWindow.on
-                    ? "A separate set of spaces with its own sign-ins, history and bookmarks."
-                    : "A separate set of spaces with its own sign-ins, history and bookmarks, in a window of its own.",
-                 placeholder: "Work", confirm: "Create") { name in
+        Ask.name("新建配置文件", detail: OneWindow.on
+                    ? "一组独立的空间，拥有各自的登录状态、历史记录和书签。"
+                    : "一组独立的空间，拥有各自的登录状态、历史记录和书签，并运行在独立窗口中。",
+                 placeholder: "工作", confirm: "创建") { name in
             let made = Profiles.shared.add(named: name)
             Browsers.open(profile: made.id)
         }
@@ -456,8 +456,8 @@ struct ProfilesSettings: View {
 
     var body: some View {
         Card {
-            Line("Profiles", "Separate sets of spaces, each with its own sign-ins, history and bookmarks, in windows of their own. Extensions, passwords and settings are shared.") {
-                Pill("New Profile…") { ProfileMenu.askNew() }
+            Line("配置文件", "多组独立的空间，各自拥有登录状态、历史记录和书签，分别在独立窗口中运行。扩展、密码和设置是共享的。") {
+                Pill("新建配置文件…") { ProfileMenu.askNew() }
             }
             ProfileList(browser: browser)
         }
@@ -471,24 +471,24 @@ struct ProfilesSettings: View {
         let count: Int
 
         var body: some View {
-            Line(profile.name + (current ? " — this window" : ""), spaces.joined(separator: ", ")) {
+            Line(profile.name + (current ? " — 此窗口" : ""), spaces.joined(separator: ", ")) {
                 HStack(spacing: 6) {
                     if count > 1 {
                         OrderButtons(name: profile.name, index: index, count: count) { step in
                             Profiles.shared.move(profile.id, by: step)
                         }
                     }
-                    if !current { Pill("Open") { Browsers.open(profile: profile.id) } }
-                    Pill("Rename…") {
-                        Ask.name("Rename Profile", placeholder: profile.name, initial: profile.name, confirm: "Rename") {
+                    if !current { Pill("打开") { Browsers.open(profile: profile.id) } }
+                    Pill("重命名…") {
+                        Ask.name("重命名配置文件", placeholder: profile.name, initial: profile.name, confirm: "重命名") {
                             Profiles.shared.rename(profile.id, to: $0)
                         }
                     }
                     if !profile.isPersonal {
-                        Pill("Delete…", tint: .red) {
-                            Ask.sure("Delete “\(profile.name)”?",
-                                     detail: "Its windows close, its spaces go with their tabs and pins, and its cookies, sign-ins, history and bookmarks are erased from this Mac.",
-                                     confirm: "Delete", returnCancels: true) {
+                        Pill("删除…", tint: .red) {
+                            Ask.sure("要删除「\(profile.name)」吗？",
+                                     detail: "它的窗口会关闭，其空间连同标签页和固定项一并消失，它的 Cookie、登录状态、历史记录和书签也会从这台 Mac 上抹除。",
+                                     confirm: "删除", returnCancels: true) {
                                 Profiles.shared.delete(profile.id)
                             }
                         }

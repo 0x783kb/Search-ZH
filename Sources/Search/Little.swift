@@ -45,7 +45,7 @@ final class LittleWindow: NSObject, NSWindowDelegate {
     /// place is not worth keeping until it is moved or resized. Closed in
     /// any order, a stack of them walked the kept place across the screen.
     private var cascaded = false
-    /// What it says for a moment at its foot: "Address copied".
+    /// What it says for a moment at its foot: "地址已拷贝".
     private let note = LittleNote()
     /// The list of other spaces under Open in's chevron.
     let spaces = LittleSpaces()
@@ -513,7 +513,7 @@ final class LittleWindow: NSObject, NSWindowDelegate {
         guard let url = tab.address else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(markdown ? Browser.markdownLink(Browser.ownTitle(of: tab), url) : url.absoluteString, forType: .string)
-        note.say(markdown ? "Link copied" : "Address copied")
+        note.say(markdown ? "链接已拷贝" : "地址已拷贝")
     }
 
     /// Into the browser's row, after the tab on screen (never among the
@@ -542,11 +542,11 @@ final class LittleWindow: NSObject, NSWindowDelegate {
             self.keep(into: browser)
         }
         guard !tab.shy, tab.store !== Spaces.store(for: space) else { return go() }
-        let name = Spaces.known[space]?.name ?? "that Space"
+        let name = Spaces.known[space]?.name ?? "该空间"
         tab.unsaved { unsaved in
             guard unsaved else { return go() }
-            Ask.sure("Open in “\(name)”?",
-                     detail: "This page has unsaved form entries. It will reopen in “\(name)” with that Space’s sign-ins, so the entries may be lost.",
+            Ask.sure("要在「\(name)」中打开吗？",
+                     detail: "此页面有未保存的表单内容。它会在「\(name)」中按该空间的登录状态重新打开，这些内容可能会丢失。",
                      confirm: "Open", then: go)
         }
     }
@@ -714,8 +714,8 @@ struct LittleView: View {
                     if let keep, let spaces, keepIn != nil {
                         OpenInPill(keep: keep, home: home(), spaces: spaces)
                     } else if let keep {
-                        Pill("Open in Search", action: keep)
-                            .help("Open in Search   ⌘O")
+                        Pill("在 Search 中打开", action: keep)
+                            .help("在 Search 中打开   ⌘O")
                     } else {
                         Spacer().frame(width: 64)
                     }
@@ -754,9 +754,9 @@ struct LittleView: View {
         guard let url = arrived ?? opened else { return "" }
         switch url.scheme?.lowercased() {
         case "https": return SiteCard.site(url)
-        case "http": return "Not secure — " + SiteCard.site(url)
-        case "chrome-extension", "webkit-extension": return "Extension page"
-        default: return url.absoluteString == "about:blank" ? "" : "Not a website"
+        case "http": return "不安全 —— " + SiteCard.site(url)
+        case "chrome-extension", "webkit-extension": return "扩展页面"
+        default: return url.absoluteString == "about:blank" ? "" : "不是网站"
         }
     }
 
@@ -804,7 +804,7 @@ struct OpenInPill: View {
     /// menu with one space, or spaces off: Open in Search.
     @MainActor static func choices(home: UUID?) -> (label: String, others: [LinkChooser.Row]) {
         let all = Shared.prefs.usesSpaces ? LinkChooserPanel.allRows : []
-        guard all.count > 1 else { return ("Open in Search", []) }
+        guard all.count > 1 else { return ("在 Search 中打开", []) }
         let here = all.first { $0.space == home }
         return ("Open in \(here?.name ?? "Search")", all.filter { $0.space != here?.space })
     }
@@ -851,7 +851,7 @@ struct OpenInPill: View {
                 }
                 .buttonStyle(.plain)
                 .onHover { hovering = $0 ? .more : (hovering == .more ? nil : hovering) }
-                .help("Open in Another Space")
+                .help("在其他空间中打开")
             }
             .fixedSize()
             .background(Palette.ground)
@@ -860,8 +860,8 @@ struct OpenInPill: View {
             .animation(Motion.quick, value: hovering)
             .animation(Motion.quick, value: spaces.open)
         } else {
-            Pill("Open in Search", action: keep)
-                .help("Open in Search   ⌘O")
+            Pill("在 Search 中打开", action: keep)
+                .help("在 Search 中打开   ⌘O")
         }
     }
 }

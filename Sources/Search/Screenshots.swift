@@ -203,7 +203,7 @@ struct ScreenshotsSwitch: View {
     var body: some View {
         HStack(spacing: 8) {
             if prefs.screenshotsInDownloads, let folder = screenshots.refused {
-                Text("Can't see \(folder.lastPathComponent): allow it in System Settings › Privacy & Security › Files and Folders")
+                Text("无法读取 \(folder.lastPathComponent)：请在「系统设置 › 隐私与安全性 › 文件和文件夹」中允许访问")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.trailing)

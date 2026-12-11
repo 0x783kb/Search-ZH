@@ -547,14 +547,14 @@ extension Browser {
         let web = tab.web
         let backing = web.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         guard let plan = SnapGeometry.plan(choice, zoom: web.pageZoom, backing: backing) else {
-            announce("Nothing there to capture")
+            announce("这里没有可截取的内容")
             finished?(["error": "nothing there"])
             return
         }
         let passing = tab.shy
         let file = file ?? SnapGeometry.file(copyOnly: prefs.copiesCapturesOnly, in: folder ?? downloadsFolder)
         let failed: (String?) -> Void = { [weak self] reason in
-            self?.announce("Couldn't capture this page")
+            self?.announce("无法截取此页面")
             finished?(["error": reason ?? "no picture"])
         }
         let done: (NSImage, Bool) -> Void = { [weak self] image, cropped in
@@ -601,11 +601,11 @@ extension Browser {
                 guard let self else { return }
                 let copied = cropped ? "The top of the page copied" : "Copied"
                 if let file, wrote {
-                    self.announce("\(copied) and saved to \(file.deletingLastPathComponent().lastPathComponent)", file: file)
+                    self.announce("\(copied)，并已存储到 \(file.deletingLastPathComponent().lastPathComponent)", file: file)
                 } else if file == nil {
                     self.announce(copied)
                 } else {
-                    self.announce("\(copied), but couldn't save it")
+                    self.announce("\(copied)，但无法存储")
                 }
                 let rep = NSBitmapImageRep(data: data.png)
                 finished?(["path": wrote ? file?.path ?? "" : "", "width": rep?.pixelsWide ?? 0,

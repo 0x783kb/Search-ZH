@@ -436,14 +436,14 @@ struct SiteCard: View {
             if let safety {
                 Row(safety.title, submenu: true) { deeper = true }
             }
-            Row("Copy Address", keys: ShortcutStore.shared.key(for: "tabs.copyAddress")?.display ?? "") { after { browser.copyAddress() } }
+            Row("拷贝地址", keys: ShortcutStore.shared.key(for: "tabs.copyAddress")?.display ?? "") { after { browser.copyAddress() } }
             Row("Share…", keys: ShortcutStore.shared.key(for: "file.share")?.display ?? "") { after { browser.share(tab, atPointer: true) } }
             Separator()
             Row("Print…", keys: ShortcutStore.shared.key(for: "file.print")?.display ?? "") { after { browser.printPage() } }
             zoom
             blocker
             if let url = tab.pageAddress, ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
-                Row("Site Permissions", submenu: true) { showingPermissions = true }
+                Row("网站权限", submenu: true) { showingPermissions = true }
             }
             sound
             grounded
@@ -453,11 +453,11 @@ struct SiteCard: View {
             }
             if prefs.keepsSitesAwake, tab.awakeHost != nil {
                 HStack(spacing: 0) {
-                    Text("Keep This Site Awake").font(MenuMetrics.font)
+                    Text("保持此网站唤醒").font(MenuMetrics.font)
                     Spacer(minLength: 24)
                     Switch(on: Binding(get: { browser.keepsAwake(tab) }, set: { browser.keepAwake($0, for: tab) }))
                         .accessibilityRepresentation {
-                            Toggle("Keep This Site Awake", isOn: Binding(get: { browser.keepsAwake(tab) }, set: { browser.keepAwake($0, for: tab) }))
+                            Toggle("保持此网站唤醒", isOn: Binding(get: { browser.keepsAwake(tab) }, set: { browser.keepAwake($0, for: tab) }))
                         }
                         .focusable()
                         .onKeyPress(.space) { browser.keepAwake(!browser.keepsAwake(tab), for: tab); return .handled }
@@ -465,7 +465,7 @@ struct SiteCard: View {
                 .padding(.leading, MenuMetrics.text)
                 .padding(.trailing, MenuMetrics.trailing)
                 .frame(height: MenuMetrics.row)
-                .help(tab.shy ? "Only in this private tab, until it closes. Uses more memory." : "Prevents sleep and automatic closure, even when memory is low. You can still close the tab.")
+                .help(tab.shy ? "仅在此隐私标签页中，直到它关闭。占用更多内存。" : "不会休眠，也不会被自动关闭，即使内存紧张。你仍可手动关闭此标签页。")
             }
         }
     }
@@ -476,7 +476,7 @@ struct SiteCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 Header(title: origin)
                 if tab.shy {
-                    Text("Permissions aren't saved in a private tab.")
+                    Text("无痕标签页中不会保存权限。")
                         .font(.system(size: 11)).foregroundStyle(Color(nsColor: .secondaryLabelColor))
                         .padding(.horizontal, MenuMetrics.text).padding(.vertical, 8)
                 } else {
@@ -485,10 +485,10 @@ struct SiteCard: View {
                             Text(kind.title).font(MenuMetrics.font)
                             Spacer(minLength: 24)
                             Menu {
-                                Button("Ask") { browser.setSitePermission(nil, kind: kind, origin: origin) }
-                                Button("Allow") { browser.setSitePermission(true, kind: kind, origin: origin) }
+                                Button("询问") { browser.setSitePermission(nil, kind: kind, origin: origin) }
+                                Button("允许") { browser.setSitePermission(true, kind: kind, origin: origin) }
                                     .disabled(kind == .notifications && !prefs.siteNotifications)
-                                Button("Refuse") { browser.setSitePermission(false, kind: kind, origin: origin) }
+                                Button("拒绝") { browser.setSitePermission(false, kind: kind, origin: origin) }
                             } label: {
                                 Text(CaptureChoices.choice(kind, origin: origin).title)
                                     .font(MenuMetrics.font)
@@ -498,13 +498,13 @@ struct SiteCard: View {
                         }.padding(.horizontal, MenuMetrics.text).frame(height: MenuMetrics.row)
                     }
                     if !prefs.siteNotifications {
-                        Text("Notifications are off in Settings › Privacy.")
+                        Text("通知已在“设置 › 隐私”中关闭。")
                             .font(.system(size: 11)).foregroundStyle(Color(nsColor: .secondaryLabelColor))
                             .frame(width: 230, alignment: .leading)
                             .padding(.horizontal, MenuMetrics.text).padding(.vertical, 6)
                     }
                     if [CaptureChoices.Kind.camera, .microphone, .location, .notifications].contains(where: { CaptureChoices.choice($0, origin: origin) == .different }) {
-                        Text("Saved two ways for this site. Pick one to keep.")
+                        Text("此网站有两种保存方式，请选择保留一种。")
                             .font(.system(size: 11)).foregroundStyle(Color(nsColor: .secondaryLabelColor))
                             .frame(width: 230, alignment: .leading)
                             .padding(.horizontal, MenuMetrics.text).padding(.vertical, 6)
@@ -573,11 +573,11 @@ struct SiteCard: View {
     /// its end. The number puts it back to the size every site starts at.
     private var zoom: some View {
         HStack(spacing: 0) {
-            Text("Zoom")
+            Text("缩放")
                 .font(MenuMetrics.font)
                 .foregroundStyle(Color(nsColor: .labelColor))
             Spacer(minLength: 24)
-            Step(symbol: "minus", help: "Zoom Out", shortcut: "view.zoomOut") { browser.zoom(by: 1 / 1.1) }
+            Step(symbol: "minus", help: "缩小", shortcut: "view.zoomOut") { browser.zoom(by: 1 / 1.1) }
             Button { browser.resetZoom() } label: {
                 Text("\(Int((tab.zoom * 100).rounded()))%")
                     .font(MenuMetrics.font)
@@ -587,8 +587,8 @@ struct SiteCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .shortcutHelp("Actual Size", "view.actualSize")
-            Step(symbol: "plus", help: "Zoom In", shortcut: "view.zoomIn") { browser.zoom(by: 1.1) }
+            .shortcutHelp("实际大小", "view.actualSize")
+            Step(symbol: "plus", help: "放大", shortcut: "view.zoomIn") { browser.zoom(by: 1.1) }
         }
         .padding(.leading, MenuMetrics.text)
         .padding(.trailing, MenuMetrics.inset + 4)
@@ -610,13 +610,13 @@ struct SiteCard: View {
 
         var body: some View {
             HStack(spacing: 0) {
-                Text("Play Sound by Itself")
+                Text("单独播放声音")
                     .font(MenuMetrics.font)
                     .foregroundStyle(Color(nsColor: .labelColor))
                     .fixedSize()
                 Spacer(minLength: 24)
                 if on != was {
-                    Text("from the next page")
+                    Text("来自下一页")
                         .font(.system(size: 11))
                         .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                         .fixedSize()
@@ -645,7 +645,7 @@ struct SiteCard: View {
 
         var body: some View {
             HStack(spacing: 0) {
-                Text("Block Ads and Trackers")
+                Text("拦截广告和跟踪器")
                     .font(MenuMetrics.font)
                     .foregroundStyle(Color(nsColor: .labelColor))
                     .fixedSize()
@@ -655,7 +655,7 @@ struct SiteCard: View {
             .padding(.leading, MenuMetrics.text)
             .padding(.trailing, MenuMetrics.trailing)
             .frame(height: MenuMetrics.row)
-            .help("Turn off here if the site breaks; the page reloads")
+            .help("如果网站出错可在此关闭；页面会重新加载")
             .onChange(of: on) { _, value in
                 if value { Shield.shared.resumeBlocking(on: host) }
                 else { Shield.shared.pause(host, true) }
@@ -677,7 +677,7 @@ struct SiteCard: View {
 
         var body: some View {
             HStack(spacing: 0) {
-                Text("Don't Float Videos Here")
+                Text("此处不悬浮视频")
                     .font(MenuMetrics.font)
                     .foregroundStyle(Color(nsColor: .labelColor))
                     .fixedSize()
@@ -696,7 +696,7 @@ struct SiteCard: View {
 
         var body: some View {
             HStack(spacing: 0) {
-                Text("Darken This Site")
+                Text("暗化此网站")
                     .font(MenuMetrics.font)
                     .foregroundStyle(Color(nsColor: .labelColor))
                     .fixedSize()
@@ -725,7 +725,7 @@ struct SiteCard: View {
 
         var body: some View {
             HStack(spacing: 0) {
-                Text("Developer Mode")
+                Text("开发者模式")
                     .font(MenuMetrics.font)
                     .foregroundStyle(Color(nsColor: .labelColor))
                     .fixedSize()
@@ -742,7 +742,7 @@ struct SiteCard: View {
             .padding(.leading, MenuMetrics.text)
             .padding(.trailing, MenuMetrics.trailing)
             .frame(height: MenuMetrics.row)
-            .help("The page's whole address and quick tools: Web Inspector, reload ignoring cache, cache off")
+            .help("页面的完整地址与快捷工具：Web 检查器、忽略缓存重新加载、关闭缓存")
         }
     }
 
@@ -768,7 +768,7 @@ struct SiteCard: View {
                 .padding(.bottom, 6)
             Separator()
             if let trust = safety.trust {
-                Row(certified == false ? "Show Certificate (Not Valid)…" : "Show Certificate…") {
+                Row(certified == false ? "显示证书（无效）…" : "显示证书…") {
                     after { SiteCard.show(trust) }
                 }
             }
@@ -799,27 +799,27 @@ struct SiteCard: View {
             // (see Dialogs.trust) gets this far untrusted.
             if certified == false {
                 return Safety(
-                    symbol: "lock.open", title: "Connection is not secure",
-                    detail: "This site's certificate isn't trusted by this Mac. Someone could be reading what you send.",
+                    symbol: "lock.open", title: "连接不安全",
+                    detail: "这台 Mac 不信任此网站的证书。可能有人在读取你发送的内容。",
                     tint: Palette.unsafe, trust: trust
                 )
             }
             if tab.built?.hasOnlySecureContent == false {
                 return Safety(
-                    symbol: "lock.trianglebadge.exclamationmark", title: "Parts of this page are not secure",
-                    detail: "The page came privately, but some of what it shows was fetched over plain http, where anyone on the network could read or change it.",
+                    symbol: "lock.trianglebadge.exclamationmark", title: "此页面的部分内容不安全",
+                    detail: "页面本身是加密传输的，但它显示的部分内容通过明文 http 获取，网络上的任何人都可能读取或篡改。",
                     tint: Palette.unsafe, trust: trust
                 )
             }
             return Safety(
-                symbol: "lock", title: "Connection is secure",
-                detail: "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.",
+                symbol: "lock", title: "连接安全",
+                detail: "你发送到此网站的信息（例如密码或信用卡号）是私密的。",
                 tint: Palette.safe, trust: trust
             )
         case "http":
             return Safety(
-                symbol: "lock.open", title: "Connection is not secure",
-                detail: "Don't enter passwords or credit card numbers here: anything sent to this site can be read on the way.",
+                symbol: "lock.open", title: "连接不安全",
+                detail: "不要在此输入密码或信用卡号：发往此网站的任何内容都可能被中途读取。",
                 tint: Palette.unsafe, trust: nil
             )
         default:

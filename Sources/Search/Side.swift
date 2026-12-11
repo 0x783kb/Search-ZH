@@ -2330,13 +2330,13 @@ struct SideBar: View {
             if icons {
                 Quiet(icon: "plus", title: "", height: rowHeight, size: prefs.sideTitle, centred: true) { browser.launch() }
             } else {
-                Quiet(icon: "plus", title: "New tab", height: rowHeight, size: prefs.sideTitle) { browser.launch() }
+                Quiet(icon: "plus", title: "新标签页", height: rowHeight, size: prefs.sideTitle) { browser.launch() }
             }
         }
         // Opened over the page from the icons, the plus stays in their
         // column, as the tiles do (idea 1604).
         .frame(width: titled ? Metrics.iconColumn - 20 : nil)
-        .shortcutHelp("New Tab", "file.newTab")
+        .shortcutHelp("新建标签页", "file.newTab")
         // The column's menu on a right-click, as round it.
         .overlay { RightClick(menu: columnMenu) }
         // Where it is drawn, for the bench (`columnscroll`). Test runs only.
@@ -2594,12 +2594,26 @@ extension EnvironmentValues {
     /// Drawn in the map of every space's rows beside the column
     /// (SideBar.pages), out of sight until a space comes in: not the
     /// column's own rows, for what glides and what the bench counts.
-    @Entry var inSpaceMap = false
+    var inSpaceMap: Bool {
+        get { self[InSpaceMapKey.self] }
+        set { self[InSpaceMapKey.self] = newValue }
+    }
     /// False for a page the swipe keeps out of sight: the column's own rows
     /// hidden while it moves (SwipeHides), a page of the map parked
     /// (SwipeShift). What may start work only where seen, as a live
     /// square's border.
-    @Entry var pageInSight = true
+    var pageInSight: Bool {
+        get { self[PageInSightKey.self] }
+        set { self[PageInSightKey.self] = newValue }
+    }
+}
+
+private struct InSpaceMapKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private struct PageInSightKey: EnvironmentKey {
+    static let defaultValue = true
 }
 
 /// A live pinned square's border with Pinned squares in colour: its icon's
@@ -2766,27 +2780,55 @@ private struct PinSquare: View, Equatable {
     private var dimmed: Bool { tab.looksAsleep && !colours }
 
     var body: some View {
-        Group {
-            if lettering, !inMap {
-                PinField(browser: browser, tab: tab)
-            } else if let number = shortcutNumbers[tab.id] {
-                TabShortcutNumber(number: number)
-            } else if let pair {
-                // A split pinned whole: each page's icon, where it stands.
-                PairSquareIcons(split: pair.split, tabs: pair.tabs, scale: scale, dim: dimmed,
-                                contrast: prefs.highContrastText)
-            } else if nav.loading {
-                // Its page on the way, as a row's ring says.
-                Ring(size: scale * 11 / 34)
-            } else if prefs.glyph == .icons, let icon = tab.icon {
-                Mark(icon: icon, letter: tab.pin ?? "", size: scale * 16 / 34, dim: dimmed,
-                     contrast: prefs.highContrastText, backdrop: true)
-            } else {
-                Text(tab.pin ?? "")
-                    .font(.system(size: scale * 12 / 34, weight: .medium))
-                    .foregroundStyle(pinLetter.opacity(dimmed ? 0.45 : 1))
-            }
+        pinInteractions
+    }
+
+    private var pinInteractions: some View {
+        pinStyle
+        // Its page plays sound, or was muted: the icons-only tile's speaker,
+        // in the same corner, a press muting it (idea 1328).
+        .overlay(alignment: .bottomTrailing) {
+            if CornerSpeaker.shows(for: tab), !lettering { CornerSpeaker(tab: tab) }
         }
+        .animation(Motion.quick, value: CornerSpeaker.shows(for: tab))
+        .contentShape(RoundedRectangle(cornerRadius: scale * 9 / 34, style: .continuous))
+        .modifier(TabPress(enabled: !lettering && !pickedAmongOthers, active: live, selected: $selectedOnPress, again: { opened in
+            // A double-click: home, from this square or another (PinDouble).
+            guard PinDouble.goesHome(clicks: 2, live: live, opened: opened, wandered: PinDouble.wandered(tab)) else { return }
+            browser.clearTabSelection()
+            browser.goHome(tab)
+        }) {
+            browser.clearTabSelection()
+            browser.select(tab, taking: true)
+        })
+        .modifier(OneClick(double: false) {
+            guard !selectedOnPress, TabClick.flags.intersection([.command, .shift, .option]).isEmpty else { return }
+            // The pin you're on, its video full screen elsewhere: the video
+            // front (FullScreenReturn.swift). Otherwise nothing, as before.
+            guard !live else { FullScreenReturn.front(tab); return }
+            browser.clearTabSelection()
+            browser.select(tab, taking: true)
+        })
+        .modifier(ModifiedTabClick(browser: browser, tab: tab, allowsOptionActions: !lettering))
+        // Put down, like ⌘W: close() is what knows a pin isn't removed.
+        .overlay { MiddleClick { browser.close(tab) } }
+        .onHover { on in
+            hovering = on
+            // A glance at its page, when it is asked for (PinPreview.swift).
+            if !inMap { PinPreview.hover(on, tab: tab, in: browser) }
+        }
+        .contextMenu { TabMenu(browser: browser, tab: tab, close: { browser.close(tab) }) }
+        // Another space's page draws its squares too: only this space's say
+        // where they are.
+        .modifier(SiteCardPanel.Square(id: tab.id, on: !inMap && browser.tabs.contains { $0 === tab }))
+        // The glance says its name, and more.
+        .help(prefs.pinPreviews ? "" : tab.label)
+        .animation(nil, value: hovering)
+        .transition(.scale(scale: 0.8).combined(with: .opacity))
+    }
+
+    private var pinStyle: some View {
+        pinContent
         .frame(width: pair == nil ? scale * 16 / 34 : min(width - 6, scale * 30 / 34),
                height: pair == nil ? scale * 16 / 34 : scale * 24 / 34)
         .modifier(SleepMoon(visible: tab.showsSleepMoon && !inMap && !lettering && shortcutNumbers[tab.id] == nil,
@@ -2839,46 +2881,30 @@ private struct PinSquare: View, Equatable {
             }
         }
         .animation(Motion.quick, value: peek?.id)
-        // Its page plays sound, or was muted: the icons-only tile's speaker,
-        // in the same corner, a press muting it (idea 1328).
-        .overlay(alignment: .bottomTrailing) {
-            if CornerSpeaker.shows(for: tab), !lettering { CornerSpeaker(tab: tab) }
+    }
+
+    private var pinContent: some View {
+        Group {
+            if lettering, !inMap {
+                PinField(browser: browser, tab: tab)
+            } else if let number = shortcutNumbers[tab.id] {
+                TabShortcutNumber(number: number)
+            } else if let pair {
+                // A split pinned whole: each page's icon, where it stands.
+                PairSquareIcons(split: pair.split, tabs: pair.tabs, scale: scale, dim: dimmed,
+                                contrast: prefs.highContrastText)
+            } else if nav.loading {
+                // Its page on the way, as a row's ring says.
+                Ring(size: scale * 11 / 34)
+            } else if prefs.glyph == .icons, let icon = tab.icon {
+                Mark(icon: icon, letter: tab.pin ?? "", size: scale * 16 / 34, dim: dimmed,
+                     contrast: prefs.highContrastText, backdrop: true)
+            } else {
+                Text(tab.pin ?? "")
+                    .font(.system(size: scale * 12 / 34, weight: .medium))
+                    .foregroundStyle(pinLetter.opacity(dimmed ? 0.45 : 1))
+            }
         }
-        .animation(Motion.quick, value: CornerSpeaker.shows(for: tab))
-        .contentShape(RoundedRectangle(cornerRadius: scale * 9 / 34, style: .continuous))
-        .modifier(TabPress(enabled: !lettering && !pickedAmongOthers, active: live, selected: $selectedOnPress, again: { opened in
-            // A double-click: home, from this square or another (PinDouble).
-            guard PinDouble.goesHome(clicks: 2, live: live, opened: opened, wandered: PinDouble.wandered(tab)) else { return }
-            browser.clearTabSelection()
-            browser.goHome(tab)
-        }) {
-            browser.clearTabSelection()
-            browser.select(tab, taking: true)
-        })
-        .modifier(OneClick(double: false) {
-            guard !selectedOnPress, TabClick.flags.intersection([.command, .shift, .option]).isEmpty else { return }
-            // The pin you're on, its video full screen elsewhere: the video
-            // front (FullScreenReturn.swift). Otherwise nothing, as before.
-            guard !live else { FullScreenReturn.front(tab); return }
-            browser.clearTabSelection()
-            browser.select(tab, taking: true)
-        })
-        .modifier(ModifiedTabClick(browser: browser, tab: tab, allowsOptionActions: !lettering))
-        // Put down, like ⌘W: close() is what knows a pin isn't removed.
-        .overlay { MiddleClick { browser.close(tab) } }
-        .onHover { on in
-            hovering = on
-            // A glance at its page, when it is asked for (PinPreview.swift).
-            if !inMap { PinPreview.hover(on, tab: tab, in: browser) }
-        }
-        .contextMenu { TabMenu(browser: browser, tab: tab, close: { browser.close(tab) }) }
-        // Another space's page draws its squares too: only this space's say
-        // where they are.
-        .modifier(SiteCardPanel.Square(id: tab.id, on: !inMap && browser.tabs.contains { $0 === tab }))
-        // The glance says its name, and more.
-        .help(prefs.pinPreviews ? "" : tab.label)
-        .animation(nil, value: hovering)
-        .transition(.scale(scale: 0.8).combined(with: .opacity))
     }
 }
 
@@ -3130,7 +3156,7 @@ private struct SideRow: View, Equatable {
                         Image(systemName: "flask")
                             .font(.system(size: 9))
                             .foregroundStyle(colour.opacity(0.7))
-                            .help("Opened by a script")
+                            .help("由脚本打开")
                     }
                     if tab.shy {
                         Image(systemName: "eye.slash")
@@ -3142,7 +3168,7 @@ private struct SideRow: View, Equatable {
                         Image(systemName: "record.circle")
                             .font(.system(size: 10))
                             .foregroundStyle(colour.opacity(0.8))
-                            .help("Recording")
+                            .help("正在录制")
                     }
                     // The camera and the microphone the page has, each to
                     // pause (CaptureSign.swift).
@@ -3412,14 +3438,14 @@ struct KeepLine: View {
                     HStack(spacing: 3) {
                         Image(systemName: "arrow.down")
                             .font(.system(size: 8, weight: .semibold))
-                        Text("Clear")
+                        Text("清除")
                             .font(.system(size: 11))
                     }
                     .foregroundStyle(Palette.muted)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .shortcutHelp { "Close the tabs under the line. Pins and groups stay; \($0.display("file.reopen") ?? "Reopen Closed Tab") brings them all back." }
+                .shortcutHelp { "关闭分割线下方的标签页，固定项和分组会保留，点击「\($0.display("file.reopen") ?? "重新打开关闭的标签页")」可全部恢复。" }
                 .transition(.opacity)
             }
         }
@@ -3482,7 +3508,7 @@ struct Speaker: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(tab.muted ? "Unmute Tab" : "Mute Tab")
+        .help(tab.muted ? "取消标签页静音" : "静音标签页")
         .animation(Motion.quick, value: hovering)
     }
 }
@@ -3774,7 +3800,7 @@ struct FoldDoor: View {
              help: browser.folded ? "Keep the Sidebar Out   ⌘S" : "Hide Sidebar   ⌘S") {
             browser.toggleFold()
         }
-        .accessibilityLabel(browser.folded ? "Show Sidebar" : "Hide Sidebar")
+        .accessibilityLabel(browser.folded ? "显示边栏" : "隐藏边栏")
     }
 }
 

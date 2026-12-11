@@ -121,7 +121,7 @@ struct SplitTabItem: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Split tabs")
+        .accessibilityLabel("拆分标签页")
         .animation(Motion.quick, value: hovered)
     }
 
@@ -217,7 +217,7 @@ private struct SplitTabHalf: View {
     @State private var memory: String?
 
     private var hovering: Bool { hovered == tab.id }
-    private var title: String { tab.label.isEmpty ? "New Tab" : tab.label }
+    private var title: String { tab.label.isEmpty ? "新建标签页" : tab.label }
     private var playing: Bool { !nav.loading && (tab.noisy || tab.muted) }
     /// Never in a copy that takes no clicks (the map of every space's rows):
     /// a second field there takes the keys and ends the edit (see SideRow).
@@ -285,11 +285,11 @@ private struct SplitTabHalf: View {
         handled
             .accessibilityElement(children: editing ? .contain : .ignore)
             .accessibilityLabel(title)
-            .accessibilityValue([focused ? "Focused page" : nil, editing ? nil : tab.pullRequestStatus?.label]
+            .accessibilityValue([focused ? "已聚焦的页面" : nil, editing ? nil : tab.pullRequestStatus?.label]
                 .compactMap { $0 }.joined(separator: ", "))
-            .accessibilityHint(interactive ? "Click to focus this page; right-click for tab actions" : "")
-            .accessibilityAction(named: "Focus page") { browser.focusPane(tab) }
-            .accessibilityAction(named: "Close tab") { if interactive { browser.close(tab) } }
+            .accessibilityHint(interactive ? "点击可聚焦此页面；右键可执行标签页操作" : "")
+            .accessibilityAction(named: "聚焦页面") { browser.focusPane(tab) }
+            .accessibilityAction(named: "关闭标签页") { if interactive { browser.close(tab) } }
             .help(title)
             .tabMemoryTitle(tab, enabled: prefs.showsTabMemory && interactive && !editing && !narrow,
                             hovering: hovering, memory: $memory)
@@ -357,7 +357,7 @@ private struct SplitTabHalf: View {
                 if interactive && stacked { closeButton }
                 else if interactive && hovering && browser.editingTab == nil {
                     closeButton
-                        .help(first ? "Close the left page" : last ? "Close the right page" : "Close this page")
+                        .help(first ? "关闭左侧页面" : last ? "关闭右侧页面" : "关闭此页面")
                         .transition(.opacity)
                 }
             }
@@ -390,7 +390,7 @@ private struct SplitTabHalf: View {
                     Circle()
                         .fill(Palette.muted)
                         .frame(width: 5, height: 5)
-                        .accessibilityLabel("Asking a question")
+                        .accessibilityLabel("正在提问")
                 }
                 if !narrow {
                     TitleAtRest(label: title, rest: rest, shown: atRest, hovering: hovering,

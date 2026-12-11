@@ -14,7 +14,7 @@ enum Webmail: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .none: return "Your mail app"
+        case .none: return "你的邮件 App"
         case .gmail: return "Gmail"
         case .outlook: return "Outlook.com"
         case .fastmail: return "Fastmail"

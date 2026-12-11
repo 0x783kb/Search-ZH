@@ -620,7 +620,7 @@ final class MeetPiPContainerView: NSView {
         backButton.bezelStyle = .regularSquare
         backButton.imagePosition = .imageOnly
         backButton.toolTip = "Back to tab"
-        backButton.setAccessibilityLabel("Back to tab")
+        backButton.setAccessibilityLabel("回到标签页")
         backButton.wantsLayer = true
         backButton.layer?.backgroundColor = NSColor(white: 0.1, alpha: 0.55).cgColor
         backButton.layer?.cornerRadius = Self.buttonSize / 2

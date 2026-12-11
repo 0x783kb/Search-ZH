@@ -853,7 +853,7 @@ private struct SiteLine: View {
         }
         nonisolated static func name(_ url: URL?) -> String {
             guard let url, let host = url.host() else { return "" }
-            return Address.withoutWWW(host) + (url.scheme?.lowercased() == "http" ? " (not secure)" : "")
+            return Address.withoutWWW(host) + (url.scheme?.lowercased() == "http" ? "（不安全）" : "")
         }
     }
 
@@ -865,7 +865,7 @@ private struct SiteLine: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 0)
-            Door(icon: "arrow.up.forward.square", help: "Open in a Tab") { browser.sitePanelToTab() }
+            Door(icon: "arrow.up.forward.square", help: "在标签页中打开") { browser.sitePanelToTab() }
             Door(icon: "xmark", help: "Close") { browser.closeSidePanel() }
         }
         .padding(.horizontal, 12)

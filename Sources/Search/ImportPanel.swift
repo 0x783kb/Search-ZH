@@ -65,19 +65,19 @@ struct ImportPanel: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Nothing in the other browser changes. Passwords go into your keychain.")
+            Text("其他浏览器不会有任何变化。密码会存入你的钥匙串。")
                 .font(.system(size: 12.5))
                 .foregroundStyle(Palette.muted)
 
             if looking {
                 HStack(spacing: 8) {
                     Ring(size: 10)
-                    Text("Looking on this Mac…").font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    Text("正在此 Mac 上查找…").font(.system(size: 12)).foregroundStyle(Palette.muted)
                 }
             } else if sources.isEmpty {
-                Card { Nothing(unreadable.isEmpty ? "No other browser found on this Mac." : "Choose a browser's data folder below to allow Search to read it.") }
+                Card { Nothing(unreadable.isEmpty ? "未在此 Mac 上找到其他浏览器。" : "在下方选择一个浏览器的数据文件夹，以允许 Search 读取。") }
             } else {
-                Caption("On this Mac")
+                Caption("此 Mac 上")
                 Card {
                     ForEach(Array(sources.enumerated()), id: \.element.id) { index, source in
                         if index > 0 { Rule() }
@@ -101,7 +101,7 @@ struct ImportPanel: View {
     }
 
     var body: some View {
-        Plate("Bring things over", width: 580, close: { browser.bringingIn = nil }) {
+        Plate("迁移数据", width: 580, close: { browser.bringingIn = nil }) {
             // As tall as it needs to be, and scrolling past what the window
             // can hold: many browsers, or a small window.
             ViewThatFits(in: .vertical) {
@@ -134,30 +134,30 @@ struct ImportPanel: View {
                 }
                 HStack(spacing: 8) {
                     if brought != nil {
-                        Pill("Show bookmarks") { browser.lead(to: InternalPage(.bookmarks)) }
+                        Pill("显示书签") { browser.lead(to: InternalPage(.bookmarks)) }
                         // The bar is off until it is asked for, and nobody asks
                         // for a row that has nothing in it. Bookmarks having just
                         // arrived is the one moment it is worth offering; the
                         // bar comes in above this page, where it is seen.
                         if marksLanded, !browser.prefs.bookmarksBar {
-                            Pill("Show the bookmarks bar") {
+                            Pill("显示书签栏") {
                                 withAnimation(Motion.glide) { browser.prefs.bookmarksBar = true }
                             }
                         }
-                        Pill("Show passwords") { browser.lead(to: InternalPage(.passwords)) }
+                        Pill("显示密码") { browser.lead(to: InternalPage(.passwords)) }
                     } else if let source = pick {
-                        Pill(bringing ? "Bringing…" : "Bring them in", filled: true) { bring(from: source) }
+                        Pill(bringing ? "正在导入…" : "导入", filled: true) { bring(from: source) }
                             .disabled(bringing || !(wantsPasswords || wantsBookmarks || wantsHistory || (wantsExtensions && !fresh(source).isEmpty)
                                                      || (wantsArc && arcCounts[key(source, profile(of: source))] != nil)
                                                      || (wantsTabs && bringsTabs(source))))
                         if bringing { Ring(size: 10) }
                     }
                     Spacer(minLength: 8)
-                    Pill("File…") { browser.importFile() }
+                    Pill("文件…") { browser.importFile() }
                         .disabled(bringing)
                     // A bookmarks file in place of the bookmarks here, not
                     // added to them (Browser.importFile).
-                    Pill("Replace Bookmarks…") { browser.importFile(replacing: true) }
+                    Pill("替换书签…") { browser.importFile(replacing: true) }
                         .disabled(bringing)
                 }
             }
@@ -193,18 +193,18 @@ struct ImportPanel: View {
     /// the pins and the ones it filed stay tabs in a group of that folder's
     /// name, so that neither the keeping nor the folder is lost.
     private func arcDetail(_ arc: (spaces: Int, pinned: Int), _ source: ImportSource) -> String {
-        let spaces = arc.spaces == 1 ? "1 space" : "\(arc.spaces) spaces"
-        let favourites = source.name == "Zen" ? "Essentials" : "favourites"
+        let spaces = arc.spaces == 1 ? "1 个空间" : "\(arc.spaces) 个空间"
+        let favourites = source.name == "Zen" ? "Essentials" : "收藏项"
         // Counted only once its key is handed over, on Bring them in.
         let head = source.sidebarAsksKey
-            ? "Its spaces, pinned tabs and folders, read with \(source.name)'s key when you bring them in — each a space here, the \(favourites) as pins"
-            : "\(spaces), \(arc.pinned) pinned — each a space here, the \(favourites) as pins"
+            ? "它的空间、固定标签页和文件夹，在导入时用 \(source.name) 的密钥读取 — 每个空间在这里对应一个空间，\(favourites) 则作为固定项"
+            : "\(spaces)，\(arc.pinned) 个固定项 — 每个空间在这里对应一个空间，\(favourites) 则作为固定项"
         if browser.prefs.listsPins && browser.prefs.pinFolders {
-            return head + ", its pinned pages as rows under them, in its folders as folders of rows"
+            return head + "，其固定的页面作为行排在它们下方，其中的文件夹保留为行的文件夹"
         }
         return browser.prefs.listsPins
-            ? head + ", its pinned pages as rows under them, and the ones it filed in a folder as tabs in a group of that name"
-            : head + ", its pinned tabs asleep in it"
+            ? head + "，其固定的页面作为行排在它们下方，而它归档在文件夹中的页面则作为同名标签组里的标签页"
+            : head + "，其固定的标签页在其中休眠"
     }
 
     /// Whether Arc's own spaces are coming over: they hold its tabs, which
@@ -221,16 +221,16 @@ struct ImportPanel: View {
 
     /// What the open tabs side of the import will do.
     private func tabsDetail(_ preview: ImportSource.Preview?, _ source: ImportSource) -> String {
-        guard let session = preview?.session, session.tabs > 0 else { return "None open in \(source.name)" }
-        if takesArc(source) { return "They come with Arc's spaces; turn those off to bring its open tabs instead" }
-        func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) \(one)s" }
+        guard let session = preview?.session, session.tabs > 0 else { return "\(source.name) 中没有打开的页面" }
+        if takesArc(source) { return "它们随 Arc 的空间一起导入；关掉空间即可改为导入其打开的标签页" }
+        func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) 个\(one)" }
         let tabs = session.found > session.tabs
-            ? "The first \(session.tabs.formatted()) of \(session.found.formatted()) tabs" : count(session.tabs, "tab")
-        let groups = session.groups.isEmpty ? "" : " in \(count(session.groups.count, "group"))"
+            ? "共 \(session.found.formatted()) 个标签页中的前 \(session.tabs.formatted()) 个" : count(session.tabs, "标签页")
+        let groups = session.groups.isEmpty ? "" : "，分属 \(count(session.groups.count, "组"))"
         if case .mozilla(let mozilla) = source, mozilla.keepsSpaces {
-            return "\(tabs)\(groups) — asleep, each in the space of its Zen space's name or else this one; its pinned tabs come with its spaces"
+            return "\(tabs)\(groups) — 将以休眠状态导入，各自放在与其 Zen 空间同名的空间中，没有则放在当前空间；其固定的标签页随空间一起导入"
         }
-        return "\(tabs)\(groups) — asleep at the end of this space, pinned tabs as pins"
+        return "\(tabs)\(groups) — 将以休眠状态放在当前空间末尾，固定的标签页作为固定项"
     }
 
     /// Safari, and browsers on this Mac with nothing where their data should
@@ -241,12 +241,12 @@ struct ImportPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 if ImportSource.safari {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("Safari — macOS keeps its files from other apps, so it comes over from a file it exports.")
+                        Text("Safari —— macOS 不允许其他应用读取其文件，因此需从它导出的文件导入。")
                         Spacer(minLength: 4)
-                        Pill(safariSteps ? "Hide" : "How") { withAnimation(Motion.settle) { safariSteps.toggle() } }
+                        Pill(safariSteps ? "隐藏" : "说明") { withAnimation(Motion.settle) { safariSteps.toggle() } }
                     }
                     if safariSteps {
-                        Text("In Safari, choose File › Export Browsing Data to File…, keep Bookmarks, History and Passwords, and save. Then press File… below and choose the ZIP it made.")
+                        Text("在 Safari 中选「文件 › 将浏览数据导出到文件…」，勾选书签、历史记录和密码并保存。然后点击下方的「文件…」，选择它生成的 ZIP。")
                             .foregroundStyle(Palette.muted)
                             .transition(.opacity)
                     }
@@ -256,7 +256,7 @@ struct ImportPanel: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(missing.message)
                         Spacer(minLength: 4)
-                        Pill("Choose folder…") { chooseFolder(for: missing.source) }
+                        Pill("选择文件夹…") { chooseFolder(for: missing.source) }
                     }
                 }
                 if let folderError {
@@ -280,8 +280,8 @@ struct ImportPanel: View {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.directoryURL = source.root.deletingLastPathComponent()
-        panel.message = "Choose \(source.name)'s browser data folder"
-        panel.prompt = "Use Folder"
+        panel.message = "选择 \(source.name) 的浏览器数据文件夹"
+        panel.prompt = "使用文件夹"
         panel.begin { answer in
             guard answer == .OK, let folder = panel.url else { return }
             looking = true
@@ -292,7 +292,7 @@ struct ImportPanel: View {
                 DispatchQueue.main.async {
                     guard found else {
                         looking = false
-                        folderError = "No browser profile was found in \(folder.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")). Choose the folder that contains Default or Profile 1."
+                        folderError = "在 \(folder.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")) 中未找到浏览器配置文件。请选择包含 Default 或 Profile 1 的文件夹。"
                         return
                     }
                     Chromium.useForSession(folder, for: source)
@@ -312,18 +312,18 @@ struct ImportPanel: View {
         return Card {
             if case .chromium(let chromium) = source,
                let root = Chromium.chosenRoot(for: chromium.name), !Store.testing {
-                Text("From \(root.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))")
+                Text("来自 \(root.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                     .textSelection(.enabled)
                 Rule()
             }
             if let record = ImportRecords.of(source.name) {
-                Line("Brought before", broughtBefore(record)) { EmptyView() }
+                Line("此前已导入", broughtBefore(record)) { EmptyView() }
                 Rule()
             }
             if let choices = profiles[source.id], choices.count > 1 {
-                Line("Profile") {
+                Line("配置文件") {
                     Picker("", selection: Binding(
                         get: { chosen[source.id] ?? usual[source.id] ?? "" },
                         set: { value in
@@ -333,10 +333,10 @@ struct ImportPanel: View {
                         }
                     )) {
                         ForEach(choices) { profile in
-                            Text(profile.id == usual[source.id] ? "Most recent: \(profile.name)" : profile.name).tag(profile.id)
+                            Text(profile.id == usual[source.id] ? "最近使用：\(profile.name)" : profile.name).tag(profile.id)
                         }
                         Divider()
-                        Text("All profiles").tag("")
+                        Text("所有配置文件").tag("")
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
@@ -345,14 +345,14 @@ struct ImportPanel: View {
                 Rule()
             }
             // A kind the browser has none of is said so, and can't be picked.
-            Line("Passwords", !source.importsPasswords ? (!source.passwordsInPasswordsApp ? "Not supported for \(source.name)"
-                                                          : "\(source.name) keeps them in the Passwords app: export them from there and bring in the CSV file") : preview?.passwords == 0 ? "None in \(source.name)" : source.asksForKey
-                 ? "macOS asks once for \(source.name)'s keychain key"
-                 : "Read from \(source.name)'s own files, unless it has a primary password") {
+            Line("密码", !source.importsPasswords ? (!source.passwordsInPasswordsApp ? "\(source.name) 不支持此功能"
+                                                          : "\(source.name) 把它们存在「密码」App 中：请在那里导出，再导入 CSV 文件") : preview?.passwords == 0 ? "\(source.name) 中没有" : source.asksForKey
+                 ? "macOS 会询问一次 \(source.name) 的钥匙串密钥"
+                 : "从 \(source.name) 自己的文件读取，除非它设置了主密码") {
                 option($wantsPasswords, none: !source.importsPasswords || preview?.passwords == 0)
             }
             Rule()
-            Line("Bookmarks", preview?.bookmarks == 0 ? "None in \(source.name)" : "In a “\(source.name)” folder, or at the top if you have none yet") {
+            Line("书签", preview?.bookmarks == 0 ? "\(source.name) 中没有" : "放在「\(source.name)」文件夹中；若你还没有书签，则放在最上层") {
                 option($wantsBookmarks, none: preview?.bookmarks == 0)
             }
             // Brought before: only what is new comes, unless what came from
@@ -361,20 +361,20 @@ struct ImportPanel: View {
             if wantsBookmarks, preview?.bookmarks != 0, let record = ImportRecords.of(source.name) {
                 Rule()
                 let recorded = !record.bookmarkIDs.isEmpty
-                Line("Replace what came from \(source.name) before",
-                     recorded ? "Its bookmarks from \(record.date.formatted(.dateTime.day().month())) go, and these come fresh; passwords only ever add"
-                              : "Nothing recorded from \(source.name) yet — only what is new comes") {
+                Line("替换此前从 \(source.name) 导入的内容",
+                     recorded ? "它 \(record.date.formatted(.dateTime.day().month())) 的书签会被替换为这些新的；密码只会新增"
+                              : "尚未记录从 \(source.name) 导入的内容 — 只会导入新增部分") {
                     option($replaceBookmarks, none: !recorded)
                 }
             }
             Rule()
-            Line("History", preview?.places == 0 ? "None in \(source.name)" : "The last \((preview.map { $0.places } ?? 3000).formatted()) places") {
+            Line("历史记录", preview?.places == 0 ? "\(source.name) 中没有" : "最近 \((preview.map { $0.places } ?? 3000).formatted()) 条记录") {
                 option($wantsHistory, none: preview?.places == 0)
             }
             // Its open tabs and tab groups, asleep at the end of this space.
             if source.readsOpenTabs {
                 Rule()
-                Line("Open tabs & tab groups", tabsDetail(preview, source)) {
+                Line("打开的标签页与标签组", tabsDetail(preview, source)) {
                     option($wantsTabs, none: !bringsTabs(source))
                 }
             }
@@ -382,7 +382,7 @@ struct ImportPanel: View {
             // favourites or Essentials.
             if let arc = arcCounts[key(source, profile(of: source))], arc.spaces + arc.pinned > 0 {
                 Rule()
-                Line("Spaces and pinned tabs", arcDetail(arc, source)) {
+                Line("空间与固定标签页", arcDetail(arc, source)) {
                     Switch(on: $wantsArc)
                 }
                 // Pinned pages only keep their shape as pinned rows, and
@@ -392,10 +392,10 @@ struct ImportPanel: View {
                 // found afterwards.
                 if wantsArc, arc.pinned > 0, !browser.prefs.listsPins {
                     Rule()
-                    Line("Keep them as pinned rows",
-                         "As in \(source.name): each pinned page a row with its name, under your pins. Turned on, it stays in Settings › Spaces & Pins › Pinned rows"
-                         + (browser.prefs.sidebar ? "" : "; rows show with the tabs down the side")) {
-                        Pill("Turn on pinned rows") {
+                    Line("保留为固定行",
+                         "与 \(source.name) 一样：每个固定的页面作为一行并带名称，排在你的固定项下方。开启后会保存在「设置 › 空间与固定项 › 固定行」中"
+                         + (browser.prefs.sidebar ? "" : "；标签页排在侧边时，这些行才会显示")) {
+                        Pill("启用固定行") {
                             withAnimation(Motion.glide) { browser.prefs.listsPins = true }
                         }
                     }
@@ -404,9 +404,9 @@ struct ImportPanel: View {
                 // offered here, the moment they would be wanted, as the rows are.
                 if wantsArc, arc.pinned > 0, browser.prefs.listsPins, !browser.prefs.pinFolders {
                     Rule()
-                    Line("Keep its folders as folders",
-                         "As in \(source.name): each folder of pinned pages a folder of rows, nested as it was, rather than a tab group. Turned on, it stays in Settings › Spaces & Pins › Folders in pinned rows") {
-                        Pill("Turn on folders") {
+                    Line("保留其文件夹结构",
+                         "与 \(source.name) 一样：每个固定页面的文件夹保留为行的文件夹，维持原有嵌套，而不是变成标签组。开启后会保存在「设置 › 空间与固定项 › 固定行中的文件夹」中") {
+                        Pill("启用文件夹") {
                             withAnimation(Motion.glide) { browser.prefs.pinFolders = true }
                         }
                     }
@@ -414,7 +414,7 @@ struct ImportPanel: View {
             }
             if !extensions.isEmpty {
                 Rule()
-                Line("Extensions", "\(extensions.count) found — installed fresh from the Chrome Web Store, you say yes to each one") {
+                Line("扩展", "找到 \(extensions.count) 个 — 会从 Chrome 应用商店全新安装，每个都需要你确认") {
                     Switch(on: $wantsExtensions)
                 }
             }
@@ -436,31 +436,31 @@ struct ImportPanel: View {
 
     private func detail(of source: ImportSource) -> String {
         guard let preview = previews[key(source, profile(of: source))] else { return "Counting…" }
-        func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) \(one)s" }
+        func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) 个\(one)" }
         var parts: [String] = []
-        if let choices = profiles[source.id], choices.count > 1 { parts.append("\(choices.count) profiles") }
+        if let choices = profiles[source.id], choices.count > 1 { parts.append("\(choices.count) 个配置文件") }
         // What it has; a kind it has none of isn't worth a word.
-        for (n, one) in [(preview.bookmarks, "bookmark"), (preview.places, "place"), (preview.passwords, "password")] where n > 0 {
+        for (n, one) in [(preview.bookmarks, "个书签"), (preview.places, "条记录"), (preview.passwords, "个密码")] where n > 0 {
             parts.append(count(n, one))
         }
-        if preview.session.found > 0 { parts.append(count(preview.session.found, "open tab")) }
+        if preview.session.found > 0 { parts.append(count(preview.session.found, "打开的标签页")) }
         if let arc = arcCounts[key(source, profile(of: source))], arc.spaces > 0, !source.sidebarAsksKey {
-            parts.append(count(arc.spaces, "space"))
+            parts.append(count(arc.spaces, "个空间"))
         }
         if let record = ImportRecords.of(source.name) {
-            parts.append("brought \(record.date.formatted(.dateTime.day().month()))")
+            parts.append("此前于 \(record.date.formatted(.dateTime.day().month())) 导入")
         }
-        return parts.isEmpty ? "Nothing to bring in" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "没有可导入的内容" : parts.joined(separator: " · ")
     }
 
     /// What was brought from it before, in a line: "312 bookmarks, 1,204
     /// places and 58 passwords, 27 Sep".
     private func broughtBefore(_ record: ImportRecord) -> String {
-        func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) \(one)s" }
-        let parts = [(record.bookmarks, "bookmark"), (record.places, "place"), (record.passwords, "password"),
-                     (record.spaces ?? 0, "space"), (record.pinned ?? 0, "pinned tab")]
+        func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) 个\(one)" }
+        let parts = [(record.bookmarks, "个书签"), (record.places, "条记录"), (record.passwords, "个密码"),
+                     (record.spaces ?? 0, "个空间"), (record.pinned ?? 0, "个固定标签页")]
             .filter { $0.0 > 0 }.map { count($0.0, $0.1) }
-        let what = parts.isEmpty ? "Nothing new" : ListFormatter.localizedString(byJoining: parts)
+        let what = parts.isEmpty ? "没有新内容" : ListFormatter.localizedString(byJoining: parts)
         return "\(what), \(record.date.formatted(.dateTime.day().month()))"
     }
 
@@ -547,19 +547,19 @@ struct ImportPanel: View {
                     case .success(let found):
                         let kept = browser.keep(found)
                         ImportRecords.note(source.name, passwords: kept)
-                        let skipped = found.skipped > 0 ? " (\(found.skipped.formatted()) skipped: no address)" : ""
+                        let skipped = found.skipped > 0 ? "（跳过 \(found.skipped.formatted()) 个：没有地址）" : ""
                         // Ones that didn't decrypt: said, so an import that
                         // brought nothing says why rather than "0 passwords".
                         let locked = found.undecrypted > 0
-                            ? " — \(found.undecrypted.formatted()) couldn't be decrypted with \(source.name)'s key" : ""
+                            ? " — 有 \(found.undecrypted.formatted()) 个无法用 \(source.name) 的密钥解密" : ""
                         said[0] = Said(ok: kept > 0 || found.undecrypted == 0,
-                                       text: (kept == 1 ? "1 password" : "\(kept.formatted()) passwords") + skipped + locked)
+                                       text: "\(kept.formatted()) 个密码" + skipped + locked)
                     case .failure(Chromium.Trouble.noPassphrase):
-                        said[0] = Said(ok: false, text: "macOS didn't hand over \(source.name)'s key — allow it and try again")
+                        said[0] = Said(ok: false, text: "macOS 未交出 \(source.name) 的密钥 — 请允许后重试")
                     case .failure(Mozilla.Trouble.primaryPassword):
-                        said[0] = Said(ok: false, text: "\(source.name) has a primary password: export your passwords from it and bring in the CSV file")
+                        said[0] = Said(ok: false, text: "\(source.name) 设置了主密码：请从它导出密码，再导入 CSV 文件")
                     case .failure:
-                        said[0] = Said(ok: false, text: "No passwords readable in \(source.name)")
+                        said[0] = Said(ok: false, text: "\(source.name) 中没有可读取的密码")
                     }
                     group.leave()
                 }
@@ -569,30 +569,30 @@ struct ImportPanel: View {
             let (added, already, kept) = browser.takeBookmarks(from: source, profile: profile, replacing: replaceBookmarks)
             marksLanded = added + already > 0
             said[1] = kept
-                ? Said(ok: false, text: "Couldn't read all of \(source.name)'s bookmarks: what came from it before was kept, \(added.formatted()) new")
-                : Said(ok: true, text: added == 0 && already == 0 ? "No bookmarks in \(source.name)"
-                           : already == 0 ? "\(added.formatted()) bookmarks"
-                           : "\(added.formatted()) new bookmarks, \(already.formatted()) already here")
+                ? Said(ok: false, text: "无法读取 \(source.name) 的全部书签：此前从它导入的内容已保留，新增 \(added.formatted()) 个")
+                : Said(ok: true, text: added == 0 && already == 0 ? "\(source.name) 中没有书签"
+                           : already == 0 ? "\(added.formatted()) 个书签"
+                           : "\(added.formatted()) 个新书签，\(already.formatted()) 个已存在")
         }
         if places {
             group.enter()
             browser.takePlaces(from: source, profile: profile) { count in
-                said[2] = Said(ok: true, text: "\(count.formatted()) places")
+                said[2] = Said(ok: true, text: "\(count.formatted()) 条记录")
                 group.leave()
             }
         }
         if #available(macOS 15.4, *), !extensions.isEmpty {
             // Each from the store, fresh and checked, one question at a time.
             Task { for id in extensions { await Extensions.shared.install(id: id) } }
-            said[3] = Said(ok: true, text: extensions.count == 1 ? "1 extension to confirm" : "\(extensions.count) extensions to confirm")
+            said[3] = Said(ok: true, text: extensions.count == 1 ? "1 个扩展待确认" : "\(extensions.count) 个扩展待确认")
         }
         func land(_ sidebar: ArcSidebar) {
             let (spaces, pins, tabs) = browser.takeArc(sidebar, from: source, profile: profile)
             ImportRecords.note(source.name, spaces: spaces, pinned: pins + tabs)
             arcLanded = source.sessionRepeatsSpaces
-            func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) \(one)s" }
-            said[4] = Said(ok: true, text: spaces + pins + tabs == 0 ? "\(source.name)'s spaces and pins were all here already"
-                           : "\(count(spaces, "new space")), \(count(pins, "pin")), \(count(tabs, "pinned tab"))")
+            func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) 个\(one)" }
+            said[4] = Said(ok: true, text: spaces + pins + tabs == 0 ? "\(source.name) 的空间和固定项此前都已存在"
+                           : "\(count(spaces, "个新空间")), \(count(pins, "个固定项")), \(count(tabs, "个固定标签页"))")
         }
         if wantsArc, arcCounts[key(source, profile)] != nil {
             if source.sidebarAsksKey {
@@ -603,7 +603,7 @@ struct ImportPanel: View {
                     let sidebar = source.arcSidebar(profile: profile)
                     DispatchQueue.main.async {
                         if let sidebar { land(sidebar) } else {
-                            said[4] = Said(ok: false, text: "\(source.name)'s spaces couldn't be read — allow macOS to hand over its key and try again")
+                            said[4] = Said(ok: false, text: "无法读取 \(source.name) 的空间 — 请允许 macOS 交出密钥后重试")
                         }
                         group.leave()
                     }
@@ -615,11 +615,11 @@ struct ImportPanel: View {
         // From what was read when the sheet counted, not read again here.
         if wantsTabs, bringsTabs(source), let session = preview?.session {
             let got = browser.takeSession(session, from: source, profile: profile)
-            func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) \(one)s" }
-            var parts = [count(got.tabs, "open tab")]
-            if got.groups > 0 { parts.append(count(got.groups, "new group")) }
+            func count(_ n: Int, _ one: String) -> String { n == 1 ? "1 \(one)" : "\(n.formatted()) 个\(one)" }
+            var parts = [count(got.tabs, "打开的标签页")]
+            if got.groups > 0 { parts.append(count(got.groups, "新建组")) }
             if got.pins > 0 { parts.append(count(got.pins, "pin")) }
-            said[5] = Said(ok: true, text: got.tabs + got.pins == 0 ? "\(source.name)'s open tabs were all here already"
+            said[5] = Said(ok: true, text: got.tabs + got.pins == 0 ? "\(source.name) 打开的标签页此前都已存在"
                            : parts.joined(separator: ", "))
         }
         group.notify(queue: .main) {
@@ -632,18 +632,18 @@ struct ImportPanel: View {
     /// pressed, what it turned on with Undo.
     private var arcOffer: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(arcSaid ?? "Tabs on the left, pinned rows, and Arc's habits too?")
+            Text(arcSaid ?? "标签页靠左、固定行，还有 Arc 的使用习惯？")
                 .font(.system(size: 12.5))
                 .foregroundStyle(arcSaid == nil ? Palette.muted : Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if arcSaid != nil, likeArc.undoable(browser.prefs) {
-                Pill("Undo") {
+                Pill("撤销") {
                     withAnimation(Motion.glide) { likeArc.undo(browser.prefs) }
                     arcSaid = nil
                 }
             } else if arcSaid == nil {
-                Pill("Set Up Like Arc", filled: true) {
+                Pill("按 Arc 方式设置", filled: true) {
                     arcSaid = LikeArc.said(withAnimation(Motion.glide) { likeArc.setUp(browser.prefs) })
                 }
             }

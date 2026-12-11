@@ -153,10 +153,10 @@ enum SpaceStrength: String, CaseIterable, Codable, Hashable {
 
     var name: String {
         switch self {
-        case .subtle: return "Subtle"
-        case .rich: return "Rich"
-        case .vivid: return "Vivid"
-        case .bold: return "Bold"
+        case .subtle: return "淡雅"
+        case .rich: return "浓郁"
+        case .vivid: return "鲜艳"
+        case .bold: return "浓烈"
         }
     }
 
@@ -452,10 +452,10 @@ extension Space {
     /// What the picker's preview says it is.
     var lookName: String {
         switch lookChoice {
-        case .none: return "No colour"
+        case .none: return "无颜色"
         case .colour(let colour): return Spaces.colourNames[colour]
         case .preset(let at): return SpaceGradient.presets[at].name
-        case .custom: return "Custom gradient"
+        case .custom: return "自定义渐变"
         }
     }
 }
@@ -579,9 +579,9 @@ struct SpaceLookPicker: View {
     }
 
     static let directions: [(angle: Double, symbol: String, name: String)] = [
-        (0, "arrow.up", "Up"), (45, "arrow.up.right", "Up and right"), (90, "arrow.right", "Right"),
-        (135, "arrow.down.right", "Down and right"), (180, "arrow.down", "Down"), (225, "arrow.down.left", "Down and left"),
-        (270, "arrow.left", "Left"), (315, "arrow.up.left", "Up and left"),
+        (0, "arrow.up", "Up"), (45, "arrow.up.right", "右上"), (90, "arrow.right", "Right"),
+        (135, "arrow.down.right", "右下"), (180, "arrow.down", "Down"), (225, "arrow.down.left", "左下"),
+        (270, "arrow.left", "Left"), (315, "arrow.up.left", "左上"),
     ]
 
     var body: some View {
@@ -607,16 +607,16 @@ struct SpaceLookPicker: View {
                 }
             }
 
-            section("Strength") { strengthControl }
+            section("强度") { strengthControl }
 
             // With the window as glass (Settings › Appearance › Window ›
             // Glass): how much of the colour lies over it, and its grain.
             // For every space alike, as the glass is the window's.
             if browser.prefs.glass {
-                section("Glass") {
+                section("玻璃效果") {
                     VStack(alignment: .leading, spacing: 10) {
-                        GlassSlider(name: "Transparency", value: Binding(get: { browser.prefs.glassClear }, set: { browser.prefs.glassClear = $0 }))
-                        GlassSlider(name: "Grain", value: Binding(get: { browser.prefs.glassGrain }, set: { browser.prefs.glassGrain = $0 }))
+                        GlassSlider(name: "透明度", value: Binding(get: { browser.prefs.glassClear }, set: { browser.prefs.glassClear = $0 }))
+                        GlassSlider(name: "颗粒感", value: Binding(get: { browser.prefs.glassGrain }, set: { browser.prefs.glassGrain = $0 }))
                     }
                 }
             }
@@ -629,11 +629,11 @@ struct SpaceLookPicker: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
                             .rotationEffect(.degrees(customOpen ? 90 : 0))
-                        Text("Custom gradient")
+                        Text("自定义渐变")
                             .font(.system(size: 11, weight: .medium))
                         if choice == .custom {
                             Circle().fill(Palette.ink.opacity(0.7)).frame(width: 5, height: 5)
-                                .accessibilityLabel("Chosen")
+                                .accessibilityLabel("已选")
                         }
                     }
                     .foregroundStyle(Palette.muted)
@@ -719,7 +719,7 @@ struct SpaceLookPicker: View {
         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Palette.hover))
         .opacity(off ? 0.45 : 1)
         .disabled(off)
-        .help(off ? "Choose a colour or a gradient first" : "How strongly the space's colour shows")
+        .help(off ? "请先选择颜色或渐变" : "空间颜色的显示强度")
     }
 
     private var custom: some View {
@@ -732,12 +732,12 @@ struct SpaceLookPicker: View {
                     }
                 }
                 if gradient.colours.count < SpaceGradient.most {
-                    round("plus", "Add a Colour") {
+                    round("plus", "添加颜色") {
                         browser.editGradient(id) { $0.colours.append($0.colours.last ?? SpaceGradient.swatches[0].hex) }
                         well = min(gradient.colours.count, SpaceGradient.most - 1)
                     }
                 } else {
-                    round("minus", "Remove the Last Colour") {
+                    round("minus", "移除最后一个颜色") {
                         browser.editGradient(id) { $0.colours.removeLast() }
                         well = min(well, gradient.colours.count - 2)
                     }
@@ -787,9 +787,9 @@ struct SpaceLookPicker: View {
             // On glass the glass's own Grain, above, is the grain there is.
             if !browser.glassy {
                 HStack {
-                    Text("Grain").font(.system(size: 12)).foregroundStyle(Palette.ink)
+                    Text("颗粒").font(.system(size: 12)).foregroundStyle(Palette.ink)
                     Spacer()
-                    Toggle("Grain", isOn: Binding(get: { gradient.grain }, set: { on in browser.editGradient(id) { $0.grain = on } }))
+                    Toggle("颗粒", isOn: Binding(get: { gradient.grain }, set: { on in browser.editGradient(id) { $0.grain = on } }))
                         .toggleStyle(.switch)
                         .controlSize(.mini)
                         .labelsHidden()

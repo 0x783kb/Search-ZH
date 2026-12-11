@@ -209,8 +209,8 @@ final class Sync: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.message = "Choose a folder your Macs share, in iCloud Drive or Dropbox for example. Turn on sync with the same folder in Search on each Mac."
-        panel.prompt = "Sync Here"
+        panel.message = "选择各台 Mac 共享的文件夹，例如 iCloud 云盘或 Dropbox 中的。然后在每台 Mac 的 Search 中开启同步并选同一个文件夹。"
+        panel.prompt = "在此同步"
         let drive = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
         if FileManager.default.fileExists(atPath: drive.path) { panel.directoryURL = drive }

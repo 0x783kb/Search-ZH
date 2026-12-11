@@ -3171,7 +3171,7 @@ final class Bench {
                 let hiddenIDs = Bench.barHidden[ObjectIdentifier(browser)] ?? []
                 let roots = browser.bookmarks.roots
                 let hidden = roots.filter { hiddenIDs.contains($0.id) }
-                let menu = BookmarkMenu.shared.overflow(hidden, title: "More Bookmarks")
+                let menu = BookmarkMenu.shared.overflow(hidden, title: "更多书签")
                 func lines(_ items: [NSMenuItem], _ depth: Int) -> [[String: Any]] {
                     items.flatMap { item -> [[String: Any]] in
                         var out: [[String: Any]] = [["depth": depth, "title": item.title, "folder": item.submenu != nil]]

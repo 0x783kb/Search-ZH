@@ -225,12 +225,12 @@ enum Chromium {
             }
             if partial {
                 let reason = Self.permissionDenied(failure)
-                    ? "macOS hasn't allowed Search to read all of them."
+                    ? "macOS 尚未允许 Search 读取它们全部。"
                     : failure.localizedDescription
-                return "Some of \(source.name)'s profiles in \(looked) couldn't be read: \(reason) Choose its data folder in Settings › Bring Things Over to allow access for this session."
+                return "在 \(looked) 中，\(source.name) 的部分配置文件无法读取：\(reason) 请在「设置 › 迁移数据」中选择它的数据文件夹，以允许本次会话访问。"
             }
             if Self.permissionDenied(failure) {
-                return "macOS hasn't allowed Search to read \(source.name)'s data in \(looked). Choose its data folder in Settings › Bring Things Over to allow access for this session."
+                return "macOS 尚未允许 Search 读取 \(looked) 中 \(source.name) 的数据。请在「设置 › 迁移数据」中选择它的数据文件夹，以允许本次会话访问。"
             }
             return "Search couldn't read \(source.name)'s data in \(looked): \(failure.localizedDescription)"
         }

@@ -5,7 +5,7 @@ import WebKit
 @MainActor
 enum SiteDataReload {
     nonisolated static let command = "view.clearSiteAndReload"
-    nonisolated static let title = "Clear Site Data and Reload…"
+    nonisolated static let title = "清除网站数据并重新加载…"
     private enum StoreKey: Hashable {
         case persistent(UUID?)
         case ephemeral(ObjectIdentifier)
@@ -47,11 +47,11 @@ enum SiteDataReload {
         let key: StoreKey = store.isPersistent ? .persistent(store.identifier) : .ephemeral(ObjectIdentifier(store))
         guard web.window?.attachedSheet == nil, clearing.insert(key).inserted else { return }
         let alert = NSAlert()
-        alert.messageText = "Clear data for \(site) and reload?"
-        alert.informativeText = "This clears cookies, storage and cached files. You may lose unsaved work or have to sign in again, even in other tabs."
+        alert.messageText = "清除 \(site) 的数据并重新加载？"
+        alert.informativeText = "这会清除 Cookie、存储和缓存文件。未保存的内容可能丢失，其他标签页里也可能需要重新登录。"
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Clear and Reload").hasDestructiveAction = true
-        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: "清除并重新加载").hasDestructiveAction = true
+        alert.addButton(withTitle: "取消").keyEquivalent = "\u{1b}"
         alert.buttons.first?.keyEquivalent = ""
         present(alert, web) { answer in
             guard answer == .alertFirstButtonReturn else { clearing.remove(key); return }

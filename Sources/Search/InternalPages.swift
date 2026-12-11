@@ -50,14 +50,14 @@ struct InternalPage: Equatable {
 
     var title: String {
         switch kind {
-        case .settings: return "Settings"
-        case .history: return "History"
-        case .downloads: return "Downloads"
-        case .bookmarks: return "Bookmarks"
-        case .passwords: return "Passwords"
-        case .archive: return "Archived Tabs"
-        case .importing: return "Bring Things Over"
-        case .notes: return "What's New"
+        case .settings: return "设置"
+        case .history: return "历史记录"
+        case .downloads: return "下载"
+        case .bookmarks: return "书签"
+        case .passwords: return "密码"
+        case .archive: return "已归档的标签页"
+        case .importing: return "迁移数据"
+        case .notes: return "新功能"
         }
     }
 

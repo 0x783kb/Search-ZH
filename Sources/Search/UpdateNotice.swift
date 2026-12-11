@@ -40,7 +40,7 @@ enum UpdateNotice {
         shown(updater.stage, on: prefs.showsUpdateReady, hidden: prefs.updateHiddenBuild)
     }
 
-    static func title(_ kind: Kind) -> String { kind == .ready ? "Update ready" : "Update available" }
+    static func title(_ kind: Kind) -> String { kind == .ready ? "更新已就绪" : "有可用更新" }
     static func button(_ kind: Kind) -> String { kind == .ready ? "Restart" : "Install" }
 
     @MainActor
@@ -76,7 +76,7 @@ struct UpdateNoticeRow: View {
                     }
                     title(shown.kind)
                     // Narrower: the button says the rest.
-                    title("Update")
+                    title("更新")
                     // Narrowest of all, as the column goes down to
                     // Metrics.sideMin: the icon alone rather than a lone "…";
                     // the words are in the row's help.
@@ -107,11 +107,11 @@ struct UpdateNoticeRow: View {
             .onHover { hovering = $0 }
             .contextMenu {
                 Button(UpdateNotice.button(shown.kind)) { UpdateNotice.act(shown.kind) }
-                Button("Hide") { prefs.updateHiddenBuild = shown.build }
+                Button("隐藏") { prefs.updateHiddenBuild = shown.build }
             }
             .help(shown.kind == .ready
-                  ? "A new version of Search is ready. Restart to use it, or it starts the next time you open Search."
-                  : "A new version of Search is out. Install fetches it; it starts at the next launch.")
+                  ? "新版本 Search 已就绪。重启后即可使用，或下次打开 Search 时自动生效。"
+                  : "Search 有新版本了。点「安装」会下载它，下次启动时生效。")
             .animation(Motion.quick, value: hovering)
         }
     }
@@ -158,11 +158,11 @@ struct UpdateNoticePill: View {
             .onHover { hovering = $0 }
             .contextMenu {
                 Button(UpdateNotice.button(shown.kind)) { UpdateNotice.act(shown.kind) }
-                Button("Hide") { prefs.updateHiddenBuild = shown.build }
+                Button("隐藏") { prefs.updateHiddenBuild = shown.build }
             }
             .help(shown.kind == .ready
-                  ? "A new version of Search is ready. Click to restart and use it."
-                  : "A new version of Search is out. Click to install it.")
+                  ? "新版本 Search 已就绪。点击重启并使用。"
+                  : "Search 有新版本了。点击安装。")
             .animation(Motion.quick, value: hovering)
         }
     }
@@ -225,6 +225,6 @@ private struct UpdateNoticeCross: View {
         .buttonStyle(.plain)
         .focusable(false)
         .onHover { hovering = $0 }
-        .help("Hide until the next version")
+        .help("隐藏直到下一个版本")
     }
 }

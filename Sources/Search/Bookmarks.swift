@@ -677,7 +677,7 @@ final class Bookmarks {
     /// A folder of your own, its name asked for as a rename's is: inside
     /// `parent`, or at the top level for nil. An empty name makes none.
     func askNewFolder(in parent: Bookmark.ID?, made: @escaping (Bookmark.ID) -> Void = { _ in }) {
-        Ask.name("New Folder", placeholder: "Folder name", confirm: "Make") { name in
+        Ask.name("新建文件夹", placeholder: "文件夹名称", confirm: "Make") { name in
             made(self.insert(.folder(name, []), into: parent).id)
         }
     }
@@ -700,11 +700,11 @@ final class Bookmarks {
         guard node.isFolder, let kids = node.children, !kids.isEmpty else { return remove(node.id) }
         let count = Bookmarks.count(kids)
         let detail = switch count {
-        case 0: "The empty folders in it go too."
-        case 1: "The bookmark in it goes too."
+        case 0: "其中的空文件夹也会一并删除。"
+        case 1: "其中的书签也会一并删除。"
         default: "The \(count) bookmarks in it go too."
         }
-        Ask.sure("Remove \u{201C}\(node.title)\u{201D}?", detail: detail, confirm: "Remove") {
+        Ask.sure("要移除「\(node.title)」吗？", detail: detail, confirm: "移除") {
             self.remove(node.id)
         }
     }
@@ -716,11 +716,11 @@ final class Bookmarks {
     /// folder; a bookmark left without one is its icon alone on the bar.
     func askRename(_ node: Bookmark) {
         if node.isFolder {
-            Ask.name("Rename Folder", placeholder: node.title, initial: node.title, confirm: "Rename") {
+            Ask.name("重命名文件夹", placeholder: node.title, initial: node.title, confirm: "Rename") {
                 self.update(node.id, title: $0, url: nil)
             }
         } else {
-            Ask.name("Rename Bookmark", detail: "Without a name, the bookmarks bar shows its icon alone.",
+            Ask.name("重命名书签", detail: "不填名称时，书签栏只显示它的图标。",
                      placeholder: node.label, initial: node.title, confirm: "Rename", empty: true) {
                 self.update(node.id, title: $0, url: nil)
             }
@@ -734,7 +734,7 @@ final class Bookmarks {
     func askAddress(_ node: Bookmark, typed: String? = nil) {
         guard let current = node.url else { return }
         let detail = typed.map { "Search can\u{2019}t open \u{201C}\($0)\u{201D} as a page. Cancel keeps the address the bookmark has." }
-        Ask.name("Edit Address", detail: detail, placeholder: "https://example.com", initial: typed ?? current, confirm: "Save") { typed in
+        Ask.name("编辑地址", detail: detail, placeholder: "https://example.com", initial: typed ?? current, confirm: "Save") { typed in
             guard let url = Address.url(from: typed) else {
                 DispatchQueue.main.async { self.askAddress(node, typed: typed) }
                 return
@@ -831,14 +831,14 @@ struct BookmarkOutline: View {
     @State private var spring: DispatchWorkItem?
 
     /// One line of the list as it shows: a bookmark or folder, with where
-    /// it sits, or the "Empty" under an open folder holding nothing.
+    /// it sits, or the "空" under an open folder holding nothing.
     struct Shown: Identifiable {
         let node: Bookmark
         let depth: Int
         let parent: Bookmark.ID?
         let index: Int
         let isOpen: Bool
-        /// The "Empty" line under `node`, an open empty folder.
+        /// The "空" line under `node`, an open empty folder.
         var empty = false
         var id: String { empty ? "empty " + node.id.uuidString : node.id.uuidString }
     }
@@ -953,7 +953,7 @@ struct BookmarkOutline: View {
     /// goes in, shown as the folder's own lower edge shows it.
     private func empty(under line: Shown) -> some View {
         let node = line.node
-        return Text("Empty")
+        return Text("空")
             .font(.system(size: 12))
             .foregroundStyle(Palette.faint)
             .padding(.leading, indent(line.depth + 1) + 26)
@@ -1273,7 +1273,7 @@ struct BookmarkOutline: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .help(title == "Edit" ? (node.isFolder ? "Edit the name" : "Edit the name and address") : "Put back what it had")
+            .help(title == "Edit" ? (node.isFolder ? "编辑名称" : "编辑名称和地址") : "恢复原来的内容")
         }
 
         /// The row as it was before Edit, its name and address too, even
@@ -1337,15 +1337,15 @@ struct BookmarkOutline: View {
         @ViewBuilder
         private var shortMenu: some View {
             if let open {
-                Button("Open", action: open)
+                Button("打开", action: open)
                 Divider()
             }
-            Button("Rename…", action: rename)
+            Button("重命名…", action: rename)
             if let newFolder {
-                Button("New Folder Inside…", action: newFolder)
+                Button("在其中新建文件夹…", action: newFolder)
             }
-            Menu("Move to") {
-                Button("Top Level", action: { moveTo(nil) })
+            Menu("移动到") {
+                Button("顶层", action: { moveTo(nil) })
                 let targets = moveTargets()
                 if !targets.isEmpty {
                     Divider()
@@ -1357,7 +1357,7 @@ struct BookmarkOutline: View {
                 }
             }
             Divider()
-            Button("Remove", role: .destructive, action: remove)
+            Button("移除", role: .destructive, action: remove)
         }
 
         private var wash: Color {
@@ -1426,7 +1426,7 @@ struct BookmarkCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Bookmarked")
+            Text("已加书签")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Palette.ink)
 
@@ -1448,12 +1448,12 @@ struct BookmarkCard: View {
             }
 
             HStack(spacing: 8) {
-                Quick("Remove", tint: .red.opacity(0.75)) {
+                Quick("移除", tint: .red.opacity(0.75)) {
                     close()
                     bookmarks.remove(id)
                 }
                 Spacer(minLength: 0)
-                Pill("Done", filled: true, action: close)
+                Pill("完成", filled: true, action: close)
             }
         }
         .padding(14)
@@ -1471,7 +1471,7 @@ struct BookmarkCard: View {
     private var folder: some View {
         let here = bookmarks.path(to: id)?.last
         return Menu {
-            Button("Top Level") { file(into: nil) }
+            Button("顶层") { file(into: nil) }
             let folders = Bookmarks.folders(bookmarks.roots)
             if !folders.isEmpty {
                 Divider()
@@ -1482,8 +1482,8 @@ struct BookmarkCard: View {
                 }
             }
             Divider()
-            Button("New Folder\u{2026}") {
-                Ask.name("New Folder", placeholder: "Name", confirm: "Create") { name in
+            Button("新建文件夹…") {
+                Ask.name("新建文件夹", placeholder: "名称", confirm: "Create") { name in
                     file(into: bookmarks.insert(.folder(name, []), into: nil).id)
                 }
             }
@@ -1492,7 +1492,7 @@ struct BookmarkCard: View {
                 Image(systemName: "folder")
                     .font(.system(size: 10.5))
                     .foregroundStyle(Palette.muted)
-                Text(here?.title ?? "Top Level")
+                Text(here?.title ?? "顶层")
                     .font(.system(size: 12.5))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
@@ -1566,7 +1566,7 @@ struct BookmarksDropdown: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if bookmarks.isEmpty {
-                Text("No bookmarks yet")
+                Text("暂无书签")
                     .font(.system(size: 12.5))
                     .foregroundStyle(Palette.muted)
                     .padding(14)
@@ -1586,10 +1586,10 @@ struct BookmarksDropdown: View {
             }
             Divider().overlay(Palette.hairline)
             VStack(spacing: 1) {
-                Foot(browser.pageKept ? "bookmark.fill" : "bookmark", browser.pageKept ? "Edit This Bookmark\u{2026}" : "Add This Page") {
+                Foot(browser.pageKept ? "bookmark.fill" : "bookmark", browser.pageKept ? "Edit This Bookmark\u{2026}" : "添加此页") {
                     browser.bookmarkCurrent()
                 }
-                Foot(nil, "Manage Bookmarks…") { browser.bookmarking = true }
+                Foot(nil, "管理书签…") { browser.bookmarking = true }
             }
             .padding(6)
         }
@@ -1616,7 +1616,7 @@ struct BookmarksDropdown: View {
     private static let line: CGFloat = 28
 
     /// Every row that shows with the folders in `open` open (every folder,
-    /// for nil), an empty one's "Empty" included, counted only as far as
+    /// for nil), an empty one's "空" included, counted only as far as
     /// the list can be tall.
     private static func count(_ nodes: [Bookmark], open: Set<Bookmark.ID>?, into lines: inout Int, upTo limit: Int) {
         for node in nodes {
@@ -1676,13 +1676,13 @@ struct BookmarksPanel: View {
     @State private var shown: Bookmark.ID?
 
     var body: some View {
-        Plate("Bookmarks", width: 600, close: { browser.bookmarking = false }) {
+        Plate("书签", width: 600, close: { browser.bookmarking = false }) {
             VStack(alignment: .leading, spacing: 14) {
-                Hunt(text: $query, prompt: "Search bookmarks", focus: $hunting)
+                Hunt(text: $query, prompt: "搜索书签", focus: $hunting)
                     .onSubmit(openFirst)
 
                 if bookmarks.isEmpty {
-                    Card { Nothing("Nothing kept yet. Add this page with ⇧⌘B, or bring yours in below.") }
+                    Card { Nothing("还没有任何书签。按 ⇧⌘B 添加此页，或在下方导入。") }
                 } else if !query.isEmpty {
                     found
                 } else {
@@ -1715,15 +1715,15 @@ struct BookmarksPanel: View {
             }
         } foot: {
             HStack(spacing: 8) {
-                Text("Bring in from")
+                Text("从以下来源导入")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
-                Pill("Bring in…") { browser.lead(to: InternalPage(.importing)) }
-                Pill("File…") { browser.importFile() }
+                Pill("导入…") { browser.lead(to: InternalPage(.importing)) }
+                Pill("文件…") { browser.importFile() }
                 Spacer()
-                Pill("New Bookmark…") { bookmarks.askNewBookmark { show($0) } }
-                Pill("New Folder…") { bookmarks.askNewFolder(in: nil) }
-                Text(bookmarks.count == 1 ? "1 bookmark" : "\(bookmarks.count) bookmarks")
+                Pill("新建书签…") { bookmarks.askNewBookmark { show($0) } }
+                Pill("新建文件夹…") { bookmarks.askNewFolder(in: nil) }
+                Text(bookmarks.count == 1 ? "1 个书签" : "\(bookmarks.count) bookmarks")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
             }
@@ -1738,7 +1738,7 @@ struct BookmarksPanel: View {
     private var found: some View {
         let hits = bookmarks.matches(query)
         if hits.isEmpty {
-            Card { Nothing("Nothing matches.") }
+            Card { Nothing("没有匹配项。") }
         } else {
             ScrollView {
                 Card {
@@ -1808,7 +1808,7 @@ struct BookmarksPanel: View {
                 }
                 Spacer(minLength: 8)
                 if hovering {
-                    Quick("Show in Folder", act: show)
+                    Quick("在文件夹中显示", act: show)
                 }
             }
             .padding(.horizontal, 14)
@@ -1818,15 +1818,15 @@ struct BookmarksPanel: View {
             .onTapGesture { open?() ?? show() }
             .onHover { hovering = $0 }
             .contextMenu {
-                if let open { Button("Open", action: open) }
-                Button("Show in Folder", action: show)
+                if let open { Button("打开", action: open) }
+                Button("在文件夹中显示", action: show)
             }
             .animation(Motion.quick, value: hovering)
         }
 
         /// The folders it is in, then the site.
         private var whereabouts: String {
-            let folders = path.isEmpty ? "Top level" : path.joined(separator: " \u{203A} ")
+            let folders = path.isEmpty ? "顶层" : path.joined(separator: " \u{203A} ")
             guard let host = node.host else { return folders }
             return folders + "  \u{00B7}  " + host
         }
@@ -1967,7 +1967,7 @@ final class BookmarkMenu: NSObject, NSMenuDelegate {
         let menu = NSMenu(title: folder.title)
         let made = items(for: folder.children ?? [])
         if made.isEmpty {
-            let empty = NSMenuItem(title: "Empty", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: "空", action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         }
@@ -2062,7 +2062,7 @@ final class BookmarkMenu: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         let made = items(for: kids)
         if made.isEmpty {
-            let empty = NSMenuItem(title: "Empty", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: "空", action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         }
@@ -2078,7 +2078,7 @@ final class BookmarkMenu: NSObject, NSMenuDelegate {
         let line = NSMenuItem.separator()
         line.tag = Self.foot
         menu.addItem(line)
-        let item = NSMenuItem(title: "Open All in New Tabs", action: #selector(openAll(_:)), keyEquivalent: "")
+        let item = NSMenuItem(title: "在新标签页中全部打开", action: #selector(openAll(_:)), keyEquivalent: "")
         item.target = self
         item.representedObject = urls
         item.tag = Self.foot

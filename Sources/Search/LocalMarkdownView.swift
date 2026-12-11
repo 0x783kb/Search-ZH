@@ -18,7 +18,7 @@ extension Tab {
         do {
             if copy {
                 let panel = NSSavePanel()
-                panel.title = "Save Markdown As"
+                panel.title = "存储 Markdown 为"
                 panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
                 panel.directoryURL = document.url.deletingLastPathComponent()
                 panel.nameFieldStringValue = document.url.lastPathComponent
@@ -30,8 +30,8 @@ extension Tab {
             return true
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Couldn’t save \(document.url.lastPathComponent)"
-            alert.informativeText = "\(error.localizedDescription)\n\nYour edits are still in the tab. Use Save As… to keep another copy."
+            alert.messageText = "无法存储 \(document.url.lastPathComponent)"
+            alert.informativeText = "\(error.localizedDescription)\n\n你的改动仍在标签页中。可用「存储为…」另存一份。"
             alert.runModal()
             return false
         }
@@ -61,11 +61,11 @@ extension Tab {
             browser.select(self, taking: true)
         }
         let alert = NSAlert()
-        alert.messageText = "Save changes to “\(document.url.lastPathComponent)”?"
-        alert.informativeText = "Your edits haven’t been written to \(document.url.path)."
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
-        alert.addButton(withTitle: "Discard Changes").hasDestructiveAction = true
+        alert.messageText = "要存储对「\(document.url.lastPathComponent)」的改动吗？"
+        alert.informativeText = "你的改动还没有写入 \(document.url.path)。"
+        alert.addButton(withTitle: "存储")
+        alert.addButton(withTitle: "取消").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: "不存储").hasDestructiveAction = true
         switch alert.runModal() {
         case .alertFirstButtonReturn: return saveMarkdown()
         case .alertThirdButtonReturn:
@@ -87,7 +87,7 @@ struct MarkdownEditMenu: View {
     @ObservedObject var document: MarkdownDocument
 
     var body: some View {
-        Toggle("Edit Markdown", isOn: $document.isEditing)
+        Toggle("编辑 Markdown", isOn: $document.isEditing)
     }
 }
 
@@ -100,34 +100,34 @@ struct LocalMarkdownView: View {
             let split = geometry.size.width >= 720
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Picker("Document mode", selection: $document.isEditing) {
-                        Text("Preview").tag(false)
-                        Text("Edit").tag(true)
+                    Picker("文档模式", selection: $document.isEditing) {
+                        Text("预览").tag(false)
+                        Text("编辑").tag(true)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
                     Spacer(minLength: 0)
                     if !document.isEditing {
-                        Toggle("Full Width", isOn: $document.fullWidth)
+                        Toggle("全宽", isOn: $document.fullWidth)
                             .toggleStyle(.checkbox)
-                            .help("Use the whole pane for the preview")
+                            .help("使用整个窗格进行预览")
                     }
                     if document.isDirty {
-                        Text("Edited")
+                        Text("已编辑")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel("Unsaved changes")
+                            .accessibilityLabel("未保存的更改")
                     }
                     Menu {
-                        Button("Save As…") { tab.saveMarkdown(as: true) }
+                        Button("另存为…") { tab.saveMarkdown(as: true) }
                     } label: {
-                        Text("Save")
+                        Text("保存")
                     } primaryAction: {
                         tab.saveMarkdown()
                     }
                     .fixedSize()
-                    .help("Save \(document.url.lastPathComponent), or choose Save As…")
+                    .help("存储 \(document.url.lastPathComponent)，或选择「存储为…」")
                 }
                 .controlSize(.small)
                 .padding(.horizontal, 14)
@@ -182,7 +182,7 @@ final class MarkdownEditor: NSObject, NSTextViewDelegate {
         view.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
         view.textContainerInset = NSSize(width: 15, height: 17)
         view.string = document.text
-        view.setAccessibilityLabel("Markdown source")
+        view.setAccessibilityLabel("Markdown 源文件")
         view.delegate = self
         // Undo and redo edit the text storage too, but don't always send
         // textDidChange to this view's delegate.

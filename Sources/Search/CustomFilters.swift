@@ -356,11 +356,11 @@ final class CustomFilters: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .refused: return "The server refused the HTTPS download"
-            case .tooLarge: return "Filter lists can be up to 50 MB"
-            case .encoding: return "The list isn't UTF-8 text"
-            case .noRuleStore: return "WebKit has nowhere to compile custom filters"
-            case .noCompiledList: return "WebKit did not return the compiled custom filters"
+            case .refused: return "服务器拒绝了 HTTPS 下载"
+            case .tooLarge: return "过滤规则列表最大 50 MB"
+            case .encoding: return "这个列表不是 UTF-8 文本"
+            case .noRuleStore: return "WebKit 无处编译自定义过滤规则"
+            case .noCompiledList: return "WebKit 没有返回编译好的自定义过滤规则"
             }
         }
     }

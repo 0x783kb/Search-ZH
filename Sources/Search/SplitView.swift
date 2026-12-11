@@ -320,9 +320,9 @@ private struct PaneLayers: View {
         .animation(Motion.quick, value: hovered)
         .background { SplitDropZone(browser: browser, tab: tab, kind: .stage) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(tab.label.isEmpty ? "New Tab" : tab.label)
-        .accessibilityHint(paired && !focused ? "Click to focus this page" : "")
-        .accessibilityAction(named: "Focus page") {
+        .accessibilityLabel(tab.label.isEmpty ? "新建标签页" : tab.label)
+        .accessibilityHint(paired && !focused ? "点击以聚焦此页面" : "")
+        .accessibilityAction(named: "聚焦页面") {
             if paired { browser.focusPane(tab) }
         }
         .clipped()
@@ -340,7 +340,7 @@ struct SplitDropPreview: View {
 
     private var carriedTitle: String {
         let label = tabs.first { $0.id == preview.sourceID }?.label ?? ""
-        return label.isEmpty ? "New Tab" : label
+        return label.isEmpty ? "新建标签页" : label
     }
 
     /// Where the carried tab stands in for itself.
@@ -397,7 +397,7 @@ struct SplitDropPreview: View {
     }
 
     private func half(title: String, proposed: Bool) -> some View {
-        let name = Text(title.isEmpty ? "New Tab" : title)
+        let name = Text(title.isEmpty ? "新建标签页" : title)
             .font(.system(size: 13, weight: proposed ? .semibold : .regular))
             .lineLimit(1)
         return ZStack {
@@ -465,7 +465,7 @@ private struct OpenTabs: View {
         GeometryReader { geo in
             if !list.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Or bring in an open tab")
+                    Text("或导入一个已打开的标签页")
                         .font(.system(size: 11.5))
                         .foregroundStyle(Palette.muted)
                         .padding(.horizontal, 10)
@@ -495,7 +495,7 @@ private struct OpenTabRow: View {
         HStack(spacing: 8) {
             Mark(icon: tab.icon, letter: tab.monogram, size: 15)
                 .frame(width: 15, height: 15)
-            Text(tab.label.isEmpty ? "New Tab" : tab.label)
+            Text(tab.label.isEmpty ? "新建标签页" : tab.label)
                 .font(.system(size: 12.5))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -511,7 +511,7 @@ private struct OpenTabRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tab.label)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Bring this tab into the split")
+        .accessibilityHint("将此标签页加入分屏")
     }
 }
 
@@ -541,7 +541,7 @@ private struct PaneQuestionCard: View {
                 .contentShape(Rectangle())
                 .onTapGesture { browser.focusPane(tab) }
             VStack(alignment: .leading, spacing: 10) {
-                Text(question.host.isEmpty ? "This page says" : question.host)
+                Text(question.host.isEmpty ? "此页面显示" : question.host)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)

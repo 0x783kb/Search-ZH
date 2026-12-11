@@ -127,7 +127,7 @@ final class PageTranslator {
         let target = requested ?? preferredTarget
         tab.translator?.end(restore: true)
         guard enabled, tab.built != nil else {
-            done?(["error": enabled ? "no page" : "off"])
+            done?(["error": enabled ? "没有页面" : "off"])
             return nil
         }
         let translator = PageTranslator(tab: tab, target: target)
@@ -191,7 +191,7 @@ final class PageTranslator {
             report["collectMs"] = ms()
             let sample = String(first.prefix(400).map(\.plain).joined(separator: "\n").prefix(4000))
             guard let from = PageTranslator.detect(sample, hint: await hint) else {
-                throw Failure("Search couldn't tell which language this page is in")
+                throw Failure("Search 无法判断此页面使用的语言")
             }
             // A page call comes back even after end() cancelled the run, and
             // end() is the only way a translator loses its tab: from here a
@@ -493,7 +493,7 @@ final class PageTranslator {
             let tag = "[\(PageTranslator.code(from))→\(PageTranslator.code(target))] "
             return { strings in strings.map { tag + $0 } }
         }
-        guard #available(macOS 15, *) else { throw Failure("Translate Page needs macOS 15 or later") }
+        guard #available(macOS 15, *) else { throw Failure("「翻译页面」需要 macOS 15 或更高版本") }
         // SDK 26.4 and later default to Apple Intelligence's higher-fidelity
         // model. Keep page translation responsive as it was with older SDKs,
         // while retaining the newer model for pairs the fast one cannot do.
@@ -538,7 +538,7 @@ final class PageTranslator {
             // To download: only for the page's own language, which you asked for.
             if !main { return nil }
         }
-        guard let content = web?.window?.contentView else { throw Failure("Translate Page needs the tab in a window") }
+        guard let content = web?.window?.contentView else { throw Failure("「翻译页面」需要该标签页位于窗口中") }
         let lease = try await SessionLease.open(from: from, to: target, fast: fast, in: content)
         guard !Task.isCancelled else {
             lease.close()
@@ -561,13 +561,13 @@ final class PageTranslator {
 
     /// What went wrong, said quietly in the sign's menu.
     private static func describe(_ error: Error, from: Locale.Language?, to: Locale.Language) -> String {
-        let language = from.map { name(code($0)) } ?? "this page's language"
+        let language = from.map { name(code($0)) } ?? "此页面的语言"
         if #available(macOS 15, *), let error = error as? TranslationError {
             switch error {
             case .unsupportedLanguagePairing, .unsupportedSourceLanguage, .unsupportedTargetLanguage:
                 return "\(language) to \(name(code(to))) can't be translated on this Mac"
             case .unableToIdentifyLanguage:
-                return "Search couldn't tell which language this page is in"
+                return "Search 无法判断此页面使用的语言"
             default:
                 break
             }
@@ -1043,8 +1043,8 @@ struct TranslateMenu: View {
     static func heading(_ mark: TranslationMark) -> String {
         let from = mark.from.map(PageTranslator.name)
         switch mark.phase {
-        case .working: return from.map { "Translating from \($0)…" } ?? "Translating…"
-        case .done: return from.map { "Translated from \($0)" } ?? "Translated"
+        case .working: return from.map { "正在从 \($0) 翻译…" } ?? "正在翻译…"
+        case .done: return from.map { "已从 \($0) 翻译" } ?? "已翻译"
         case .failed(let message): return message
         }
     }
@@ -1061,7 +1061,7 @@ struct TranslateMenu: View {
                 .padding(.bottom, mark.failed ? 11 : 3)
             if !mark.failed {
                 VStack(spacing: 1) {
-                    Item(symbol: "arrow.uturn.backward", title: "Show Original") {
+                    Item(symbol: "arrow.uturn.backward", title: "显示原文") {
                         tab.translator?.end(restore: true)
                         done()
                     }
@@ -1071,12 +1071,12 @@ struct TranslateMenu: View {
                              title: tab.shy ? "Translate \(PageTranslator.name(from)) in This Tab" : "Always Translate \(PageTranslator.name(from))") {
                             tab.setAlwaysTranslates(from, !on)
                         }
-                        .help(tab.shy ? "Only until this private tab closes" : "Settings › Browsing › Pages lists the languages always translated")
+                        .help(tab.shy ? "仅在此无痕标签页关闭前有效" : "「设置 › 浏览 › 页面」中列出了始终翻译的语言")
                     }
                 }
                 .padding(6)
                 Divider().overlay(Palette.hairline)
-                Text("Translated on this Mac. Nothing is sent anywhere.")
+                Text("在此 Mac 上翻译，不会发送任何内容。")
                     .font(.system(size: 10.5))
                     .foregroundStyle(Palette.faint)
                     .padding(.horizontal, 16)
@@ -1118,7 +1118,7 @@ struct TranslateLanguageList: View {
         ForEach(prefs.translateAlways.sorted(), id: \.self) { code in
             Rule()
             Line("Always translate \(PageTranslator.name(code))", "Pages in \(PageTranslator.name(code)) are translated as they open") {
-                Pill("Remove") { prefs.translateAlways.remove(code) }
+                Pill("移除") { prefs.translateAlways.remove(code) }
             }
         }
     }
@@ -1130,8 +1130,8 @@ struct TranslateTargetPicker: View {
     @State private var languages: [String] = []
 
     var body: some View {
-        Picker("Translation language", selection: $prefs.translateTarget) {
-            Text("System Default").tag("")
+        Picker("翻译语言", selection: $prefs.translateTarget) {
+            Text("系统默认").tag("")
             if !prefs.translateTarget.isEmpty && !languages.contains(prefs.translateTarget) {
                 Text(PageTranslator.name(prefs.translateTarget)).tag(prefs.translateTarget)
             }

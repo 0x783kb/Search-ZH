@@ -75,13 +75,13 @@ enum IconTiles {
     /// a tile has no room to say it (X, 26 Nov) — and what a row would have
     /// said beside it.
     static func tip(_ tab: Tab, address: AtRest?) -> String {
-        var lines = [tab.label.isEmpty ? "New Tab" : tab.label]
+        var lines = [tab.label.isEmpty ? "新建标签页" : tab.label]
         if let address { lines.append(address.text) }
         var marks: [String] = []
         if tab.shy { marks.append("Private") }
         if tab.recording { marks.append("Recording") }
         marks += CaptureSign.words(tab)
-        if !tab.nav.loading && tab.muted { marks.append("Muted") } else if !tab.nav.loading && tab.noisy { marks.append("Playing sound") }
+        if !tab.nav.loading && tab.muted { marks.append("Muted") } else if !tab.nav.loading && tab.noisy { marks.append("正在播放声音") }
         if !marks.isEmpty { lines.append(marks.joined(separator: " · ")) }
         return lines.joined(separator: "\n")
     }
@@ -185,7 +185,7 @@ private struct IconColumnTitle: View {
     let size: CGFloat
 
     var body: some View {
-        Text(tab.label.isEmpty ? "New Tab" : tab.label)
+        Text(tab.label.isEmpty ? "新建标签页" : tab.label)
             .font(.system(size: size))
             .lineLimit(1)
             .truncationMode(.tail)
@@ -372,7 +372,7 @@ struct IconTile: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tip)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: "Close tab") { if interactive { close() } }
+        .accessibilityAction(named: "关闭标签页") { if interactive { close() } }
         .animation(nil, value: hovering)
         .animation(Motion.quick, value: crossShows)
         .animation(Motion.quick, value: nav.loading)
@@ -430,7 +430,7 @@ struct CornerSpeaker: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help(tab.muted ? "Unmute Tab" : "Mute Tab")
+        .help(tab.muted ? "取消标签页静音" : "静音标签页")
         .offset(x: 3, y: 3)
     }
 }
@@ -483,7 +483,7 @@ struct IconPair: View {
             if let a = now[0], let b = now[1] { IconTiles.pairs[a] = b }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Split tabs")
+        .accessibilityLabel("拆分标签页")
     }
 
     private func half(_ tab: Tab) -> some View {

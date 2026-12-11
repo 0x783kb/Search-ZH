@@ -24,8 +24,8 @@ enum AddressWidth: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .small: return "Small"
-        case .medium: return "Medium"
+        case .small: return "小"
+        case .medium: return "中"
         }
     }
 
@@ -45,8 +45,8 @@ enum AddressPlace: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .side: return "Sidebar"
-        case .page: return "Above the page"
+        case .side: return "侧栏"
+        case .page: return "页面之上"
         }
     }
 }
@@ -105,7 +105,7 @@ struct AddressLine: View {
         private var bare: Bool { prefs.siteOnlyAddress && tab.isWeb && !address.isEmpty }
 
         private var label: some View {
-            Text(address.isEmpty ? "Search or enter address" : shown)
+            Text(address.isEmpty ? "搜索或输入地址" : shown)
                 .font(.system(size: bare ? 13 : 12, weight: bare ? .medium : .regular))
                 .foregroundStyle(address.isEmpty ? Palette.faint : bare ? Palette.ink : Palette.muted)
                 .lineLimit(1)
@@ -136,7 +136,7 @@ struct AddressLine: View {
                         // split page's own line, on its page.
                         HStack(spacing: 2) {
                             if tab.isWeb {
-                                button("link", help: "Copy Address") { browser.copyAddress(of: tab) }
+                                button("link", help: "拷贝地址") { browser.copyAddress(of: tab) }
                             }
                             label
                         }
@@ -150,7 +150,7 @@ struct AddressLine: View {
                     if let trailing { trailing }
                     // The site card (#1240), for a page on the web.
                     if tab.isWeb {
-                        button("slider.horizontal.3", help: "Site Settings") {
+                        button("slider.horizontal.3", help: "网站设置") {
                             guard let under = line.view, let from = options.view else { return }
                             SiteCardPanel.toggle(for: tab, in: browser, under: under, button: from, trailing: cardAtEnd)
                         }
@@ -180,7 +180,7 @@ struct AddressLine: View {
                     browser.edit(inAddressLine: !floating, floating: floating)
                 }
             }
-            .shortcutHelp("Type an address or a search", "file.openAddress")
+            .shortcutHelp("输入地址或搜索内容", "file.openAddress")
             // ⌘L's suggestions, hanging under the line at its width.
             .overlay(alignment: .topLeading) {
                 if editing {

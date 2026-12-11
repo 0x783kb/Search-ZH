@@ -56,7 +56,7 @@ struct PinFolderHeading: View {
         .onDisappear { if measured { FolderPeek.gone(folder.id, from: browser) } }
         .contextMenu { if interactive { menu } }
         .accessibilityLabel(folder.name)
-        .accessibilityHint(folder.collapsed ? "Folded folder" : "Folder")
+        .accessibilityHint(folder.collapsed ? "折叠的文件夹" : "Folder")
     }
 
     private var short: some View {
@@ -149,12 +149,12 @@ struct PinFolderHeading: View {
     /// A live folder's feed, or that its last fetch failed: nothing louder.
     private var tip: String {
         guard let feed = folder.feed else { return "" }
-        if LiveFolders.failed.contains(folder.id) { return "Couldn’t refresh" }
+        if LiveFolders.failed.contains(folder.id) { return "无法刷新" }
         return feed.host() ?? feed.absoluteString
     }
 
     private var field: some View {
-        TextField("Folder name", text: $draft)
+        TextField("文件夹名称", text: $draft)
             .textFieldStyle(.plain)
             .font(.system(size: prefs.sideTitle, weight: .medium))
             .focused($focused)
@@ -170,18 +170,18 @@ struct PinFolderHeading: View {
     @ViewBuilder
     private var menu: some View {
         let folders = browser.pinFolders
-        Button("Rename Folder") { browser.editingPinFolder = folder.id }
-        Button(folder.collapsed ? "Expand Folder" : "Collapse Folder") { browser.togglePinFolder(folder.id) }
+        Button("重命名文件夹") { browser.editingPinFolder = folder.id }
+        Button(folder.collapsed ? "展开文件夹" : "折叠文件夹") { browser.togglePinFolder(folder.id) }
         if folder.isLive {
-            Button("Refresh") { LiveFolders.refresh(folder.id, in: browser.spaceID) }
+            Button("刷新") { LiveFolders.refresh(folder.id, in: browser.spaceID) }
         } else {
-            Button("New Folder Inside") { browser.newPinFolder(in: folder.id) }
+            Button("在其中新建文件夹") { browser.newPinFolder(in: folder.id) }
                 .disabled(!PinTree.canMake(in: folder.id, in: folders))
-            Button("New Live Folder Inside…") { LiveFolders.ask(for: browser, in: folder.id) }
+            Button("在其中新建智能文件夹…") { LiveFolders.ask(for: browser, in: folder.id) }
                 .disabled(!PinTree.canMake(in: folder.id, in: folders))
         }
-        Menu("Move Folder To") {
-            Button("Top of Pinned Rows") { browser.movePinFolder(folder.id, into: nil) }
+        Menu("将文件夹移动到") {
+            Button("固定行顶部") { browser.movePinFolder(folder.id, into: nil) }
                 .disabled(folder.parent == nil)
             let others = PinFolderMenu.entries(folders).filter { $0.folder.id != folder.id }
             if !others.isEmpty { Divider() }
@@ -191,9 +191,9 @@ struct PinFolderHeading: View {
             }
         }
         Divider()
-        Button("Delete Folder") { browser.deletePinFolder(folder.id) }
+        Button("删除文件夹") { browser.deletePinFolder(folder.id) }
         if !folder.isLive && browser.hasPins(inFolder: folder.id) {
-            Button("Delete Folder and Pins") { browser.deletePinFolder(folder.id, deletingPins: true) }
+            Button("删除文件夹及其固定项") { browser.deletePinFolder(folder.id, deletingPins: true) }
         }
     }
 }

@@ -24,9 +24,9 @@ struct SiteAccess: Equatable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .all: return "All sites"
-            case .some: return "Some sites"
-            case .click: return "On click"
+            case .all: return "所有网站"
+            case .some: return "部分网站"
+            case .click: return "点击时"
             }
         }
     }

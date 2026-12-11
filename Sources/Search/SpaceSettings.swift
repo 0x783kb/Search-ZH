@@ -54,8 +54,8 @@ private struct SpaceRow: View {
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.ink)
                     Text(Spaces.ownsStore(space.id)
-                         ? "Signed out, with its own cookies"
-                         : "Signed in with your other spaces")
+                         ? "已退出登录，使用自己的 Cookie"
+                         : "与其他空间共用登录状态")
                         .font(.system(size: 11.5))
                         .foregroundStyle(Palette.muted)
                 }
@@ -90,8 +90,8 @@ private struct SpaceRow: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
-        .help("Drag to reorder")
-        .accessibilityLabel("Reorder \(space.name)")
+        .help("拖动以重新排序")
+        .accessibilityLabel("调整「\(space.name)」的顺序")
         .onDrag {
             dragging = space.id
             return NSItemProvider(object: space.id.uuidString as NSString)

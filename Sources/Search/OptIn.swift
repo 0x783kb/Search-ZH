@@ -173,9 +173,9 @@ enum OptIn {
 
         var line: String {
             switch self {
-            case .notAnEmail: return "That doesn't look like an email address."
-            case .tooMany: return "Too many tries just now. Wait a few minutes."
-            case .unreachable: return "Couldn't reach searchbrowser.app. Try again in a moment."
+            case .notAnEmail: return "这看起来不像邮箱地址。"
+            case .tooMany: return "刚才尝试次数过多。请等几分钟。"
+            case .unreachable: return "无法连接 searchbrowser.app。请稍后重试。"
             }
         }
     }
@@ -270,7 +270,7 @@ struct OptInForm: View {
             } else {
                 HStack(spacing: 8) {
                     field
-                    Pill(phase == .sending ? "Joining…" : (isFailed ? "Try again" : button), filled: true, action: send)
+                    Pill(phase == .sending ? "正在加入…" : (isFailed ? "重试" : button), filled: true, action: send)
                         .disabled(phase == .sending || email.trimmingCharacters(in: .whitespaces).isEmpty)
                         .opacity(email.trimmingCharacters(in: .whitespaces).isEmpty ? 0.55 : 1)
                 }
@@ -278,7 +278,7 @@ struct OptInForm: View {
                     hint(suggestion)
                 }
                 if offersBeta && !betaOnly {
-                    Tick(on: $beta, title: "Also send me the iPhone beta")
+                    Tick(on: $beta, title: "同时向我发送 iPhone 测试版")
                 }
                 if case .failed(let failure) = phase {
                     Text(failure.line)
@@ -300,7 +300,7 @@ struct OptInForm: View {
     /// One quiet line under the field; the address in it fills the field.
     private func hint(_ better: String) -> some View {
         HStack(spacing: 0) {
-            Text("Did you mean ")
+            Text("你是不是想找 ")
             Button { email = better } label: {
                 Text(verbatim: better).underline().foregroundStyle(Palette.ink)
             }
@@ -327,7 +327,7 @@ struct OptInForm: View {
                 .textContentType(.emailAddress)
                 .disableAutocorrection(true)
                 .onSubmit(send)
-                .accessibilityLabel("Email address")
+                .accessibilityLabel("电子邮件地址")
         }
         .font(.system(size: 12.5))
         .padding(.horizontal, 10)
@@ -350,10 +350,10 @@ struct OptInForm: View {
     }
 
     private var thanksLine: String {
-        if betaOnly { return "Thanks. We'll email you when your iPhone beta spot opens." }
+        if betaOnly { return "谢谢。iPhone 测试版名额开放时我们会给你发邮件。" }
         return betaSent
-            ? "Thanks, you're on the list. We'll email you when your iPhone beta spot opens."
-            : "Thanks, you're on the list."
+            ? "谢谢，你已加入名单。iPhone 测试版名额开放时我们会给你发邮件。"
+            : "谢谢，你已加入名单。"
     }
 
     private func send() {
@@ -417,9 +417,9 @@ struct OptInFinePrint: View {
     var open: (URL) -> Void
     var body: some View {
         HStack(spacing: 4) {
-            Text("Unsubscribe anytime. Your email is used for nothing else.")
+            Text("随时可退订。你的邮箱不会用于其他用途。")
             Button { open(OptIn.privacy) } label: {
-                Text("Privacy").underline()
+                Text("隐私").underline()
             }
             .buttonStyle(.plain)
             .help(OptIn.privacy.absoluteString)
@@ -440,10 +440,10 @@ struct OptInBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Get Search for iPhone early")
+                Text("抢先体验 iPhone 版 Search")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                Text("Leave your email for the iPhone beta. After that, rare emails: only useful new features and big updates.")
+                Text("留下邮箱即可抢先体验 iPhone 版。此后仅偶尔发送实用新功能与重大更新邮件。")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -470,10 +470,10 @@ struct OptInWelcomePage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Search for iPhone, early.")
+                Text("iPhone 版 Search，抢先体验。")
                     .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(Palette.ink)
-                Text("Leave your email and get the iPhone beta before everyone else. After that, rare emails: only useful new features and big updates.")
+                Text("留下邮箱，抢先他人体验 iPhone 版。此后仅偶尔发送实用新功能与重大更新邮件。")
                     .font(.system(size: 14))
                     .foregroundStyle(Palette.muted)
                     .lineSpacing(2)
@@ -486,7 +486,7 @@ struct OptInWelcomePage: View {
                     OptInFinePrint(open: open)
                 }
             } else {
-                Text("You're offline. Settings › About has the same field for later.")
+                Text("你当前离线。稍后可在“设置 › 关于”中找到同一输入框。")
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.faint)
             }
@@ -512,10 +512,10 @@ struct OptInSettingsField: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(Palette.safe)
-                    Text(betaOnly ? "You've asked for the beta." : "You're on the list.")
+                    Text(betaOnly ? "你已申请测试版。" : "你已加入名单。")
                         .font(.system(size: 12.5))
                         .foregroundStyle(Palette.ink)
-                    Quick(betaOnly ? "Ask for another address" : "Add another address") { another = true }
+                    Quick(betaOnly ? "换一个邮箱" : "再添加一个邮箱") { another = true }
                 }
             } else {
                 OptInForm(source: .settings, betaOnly: betaOnly, button: betaOnly ? "Ask" : "Join", offersBeta: false, compact: true) { _ in

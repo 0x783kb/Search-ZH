@@ -79,7 +79,7 @@ extension Browser {
         rearrangeTabs(row)
         arrangePinFolders()
         writeSession(now: true)
-        announce("Move undone")
+        announce("已撤销移动")
     }
 
     /// Pinned rows into a folder (nil: the top) together, in the order the

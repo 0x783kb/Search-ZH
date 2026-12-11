@@ -112,7 +112,7 @@ struct BookmarksBar: View {
         .clipped()
         .overlay(alignment: .trailing) {
             if !hidden.isEmpty {
-                More { BookmarkMenu.shared.popUp(hidden, title: "More Bookmarks") }
+                More { BookmarkMenu.shared.popUp(hidden, title: "更多书签") }
                     .padding(.trailing, BookmarksBar.air - 4)
             }
         }
@@ -121,13 +121,13 @@ struct BookmarksBar: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu {
-            Button("New Folder…") { bookmarks.askNewFolder(in: nil) }
+            Button("新建文件夹…") { bookmarks.askNewFolder(in: nil) }
             Divider()
-            Toggle("Show Icons Only", isOn: Binding(
+            Toggle("仅显示图标", isOn: Binding(
                 get: { browser.prefs.bookmarksIconsOnly },
                 set: { browser.prefs.bookmarksIconsOnly = $0 }))
-            Button("Show Bookmarks…") { browser.bookmarking = true }
-            Button("Hide Bookmarks Bar") {
+            Button("显示书签…") { browser.bookmarking = true }
+            Button("隐藏书签栏") {
                 withAnimation(Motion.glide) { browser.prefs.bookmarksBar = false }
             }
         }
@@ -173,8 +173,8 @@ struct BookmarksBar: View {
                 .contentShape(Rectangle())
                 .onTapGesture(perform: act)
                 .onHover { hovering = $0 }
-                .help("More bookmarks")
-                .accessibilityLabel("More Bookmarks")
+                .help("更多书签")
+                .accessibilityLabel("更多书签")
                 .accessibilityAddTraits(.isButton)
         }
     }
@@ -263,41 +263,41 @@ struct BookmarkActions: View {
 
     @ViewBuilder
     func bookmarkMenu(_ node: Bookmark, _ url: URL) -> some View {
-        Button("Open in New Tab") { browser.pickBookmark(url, inNewTab: true) }
-        Button("Open in New Window") { browser.openInNewWindow([url]) }
+        Button("在新标签页中打开") { browser.pickBookmark(url, inNewTab: true) }
+        Button("在新窗口中打开") { browser.openInNewWindow([url]) }
         if browser.prefs.splitView {
-            Button("Open in Split View") { browser.openInSplit(url) }
+            Button("在分屏中打开") { browser.openInSplit(url) }
         }
-        Button("Open in Private Tab") { browser.openShy(url) }
+        Button("在无痕标签页中打开") { browser.openShy(url) }
         Divider()
-        Button("Rename…") { bookmarks.askRename(node) }
-        Button("Edit Address…") { bookmarks.askAddress(node) }
-        Button("Copy Link") {
+        Button("重命名…") { bookmarks.askRename(node) }
+        Button("编辑地址…") { bookmarks.askAddress(node) }
+        Button("复制链接") {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(url.absoluteString, forType: .string)
         }
         Divider()
         moveMenu(node)
-        Button("Remove", role: .destructive) { bookmarks.askRemove(node) }
+        Button("移除", role: .destructive) { bookmarks.askRemove(node) }
     }
 
     @ViewBuilder
     func folderMenu(_ node: Bookmark) -> some View {
         let urls = (node.children ?? []).compactMap { $0.url.flatMap(URL.init(string:)) }
-        Button("Open All in New Tabs") { browser.openAll(node) }
+        Button("在新标签页中打开全部") { browser.openAll(node) }
         .disabled(urls.isEmpty)
-        Button("Open All in New Window") { browser.openInNewWindow(urls) }
+        Button("在新窗口中打开全部") { browser.openInNewWindow(urls) }
             .disabled(urls.isEmpty)
         if browser.prefs.usesTabGroups {
-            Button("Open All in Tab Group") { browser.openInTabGroup(urls, named: node.title) }
+            Button("打开标签组中的所有标签页") { browser.openInTabGroup(urls, named: node.title) }
                 .disabled(urls.isEmpty)
         }
         Divider()
-        Button("Rename…") { bookmarks.askRename(node) }
-        Button("New Folder Inside…") { bookmarks.askNewFolder(in: node.id) }
+        Button("重命名…") { bookmarks.askRename(node) }
+        Button("在其中新建文件夹…") { bookmarks.askNewFolder(in: node.id) }
         Divider()
         moveMenu(node)
-        Button("Remove", role: .destructive) { bookmarks.askRemove(node) }
+        Button("移除", role: .destructive) { bookmarks.askRemove(node) }
     }
 
     @ViewBuilder
@@ -305,10 +305,10 @@ struct BookmarkActions: View {
         let targets = Bookmarks.folders(bookmarks.roots).filter { !Bookmarks.holds($0.node.id, node) }
         let inFolder = BookmarkActions.inFolder(node, bookmarks.roots)
         if !targets.isEmpty || inFolder {
-            Menu("Move to") {
+            Menu("移动到") {
                 // Out of its folder, as the manager's menu always offered.
                 if inFolder {
-                    Button("Top Level") { bookmarks.move(node.id, into: nil) }
+                    Button("顶层") { bookmarks.move(node.id, into: nil) }
                     if !targets.isEmpty { Divider() }
                 }
                 ForEach(targets, id: \.node.id) { target in

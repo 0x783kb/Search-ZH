@@ -169,7 +169,7 @@ extension Browser {
         }
         ask(from: webView, travels: true, show: {
             let alert = Dialogs.alert(from: frame, saying: message)
-            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: "好")
             Dialogs.show(alert, over: webView) { _ in completionHandler() }
         }, drop: completionHandler)
     }
@@ -185,8 +185,8 @@ extension Browser {
         }
         ask(from: webView, travels: true, show: {
             let alert = Dialogs.alert(from: frame, saying: message)
-            alert.addButton(withTitle: "OK")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "好")
+            alert.addButton(withTitle: "取消")
             Dialogs.show(alert, over: webView) { answer in
                 completionHandler(answer == .alertFirstButtonReturn)
             }
@@ -207,8 +207,8 @@ extension Browser {
         }
         ask(from: webView, travels: true, show: {
             let alert = Dialogs.alert(from: frame, saying: prompt)
-            alert.addButton(withTitle: "OK")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "好")
+            alert.addButton(withTitle: "取消")
             let field = NSTextField(string: defaultText ?? "")
             field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
             alert.accessoryView = field
@@ -354,11 +354,11 @@ extension Browser {
         func question() {
             ask(from: webView, show: {
                 let alert = NSAlert()
-                alert.messageText = "\(host) can't prove who it is"
-                alert.informativeText = "Its certificate isn't trusted by this Mac. Someone could be reading what you send. Continue only if you know why it looks like this."
+                alert.messageText = "\(host) 无法证明自己的身份"
+                alert.informativeText = "这台 Mac 不信任它的证书。可能有人在读取你发送的内容。除非你清楚为什么会这样，否则不要继续。"
                 alert.alertStyle = .warning
-                alert.addButton(withTitle: "Go Back")
-                alert.addButton(withTitle: "Continue Anyway")
+                alert.addButton(withTitle: "返回")
+                alert.addButton(withTitle: "仍然继续")
                 Dialogs.show(alert, over: webView) { answer in
                     guard answer == .alertSecondButtonReturn else {
                         TrustAnswers.shared.answer(excuse, tab: asker, ok: false)
@@ -462,7 +462,7 @@ extension Browser {
                                              remembered: rememberedUser) {
                     self?.relist()
                 } else {
-                    self?.announce("The keychain couldn't update this sign-in. It will be used for this session.")
+                    self?.announce("钥匙串无法更新这个登录信息。本次使用期间仍会生效。")
                 }
             }
             completionHandler(.useCredential, credential.credential)

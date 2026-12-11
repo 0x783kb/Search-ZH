@@ -602,7 +602,7 @@ struct ReaderLook: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .help(each == .system ? "As the window is" : each.title)
+                .help(each == .system ? "与窗口一致" : each.title)
             }
         }
         .padding(3)

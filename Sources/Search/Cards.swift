@@ -265,7 +265,7 @@ struct SavedAddress: Identifiable, Equatable, Hashable, Codable, Sendable {
             guard let title = shown, !title.isEmpty else { return nil }
             let rest = [address.name, address.oneLine].filter { !$0.isEmpty && $0 != title }
             return MeCard.Offer(id: "saved-" + address.id, title: title,
-                                detail: (rest + ["Saved in Search"]).joined(separator: " · "), fields: fields)
+                                detail: (rest + ["已保存在 Search 中"]).joined(separator: " · "), fields: fields)
         }
         .prefix(4).map { $0 }
     }
@@ -400,7 +400,7 @@ final class KeychainShelf: CardShelf {
         guard let summary = try? JSONEncoder().encode(card) else { return nil }
         var item = base(cardService)
         item[kSecAttrAccount as String] = card.id
-        item[kSecAttrLabel as String] = Store.world.map { "Search card (\($0))" } ?? "Search card"
+        item[kSecAttrLabel as String] = Store.world.map { "Search card (\($0))" } ?? "搜索卡片"
         item[kSecAttrGeneric as String] = summary
         item[kSecValueData as String] = data
         // Only ever behind the Mac's owner check, "when unlocked, this
@@ -440,7 +440,7 @@ final class KeychainShelf: CardShelf {
         if status == errSecSuccess { return true }
         guard status == errSecItemNotFound else { return false }
         query[kSecValueData as String] = data
-        query[kSecAttrLabel as String] = Store.world.map { "Search address (\($0))" } ?? "Search address"
+        query[kSecAttrLabel as String] = Store.world.map { "Search address (\($0))" } ?? "搜索地址"
         query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
     }
@@ -475,7 +475,7 @@ enum CardKeeper {
         var trouble: NSError?
         return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &trouble)
     }
-    static let needsPassword = "Set a password for your Mac to save cards"
+    static let needsPassword = "为你的 Mac 设置密码后才能保存卡片"
 
     /// A card already kept: the same brand, last four digits and expiry.
     static func known(_ secret: CardSecret) -> Bool {

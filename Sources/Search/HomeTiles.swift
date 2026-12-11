@@ -35,12 +35,12 @@ enum TileAddress {
         var said: String {
             switch self {
             case .empty: "Type the site\u{2019}s address."
-            case .tooLong: "That address is too long for a tile."
+            case .tooLong: "该地址太长，无法作为磁贴。"
             case .scheme: "Only a website\u{2019}s address, http or https, can be a tile."
             case .notAddress: "That isn\u{2019}t a website\u{2019}s address."
             case .credentials: "An address with a name or password in it can\u{2019}t be a tile."
             case .full: "There\u{2019}s room for \(HomeTiles.most) tiles."
-            case .already: "That site is a tile already."
+            case .already: "该网站已经是磁贴了。"
             }
         }
     }
@@ -212,7 +212,7 @@ extension Browser {
         guard prefs.homeTiles, !tab.shy, let url = tab.address else { return .notAddress }
         switch bookmarks.addTile(name: Browser.ownTitle(of: tab), url: url) {
         case .success:
-            announce("Added to new tabs")
+            announce("已添加到新标签页")
             return nil
         case let .failure(problem):
             announce(problem.said)
@@ -457,7 +457,7 @@ struct HomeTiles: View {
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Sites")
+            .accessibilityLabel("网站")
         }
     }
 
@@ -514,7 +514,7 @@ struct HomeTiles: View {
                         .overlay(Circle().strokeBorder(Palette.hairline))
                 }
                 .buttonStyle(.plain)
-                .help("Remove")
+                .help("移除")
                 .offset(x: 4, y: -5)
                 .accessibilityHidden(true)
             }
@@ -537,10 +537,10 @@ struct HomeTiles: View {
         .focused($focus, equals: .tile(tile.id))
         .onKeyPress(phases: .down) { press in key(press, tile: tile, at: index, editable: editable) }
         .contextMenu {
-            Button("Open in New Tab") { if let url { browser.open(url, foreground: true, from: browser.active, loose: browser.launching) } }
+            Button("在新标签页中打开") { if let url { browser.open(url, foreground: true, from: browser.active, loose: browser.launching) } }
             if editable {
-                Button("Edit\u{2026}") { begin(.tile(tile.id)) }
-                Button("Remove") { remove(tile.id) }
+                Button("编辑…") { begin(.tile(tile.id)) }
+                Button("移除") { remove(tile.id) }
             }
         }
         .modifier(TileDragging(on: editable, id: tile.id, dragged: $dragged, order: $order, tiles: { browser.bookmarks.tiles },
@@ -549,7 +549,7 @@ struct HomeTiles: View {
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityValue(Text(verbatim: site))
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint(editable ? "Opens the site. Actions to edit, move or remove it." : "Opens the site.")
+        .accessibilityHint(editable ? "打开该网站。可编辑、移动或移除。" : "打开该网站。")
         .accessibilityAction { open(tile) }
         .modifier(TileActions(on: editable,
                               edit: { begin(.tile(tile.id)) },
@@ -657,7 +657,7 @@ struct HomeTiles: View {
             Image(systemName: "plus")
                 .font(.system(size: 10, weight: .medium))
                 .frame(width: 10)
-            Text("Add")
+            Text("添加")
                 .font(.system(size: HomeTiles.fontSize))
         }
         .foregroundStyle(lit ? Palette.ink : Palette.muted)
@@ -702,9 +702,9 @@ struct HomeTiles: View {
             default: return .ignored
             }
         }
-        .help("Add a site")
+        .help("添加网站")
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Add a site")
+        .accessibilityLabel("添加网站")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { begin(.new) }
     }
@@ -729,7 +729,7 @@ struct HomeTiles: View {
     private func editor(_ editing: Editing) -> some View {
         let isNew = editing == .new
         return VStack(alignment: .leading, spacing: 8) {
-            Text(isNew ? "Add a site" : "Edit site")
+            Text(isNew ? "添加网站" : "编辑网站")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Palette.ink)
             field("Name", text: $name, focus: .name)
@@ -745,15 +745,15 @@ struct HomeTiles: View {
             }
             HStack(spacing: 8) {
                 if case let .tile(id) = editing {
-                    Button("Remove") { remove(id) }
+                    Button("移除") { remove(id) }
                         .buttonStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                Button("Cancel", action: close)
+                Button("取消", action: close)
                     .controlSize(.small)
-                Button(isNew ? "Add" : "Save", action: save)
+                Button(isNew ? "添加" : "Save", action: save)
                     .controlSize(.small)
                     .disabled(address.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -763,7 +763,7 @@ struct HomeTiles: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.hairline))
         .onExitCommand(perform: close)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(isNew ? "Add a site" : "Edit site")
+        .accessibilityLabel(isNew ? "添加网站" : "编辑网站")
     }
 
     private func field(_ title: String, text: Binding<String>, focus which: Focus) -> some View {
@@ -913,9 +913,9 @@ private struct TileActions: ViewModifier {
         if on {
             content
                 .accessibilityAction(named: "Edit", edit)
-                .accessibilityAction(named: "Move earlier", earlier)
-                .accessibilityAction(named: "Move later", later)
-                .accessibilityAction(named: "Remove", remove)
+                .accessibilityAction(named: "前移", earlier)
+                .accessibilityAction(named: "后移", later)
+                .accessibilityAction(named: "移除", remove)
         } else {
             content
         }

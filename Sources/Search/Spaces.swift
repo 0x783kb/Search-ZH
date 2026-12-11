@@ -49,7 +49,7 @@ struct Space: Codable, Identifiable, Equatable {
     /// The first space: the session and the store there were before spaces.
     static let firstID = UUID(uuidString: "00000000-0000-0000-0000-000000000001") ?? UUID()
     var isFirst: Bool { id == Space.firstID }
-    static func first() -> Space { Space(id: firstID, name: "Personal", colour: 0) }
+    static func first() -> Space { Space(id: firstID, name: "个人", colour: 0) }
 
     /// The icon it shows: its own, or a house for the first and a
     /// briefcase for any other that has none yet.
@@ -1212,17 +1212,17 @@ extension Browser {
     func askSpaceSignIns(_ id: UUID, to shared: Bool) {
         guard let space = spaces.first(where: { $0.id == id }) else { return }
         if id == Space.firstID, !shared {
-            Ask.tell("“\(space.name)” Stays Signed In",
-                     detail: "It is the first space, where Search keeps the sign-ins it had before spaces. Make a space of its own to start signed out, with its own cookies.")
+            Ask.tell("「\(space.name)」保持登录状态",
+                     detail: "它是第一个空间，Search 在这里保留了启用空间之前的登录状态。若要独立登录、使用自己的 Cookie，请新建一个空间。")
             return
         }
         guard Spaces.ownsStore(id) != !shared else { return }
         Ask.sure(
-            shared ? "Sign “\(space.name)” In?" : "Sign “\(space.name)” Out?",
+            shared ? "让「\(space.name)」共用登录状态？" : "让「\(space.name)」独立登录？",
             detail: shared
-                ? "Its tabs reopen signed in where your other spaces are. The cookies, sign-ins and history it kept alone are erased from this Mac, and pages with text typed and not sent may lose it."
-                : "Its tabs reopen signed out, with no cookies or sign-ins of their own and a history of its own. Your other spaces keep their sign-ins, and pages with text typed and not sent may lose it.",
-            confirm: shared ? "Sign In" : "Sign Out",
+                ? "它的标签页会在与其他空间相同的登录状态下重新打开。它单独保留的 Cookie、登录状态和历史记录会从这台 Mac 上抹除，已输入但未发送文字的页面可能会丢失内容。"
+                : "它的标签页会以未登录状态重新打开，没有自己的 Cookie 和登录状态，并拥有独立的历史记录。其他空间保留各自的登录状态，已输入但未发送文字的页面可能会丢失内容。",
+            confirm: shared ? "共用登录" : "独立登录",
             returnCancels: shared
         ) {
             self.setSpaceSignIns(id, to: shared)
@@ -1644,8 +1644,8 @@ private struct NewSpaceButton: View {
                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .modifier(SpaceButtonPress(snappy: browser.prefs.snappySpaces && !Motion.reduced))
-        .help("New Space")
-        .accessibilityLabel("New Space")
+        .help("新建空间")
+        .accessibilityLabel("新建空间")
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
     }
@@ -2159,7 +2159,7 @@ enum SpaceMenu {
             }
         }
         menu.addItem(.separator())
-        menu.addItem(item("New Space…") { browser.askForSpace() })
+        menu.addItem(item("新建空间…") { browser.askForSpace() })
         // The profiles, once there is more than one (see Profiles.swift).
         // It switches the window's profile, the one ticked; it doesn't move
         // the space, so it isn't named like one of the space's own settings.
@@ -2167,32 +2167,32 @@ enum SpaceMenu {
             menu.addItem(.separator())
             let profiles = NSMenu()
             for entry in ProfileMenu.items(for: browser) { profiles.addItem(entry) }
-            let holder = NSMenuItem(title: "Switch to Profile", action: nil, keyEquivalent: "")
+            let holder = NSMenuItem(title: "切换到配置文件", action: nil, keyEquivalent: "")
             holder.submenu = profiles
             menu.addItem(holder)
         }
         menu.addItem(.separator())
         let here = browser.space
-        menu.addItem(item("Rename “\(here.name)”…") {
-            Ask.name("Rename Space", placeholder: here.name, initial: here.name, confirm: "Rename") { browser.renameSpace(here.id, to: $0) }
+        menu.addItem(item("重命名「\(here.name)」…") {
+            Ask.name("重命名空间", placeholder: here.name, initial: here.name, confirm: "Rename") { browser.renameSpace(here.id, to: $0) }
         })
-        let icon = NSMenuItem(title: "Icon", action: nil, keyEquivalent: "")
+        let icon = NSMenuItem(title: "图标", action: nil, keyEquivalent: "")
         icon.submenu = icons(for: here, in: browser)
         menu.addItem(icon)
         // Everything the space can wear, in one popover (see SpaceLookPicker).
-        menu.addItem(item("Colour…") {
+        menu.addItem(item("颜色…") {
             // Once the menu has gone: a popover shown while it tracks closes with it.
             DispatchQueue.main.async { SpaceLookPopover.show(for: browser) }
         })
         // Whether its tabs share the other spaces' cookies or keep their
         // own. Chosen when it is made; changed here, with the tabs reopened
         // in the other store (see Browser.setSpaceSignIns).
-        let signIns = NSMenuItem(title: "Sign-ins", action: nil, keyEquivalent: "")
+        let signIns = NSMenuItem(title: "登录状态", action: nil, keyEquivalent: "")
         signIns.submenu = NSMenu()
-        signIns.submenu?.addItem(item("Signed In with Your Other Spaces", checked: !Spaces.ownsStore(here.id)) {
+        signIns.submenu?.addItem(item("与其他空间共用登录状态", checked: !Spaces.ownsStore(here.id)) {
             browser.askSpaceSignIns(here.id, to: true)
         })
-        signIns.submenu?.addItem(item("Signed Out, with Its Own Cookies", checked: Spaces.ownsStore(here.id)) {
+        signIns.submenu?.addItem(item("独立登录，使用自己的 Cookie", checked: Spaces.ownsStore(here.id)) {
             browser.askSpaceSignIns(here.id, to: false)
         })
         menu.addItem(signIns)
@@ -2201,22 +2201,22 @@ enum SpaceMenu {
         // whole profile past the one beside it, so any profile can come first.
         if let at = browser.spaces.firstIndex(where: { $0.id == here.id }) {
             if at > 0 {
-                menu.addItem(item("Move Left") { browser.moveSpace(here.id, to: at - 1) })
+                menu.addItem(item("左移") { browser.moveSpace(here.id, to: at - 1) })
             } else if browser.profileBeyond(-1) != nil {
-                menu.addItem(item("Move Left") { Profiles.shared.move(browser.profileID, by: -1) })
+                menu.addItem(item("左移") { Profiles.shared.move(browser.profileID, by: -1) })
             }
             if at < browser.spaces.count - 1 {
-                menu.addItem(item("Move Right") { browser.moveSpace(here.id, to: at + 1) })
+                menu.addItem(item("右移") { browser.moveSpace(here.id, to: at + 1) })
             } else if browser.profileBeyond(1) != nil {
-                menu.addItem(item("Move Right") { Profiles.shared.move(browser.profileID, by: 1) })
+                menu.addItem(item("右移") { Profiles.shared.move(browser.profileID, by: 1) })
             }
         }
         // Every group of this space, folded or opened at once, as in Arc.
         if browser.prefs.usesTabGroups, !browser.tabGroups.isEmpty {
             menu.addItem(.separator())
-            let fold = item("Fold All Groups") { browser.foldAllGroups(true) }
+            let fold = item("折叠所有分组") { browser.foldAllGroups(true) }
             fold.isEnabled = browser.canFoldAllGroups
-            let unfold = item("Unfold All Groups") { browser.foldAllGroups(false) }
+            let unfold = item("展开所有分组") { browser.foldAllGroups(false) }
             unfold.isEnabled = browser.canUnfoldAllGroups
             menu.autoenablesItems = false
             menu.addItem(fold)
@@ -2227,23 +2227,23 @@ enum SpaceMenu {
         // Settings, or one of its own.
         let folder = here.downloads.map { URL(fileURLWithPath: $0).lastPathComponent }
         let places = NSMenu()
-        places.addItem(item("Same as Settings", checked: folder == nil) { browser.setSpaceDownloads(here.id, to: nil) })
+        places.addItem(item("与设置相同", checked: folder == nil) { browser.setSpaceDownloads(here.id, to: nil) })
         if let folder {
             places.addItem(item("“\(folder)”", checked: true) {})
         }
         places.addItem(.separator())
-        places.addItem(item("Choose Folder…") { Ask.folder { browser.setSpaceDownloads(here.id, to: $0) } })
-        let downloads = NSMenuItem(title: "Downloads", action: nil, keyEquivalent: "")
+        places.addItem(item("选择文件夹…") { Ask.folder { browser.setSpaceDownloads(here.id, to: $0) } })
+        let downloads = NSMenuItem(title: "下载", action: nil, keyEquivalent: "")
         downloads.submenu = places
         menu.addItem(downloads)
         if browser.canDeleteSpace(here.id) {
             menu.addItem(.separator())
             // Signed in with the others, it has no cookies of its own to erase.
             let own = Spaces.ownsStore(here.id)
-            menu.addItem(item("Delete “\(here.name)”…") {
-                Ask.sure("Delete “\(here.name)”?",
-                         detail: own ? "Its tabs close, and its cookies and sign-ins are erased from this Mac. History and bookmarks stay."
-                                     : "Its tabs and pins close. Your sign-ins, history and bookmarks stay.",
+            menu.addItem(item("删除「\(here.name)」…") {
+                Ask.sure("要删除「\(here.name)」吗？",
+                         detail: own ? "它的标签页会关闭，其 Cookie 和登录状态会从这台 Mac 上抹除。历史记录和书签保留。"
+                                     : "它的标签页和固定项会关闭。你的登录状态、历史记录和书签保留。",
                          confirm: "Delete") {
                     browser.deleteSpace(here.id)
                 }
@@ -2252,9 +2252,9 @@ enum SpaceMenu {
             // A profile's last space goes with the profile.
             let profile = Profiles.shared.profile(browser.profileID)
             menu.addItem(.separator())
-            menu.addItem(item("Delete Profile “\(profile.name)”…") {
-                Ask.sure("Delete “\(profile.name)”?",
-                         detail: "“\(here.name)” is its last space. The profile's windows close, its spaces go with their tabs and pins, and its cookies, sign-ins, history and bookmarks are erased from this Mac.",
+            menu.addItem(item("删除配置文件「\(profile.name)」…") {
+                Ask.sure("要删除「\(profile.name)」吗？",
+                         detail: "「\(here.name)」是它的最后一个空间。该配置文件的窗口会关闭，其空间连同标签页和固定项一并消失，它的 Cookie、登录状态、历史记录和书签也会从这台 Mac 上抹除。",
                          confirm: "Delete", returnCancels: true) {
                     Profiles.shared.delete(profile.id)
                 }
@@ -2283,7 +2283,7 @@ enum Ask {
         field.stringValue = initial
         alert.accessoryView = field
         alert.addButton(withTitle: confirm)
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "取消")
         alert.window.initialFirstResponder = field
         show(alert) { ok in
             let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2293,17 +2293,17 @@ enum Ask {
 
     static func bookmarkTabs(_ count: Int, _ roots: [Bookmark], _ then: @escaping (String, Bookmark.ID?) -> Void) {
         let alert = NSAlert()
-        alert.messageText = "Bookmark All Tabs"
-        alert.informativeText = count == 1 ? "Save 1 tab in a new folder." : "Save \(count) tabs in a new folder."
+        alert.messageText = "为所有标签页添加书签"
+        alert.informativeText = count == 1 ? "把 1 个标签页存入新文件夹。" : "Save \(count) tabs in a new folder."
 
         let field = NSTextField(frame: NSRect(x: 0, y: 34, width: 260, height: 24))
-        field.placeholderString = "Folder name"
-        field.stringValue = "Open Tabs"
-        field.setAccessibilityLabel("Folder name")
+        field.placeholderString = "文件夹名称"
+        field.stringValue = "打开的标签页"
+        field.setAccessibilityLabel("文件夹名称")
 
         let destination = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 260, height: 26), pullsDown: false)
-        destination.setAccessibilityLabel("Save in")
-        destination.addItem(withTitle: "Top Level")
+        destination.setAccessibilityLabel("存储到")
+        destination.addItem(withTitle: "顶层")
         for (node, depth) in Bookmarks.folders(roots) {
             let item = NSMenuItem(title: node.title, action: nil, keyEquivalent: "")
             item.indentationLevel = min(depth + 1, 15)
@@ -2316,8 +2316,8 @@ enum Ask {
         box.addSubview(field)
         box.addSubview(destination)
         alert.accessoryView = box
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "存储")
+        alert.addButton(withTitle: "取消")
         alert.window.initialFirstResponder = field
         show(alert) { ok in
             let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2330,18 +2330,18 @@ enum Ask {
     /// have — for when the column isn't there to hold the card.
     static func newSpace(then: @escaping (String, Bool) -> Void, cancelled: @escaping () -> Void) {
         let alert = NSAlert()
-        alert.messageText = "New Space"
-        alert.informativeText = "Its own tabs. Signed in where your other spaces are, unless it starts afresh."
+        alert.messageText = "新建空间"
+        alert.informativeText = "独立的标签页。默认与其他空间共用登录状态，除非它从头开始。"
         let field = NSTextField(frame: NSRect(x: 0, y: 30, width: 260, height: 24))
-        field.placeholderString = "Work"
-        let fresh = NSButton(checkboxWithTitle: "Start signed out, with its own cookies", target: nil, action: nil)
+        field.placeholderString = "工作"
+        let fresh = NSButton(checkboxWithTitle: "以独立登录开始，使用自己的 Cookie", target: nil, action: nil)
         fresh.frame = NSRect(x: 0, y: 0, width: 260, height: 22)
         let box = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 56))
         box.addSubview(field)
         box.addSubview(fresh)
         alert.accessoryView = box
-        alert.addButton(withTitle: "Create")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "创建")
+        alert.addButton(withTitle: "取消")
         alert.window.initialFirstResponder = field
         show(alert) { ok in
             let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2352,25 +2352,25 @@ enum Ask {
 
     static func newBookmark(title: String, address: String, invalid: Bool, then: @escaping (String, String) -> Void) {
         let alert = NSAlert()
-        alert.messageText = "New Bookmark"
-        if invalid { alert.informativeText = "Enter an address Search can open, such as https://example.com." }
+        alert.messageText = "新建书签"
+        if invalid { alert.informativeText = "输入 Search 能打开的地址，例如 https://example.com。" }
 
         let nameField = NSTextField(frame: NSRect(x: 0, y: 32, width: 260, height: 24))
-        nameField.placeholderString = "Name (optional)"
+        nameField.placeholderString = "名称（可选）"
         nameField.stringValue = title
-        nameField.setAccessibilityLabel("Name")
+        nameField.setAccessibilityLabel("名称")
 
         let addressField = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
-        addressField.placeholderString = "Address"
+        addressField.placeholderString = "地址"
         addressField.stringValue = address
-        addressField.setAccessibilityLabel("Address")
+        addressField.setAccessibilityLabel("地址")
 
         let box = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 56))
         box.addSubview(nameField)
         box.addSubview(addressField)
         alert.accessoryView = box
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "存储")
+        alert.addButton(withTitle: "取消")
         alert.window.initialFirstResponder = invalid ? addressField : nameField
         show(alert) { ok in
             if ok { then(nameField.stringValue, addressField.stringValue) }
@@ -2382,7 +2382,7 @@ enum Ask {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = detail
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "好")
         show(alert) { _ in }
     }
 
@@ -2397,7 +2397,7 @@ enum Ask {
         alert.informativeText = detail
         let yes = alert.addButton(withTitle: confirm)
         yes.hasDestructiveAction = true
-        let no = alert.addButton(withTitle: "Cancel")
+        let no = alert.addButton(withTitle: "取消")
         guard returnCancels else {
             show(alert) { ok in if ok { then() } else { cancelled?() } }
             return
@@ -2422,8 +2422,8 @@ enum Ask {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Use for This Space"
-        panel.message = "Downloads in this space go here. Cancel keeps the folder it has."
+        panel.prompt = "用于此空间"
+        panel.message = "此空间的下载会存到这里。取消则保留现有文件夹。"
         guard let window = Links.window else { return }
         panel.beginSheetModal(for: window) { answer in
             if answer == .OK, let url = panel.url { then(url) }

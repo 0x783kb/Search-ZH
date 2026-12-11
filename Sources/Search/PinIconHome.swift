@@ -50,7 +50,7 @@ struct PinIconHome: ViewModifier {
                 .contentShape(Rectangle())
                 .padding(-3)
                 .onHover { hovering = $0 }
-                .help("Back to Pinned Page")
+                .help("返回固定页面")
                 // Before the row's own click: a gesture on the icon is asked
                 // first, so the row's click doesn't also open the address.
                 .onTapGesture {

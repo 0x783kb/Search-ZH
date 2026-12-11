@@ -125,8 +125,8 @@ extension Browser {
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = Browser.historyFileName(profile, several: profiles.several)
         panel.message = profiles.several
-            ? "\(profile.name)'s history as a history file (.json): every page, and when you last saw it. Bring Things Over › File… reads it back."
-            : "Your history as a history file (.json): every page, and when you last saw it. Bring Things Over › File… reads it back."
+            ? "\(profile.name) 的历史记录文件（.json）：包含每个页面及你最后访问的时间。「迁移数据 › 文件…」可将其读回。"
+            : "你的历史记录文件（.json）：包含每个页面及你最后访问的时间。「迁移数据 › 文件…」可将其读回。"
         let id = profileID
         let save: (NSApplication.ModalResponse) -> Void = { [weak self] answer in
             guard answer == .OK, let file = panel.url, let self else { return }

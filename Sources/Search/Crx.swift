@@ -22,12 +22,12 @@ enum Crx {
 
         var errorDescription: String? {
             switch self {
-            case .notAnID: return "That isn't a Chrome Web Store link or extension id"
+            case .notAnID: return "这既不是 Chrome 应用店的链接，也不是扩展 ID"
             case .download(let code): return "The Chrome Web Store answered \(code)"
             case .empty: return "The Chrome Web Store has nothing for that id — it may have been taken down, or only exist for old versions of Chrome"
-            case .notCrx: return "What came back isn't a Chrome extension"
-            case .unsignedOrWrong: return "The extension's signature doesn't hold up"
-            case .unpack: return "The extension couldn't be unpacked"
+            case .notCrx: return "返回的内容不是 Chrome 扩展"
+            case .unsignedOrWrong: return "扩展的签名对不上"
+            case .unpack: return "扩展解不开"
             case .theme: return "Chrome themes aren't supported in Search. Colour a space from its menu › Colour…, or choose a new tab's picture in Settings › Themes"
             }
         }

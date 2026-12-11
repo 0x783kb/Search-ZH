@@ -999,7 +999,7 @@ struct NewSpaceCard: View {
     @State private var shown = false
 
     private var saying: String {
-        shared ? "Signed in wherever your other spaces are." : "Its own cookies and sign-ins, starting from none."
+        shared ? "与其他空间共用登录状态。" : "使用自己的 Cookie 与登录状态，从零开始。"
     }
 
     var body: some View {
@@ -1012,13 +1012,13 @@ struct NewSpaceCard: View {
                     field
                         .frame(width: 170)
                         .modifier(CardPiece(shown: shown, step: 1))
-                    Segmented(options: [(true, "Signed in"), (false, "Signed out")], selection: $shared)
+                    Segmented(options: [(true, "共用登录"), (false, "独立登录")], selection: $shared)
                         .fixedSize()
                         .help(saying)
                         .modifier(CardPiece(shown: shown, step: 2))
-                    Pill("Cancel") { cancel() }
+                    Pill("取消") { cancel() }
                         .modifier(CardPiece(shown: shown, step: 3))
-                    Pill("Create", filled: true) { create() }
+                    Pill("创建", filled: true) { create() }
                         .modifier(CardPiece(shown: shown, step: 3))
                 }
                 .frame(height: Metrics.strip)
@@ -1027,10 +1027,10 @@ struct NewSpaceCard: View {
                     pick(size: 20, box: CGSize(width: 44, height: 40))
                         .modifier(CardPiece(shown: shown, step: 0))
                     VStack(spacing: 4) {
-                        Text("New space")
+                        Text("新空间")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Palette.ink)
-                        Text("Its own tabs.")
+                        Text("拥有独立标签页。")
                             .font(.system(size: 11))
                             .foregroundStyle(Palette.muted)
                             .multilineTextAlignment(.center)
@@ -1041,7 +1041,7 @@ struct NewSpaceCard: View {
                     // Most people want Google and the rest to know them here too;
                     // some want a clean slate.
                     VStack(spacing: 6) {
-                        Segmented(options: [(true, "Signed in"), (false, "Signed out")], selection: $shared, wide: true)
+                        Segmented(options: [(true, "共用登录"), (false, "独立登录")], selection: $shared, wide: true)
                         Text(saying)
                             .font(.system(size: 11))
                             .foregroundStyle(Palette.muted)
@@ -1050,8 +1050,8 @@ struct NewSpaceCard: View {
                     }
                     .modifier(CardPiece(shown: shown, step: 3))
                     HStack(spacing: 8) {
-                        Pill("Cancel") { cancel() }
-                        Pill("Create", filled: true) { create() }
+                        Pill("取消") { cancel() }
+                        Pill("创建", filled: true) { create() }
                     }
                     .modifier(CardPiece(shown: shown, step: 4))
                 }
@@ -1098,12 +1098,12 @@ struct NewSpaceCard: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(inline ? "New space — choose its icon" : "Choose an icon")
+        .help(inline ? "新建空间 — 选择其图标" : "选择图标")
         .popover(isPresented: $choosing, hangingFrom: .bottom) { icons }
     }
 
     private var field: some View {
-        TextField(inline ? "New space" : "Name", text: $name)
+        TextField(inline ? "新空间" : "Name", text: $name)
             .textFieldStyle(.plain)
             .font(.system(size: inline ? 12.5 : 13))
             .padding(.horizontal, 10)

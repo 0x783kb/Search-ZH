@@ -1214,7 +1214,7 @@ final class AgentControl: ObservableObject {
         // Folded away, icons only (no room for the line), or a page full screen.
         let bare = browser.folded || browser.prefs.iconColumn || browser.active.map { browser.fillsHere($0) } == true
         if bare {
-            browser.announce("\(session.client) was let in automatically — File › Stop Agent (⌃⌥⌘.) stops it")
+            browser.announce("\(session.client) 已被自动放行 ——「文件 › 停止代理」(⌃⌥⌘.) 可停止它")
         }
     }
 

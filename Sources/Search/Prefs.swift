@@ -23,8 +23,8 @@ enum Glyph: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .letters: return "Letters"
-        case .icons: return "Site icons"
+        case .letters: return "字母"
+        case .icons: return "网站图标"
         }
     }
 }
@@ -35,9 +35,9 @@ enum PeekClick: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .shift: return "Shift-click"
-        case .optionShift: return "Option-Shift-click"
-        case .optionCommand: return "Option-Command-click"
+        case .shift: return "Shift 点击"
+        case .optionShift: return "Option-Shift 点击"
+        case .optionCommand: return "Option-Command 点击"
         }
     }
 
@@ -61,11 +61,11 @@ enum TabLife: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .never: return "Never"
-        case .halfDay: return "After 12 hours"
-        case .day: return "After a day"
-        case .week: return "After a week"
-        case .month: return "After a month"
+        case .never: return "从不"
+        case .halfDay: return "12 小时后"
+        case .day: return "一天后"
+        case .week: return "一周后"
+        case .month: return "一个月后"
         }
     }
 }
@@ -106,9 +106,9 @@ enum DownloadsOpening: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .tab: return "In a tab"
-        case .popover: return "Floating by the button"
-        case .panel: return "In the side panel"
+        case .tab: return "在标签页中"
+        case .popover: return "浮在按钮旁"
+        case .panel: return "在侧边面板中"
         }
     }
 }
@@ -207,34 +207,34 @@ enum Retired {
     }
 
     static let switches: [Switch] = [
-        .init(key: "tabs.undoReopens", icon: "arrow.uturn.backward.circle", title: "⌘Z reopens a closed tab", builtIn: true),
-        .init(key: "video.keys", icon: "space", title: "Space and arrow keys control videos", builtIn: true),
-        .init(key: "tabs.popupWindows", icon: "macwindow.on.rectangle", title: "Open sized pop-ups in small windows", builtIn: true),
-        .init(key: "tabs.frontBeside", icon: "arrow.turn.down.right", title: "Links opened in front go beside their page", builtIn: true),
-        .init(key: "tabs.swipeBackCloses", icon: "xmark.circle", title: "Swipe back closes a tab a link opened", builtIn: true),
-        .init(key: "reader.follows", icon: "circle.righthalf.filled", title: "Reading mode follows light and dark", builtIn: true),
-        .init(key: "pages.capture", icon: "camera.viewfinder", title: "Capture pages", builtIn: true),
-        .init(key: "sites.styles", icon: "paintbrush", title: "Your own style for a site", builtIn: true),
-        .init(key: "home.grid", icon: "square.grid.4x3.fill", title: "Show the Home bookmarks on a new tab", builtIn: true),
-        .init(key: "motion.light", icon: "leaf", title: "Save power in Low Power Mode", builtIn: true),
-        .init(key: "float.minimize", icon: "minus.circle", title: "Minimize the floating video", builtIn: true),
-        .init(key: "pins.folders", icon: "folder", title: "Folders in pinned rows", builtIn: true),
-        .init(key: "pins.keep", icon: "pin.circle", title: "Pins keep their site", builtIn: true),
-        .init(key: "pins.preview", icon: "rectangle.on.rectangle", title: "Preview pins on hover", builtIn: true),
-        .init(key: "commandbar", icon: "chevron.right.square", title: "Address bar commands", builtIn: true),
-        .init(key: "newtab.recent", icon: "clock.arrow.circlepath", title: "Recent places in the new tab", builtIn: true),
-        .init(key: "sidebar.player", icon: "play.circle", title: "What's playing in other tabs", builtIn: true),
-        .init(key: "tabs.pinCounts", icon: "app.badge", title: "Show counts on pins", builtIn: true),
-        .init(key: "tabs.newAfterLast", icon: "plus.rectangle.on.rectangle", title: "Leave a new tab when the last tab closes", builtIn: true),
-        .init(key: "meet.pip", icon: "person.2.crop.square.stack", title: "Google Meet's own mini window", builtIn: true),
-        .init(key: "swipe.history", icon: "hand.draw", title: "Hold a swipe to pick from history", builtIn: true),
-        .init(key: "update.notice", icon: "arrow.down.circle", title: "Show when an update is ready", builtIn: true),
-        .init(key: "tabs.reading", icon: "text.line.first.and.arrowtriangle.forward", title: "Show how far you've read", builtIn: false),
-        .init(key: "tabs.give", icon: "hand.point.up.left", title: "Tabs give when pressed", builtIn: false),
-        .init(key: "reader.twins", icon: "doc.text", title: "Read the site's own Markdown", builtIn: false),
-        .init(key: "field.hidesPage", icon: "rectangle.fill", title: "Hide the page behind the field", builtIn: false),
-        .init(key: "tabs.clickAddressOnly", icon: "character.cursor.ibeam", title: "Clicking the tab you're on edits its address only", builtIn: false),
-        .init(key: "pages.bounce", icon: "arrow.up.and.down", title: "Bounce at the top and bottom", builtIn: false),
+        .init(key: "tabs.undoReopens", icon: "arrow.uturn.backward.circle", title: "⌘Z 重新打开已关闭的标签页", builtIn: true),
+        .init(key: "video.keys", icon: "space", title: "空格与方向键控制视频", builtIn: true),
+        .init(key: "tabs.popupWindows", icon: "macwindow.on.rectangle", title: "定尺寸弹窗用小窗口打开", builtIn: true),
+        .init(key: "tabs.frontBeside", icon: "arrow.turn.down.right", title: "在前台打开的链接排在来源页旁边", builtIn: true),
+        .init(key: "tabs.swipeBackCloses", icon: "xmark.circle", title: "后退滑动会关闭链接打开的标签页", builtIn: true),
+        .init(key: "reader.follows", icon: "circle.righthalf.filled", title: "阅读模式跟随浅色与深色", builtIn: true),
+        .init(key: "pages.capture", icon: "camera.viewfinder", title: "截取页面", builtIn: true),
+        .init(key: "sites.styles", icon: "paintbrush", title: "为网站定制样式", builtIn: true),
+        .init(key: "home.grid", icon: "square.grid.4x3.fill", title: "在新标签页显示起始页书签", builtIn: true),
+        .init(key: "motion.light", icon: "leaf", title: "低电量模式下省电", builtIn: true),
+        .init(key: "float.minimize", icon: "minus.circle", title: "最小化浮动视频", builtIn: true),
+        .init(key: "pins.folders", icon: "folder", title: "固定行中的文件夹", builtIn: true),
+        .init(key: "pins.keep", icon: "pin.circle", title: "固定项保留其网站", builtIn: true),
+        .init(key: "pins.preview", icon: "rectangle.on.rectangle", title: "悬停时预览固定项", builtIn: true),
+        .init(key: "commandbar", icon: "chevron.right.square", title: "地址栏命令", builtIn: true),
+        .init(key: "newtab.recent", icon: "clock.arrow.circlepath", title: "新标签页中显示最近访问", builtIn: true),
+        .init(key: "sidebar.player", icon: "play.circle", title: "其他标签页正在播放的内容", builtIn: true),
+        .init(key: "tabs.pinCounts", icon: "app.badge", title: "在固定项上显示数量", builtIn: true),
+        .init(key: "tabs.newAfterLast", icon: "plus.rectangle.on.rectangle", title: "关闭最后一个标签页时留一个空白页", builtIn: true),
+        .init(key: "meet.pip", icon: "person.2.crop.square.stack", title: "Google Meet 自己的小窗口", builtIn: true),
+        .init(key: "swipe.history", icon: "hand.draw", title: "按住滑动可从历史记录中选择", builtIn: true),
+        .init(key: "update.notice", icon: "arrow.down.circle", title: "有更新就绪时显示提示", builtIn: true),
+        .init(key: "tabs.reading", icon: "text.line.first.and.arrowtriangle.forward", title: "显示阅读进度", builtIn: false),
+        .init(key: "tabs.give", icon: "hand.point.up.left", title: "按压标签页时的回弹效果", builtIn: false),
+        .init(key: "reader.twins", icon: "doc.text", title: "读取网站自带的 Markdown", builtIn: false),
+        .init(key: "field.hidesPage", icon: "rectangle.fill", title: "隐藏地址框后方的页面", builtIn: false),
+        .init(key: "tabs.clickAddressOnly", icon: "character.cursor.ibeam", title: "点击当前标签页只编辑其地址", builtIn: false),
+        .init(key: "pages.bounce", icon: "arrow.up.and.down", title: "在顶部和底部回弹", builtIn: false),
     ]
 
     /// The choice a line holds, nil where there is none. pins.keep reads its
@@ -1224,7 +1224,7 @@ final class Preferences: ObservableObject {
     /// its title says where (#1210).
     var actualSizeTitle: String {
         let percent = Int((pageZoom * 100).rounded())
-        return percent == 100 ? "Actual Size" : "Actual Size (\(percent)%)"
+        return percent == 100 ? "实际大小" : "实际大小 (\(percent)%)"
     }
     /// The stops the setting steps through — every 5%, from as small as
     /// anyone reads to as big as a page is worth.
@@ -1451,7 +1451,7 @@ final class Preferences: ObservableObject {
     }
     /// Pins as in Arc: a link from a pinned tab to another site opens in a
     /// peek, so the pin stays on its page (see Peek.swift), and ⌘W takes it
-    /// back to the page it was pinned at. Half of "Pins keep their site"
+    /// back to the page it was pinned at. Half of "固定项保留其网站"
     /// (Preferences.pinsKeepSite), on unless turned off.
     @Published var pinsPeek: Bool {
         didSet { store.set(pinsPeek, forKey: "pins.peek") }
@@ -2279,7 +2279,7 @@ final class Preferences: ObservableObject {
         pinCrossDeletes = store.bool(forKey: "pins.crossDeletes")
         pinSlash = store.bool(forKey: "pins.slash")
         pinColours = store.bool(forKey: "pins.colours")
-        // "Pins keep their site": built in, with no switch since 27 Nov 2026
+        // "固定项保留其网站": built in, with no switch since 27 Nov 2026
         // (see Retired). Its two keys are read as the switch read them (see
         // Retired.chosen). Nothing is written here.
         let keepsSite = !Retired.honoured || (Retired.chosen("pins.keep", store) ?? true)

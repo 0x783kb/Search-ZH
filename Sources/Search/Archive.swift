@@ -194,11 +194,11 @@ struct ArchivePanel: View {
 
     var body: some View {
         let listed = self.listed
-        Plate("Archived Tabs", width: 600, close: { browser.archiving = false }) {
+        Plate("已归档的标签页", width: 600, close: { browser.archiving = false }) {
             VStack(alignment: .leading, spacing: 14) {
-                Hunt(text: $hunt, prompt: "Search the tabs Search closed", focus: $hunting)
+                Hunt(text: $hunt, prompt: "搜索 Search 关闭过的标签页", focus: $hunting)
                 if listed.isEmpty {
-                    Card { Nothing(hunt.isEmpty ? empty : "Nothing matches.") }
+                    Card { Nothing(hunt.isEmpty ? empty : "没有匹配项。") }
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
@@ -234,15 +234,15 @@ struct ArchivePanel: View {
             }
         } foot: {
             HStack {
-                Text(listed.count == 1 ? "1 tab" : "\(listed.count) tabs")
+                Text(listed.count == 1 ? "1 个标签页" : "\(listed.count) tabs")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
-                Text("· kept for 30 days")
+                Text("· 保留 30 天")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.faint)
                 Spacer()
                 if !archive.tabs.isEmpty {
-                    Pill("Clear") { archive.clear() }
+                    Pill("清除") { archive.clear() }
                 }
             }
         }
@@ -252,7 +252,7 @@ struct ArchivePanel: View {
     private var empty: String {
         browser.prefs.tabLife.interval == nil
             ? "Tabs never close by themselves (Settings › Tabs)."
-            : "Nothing yet. Tabs Search closes for you land here."
+            : "还没有内容。Search 替你关闭的标签页会出现在这里。"
     }
 
     private struct Line: Identifiable {
@@ -309,7 +309,7 @@ struct ArchivePanel: View {
                 }
                 Spacer(minLength: 8)
                 if hovering {
-                    Quick("Remove", tint: .red.opacity(0.75), act: remove)
+                    Quick("移除", tint: .red.opacity(0.75), act: remove)
                 } else {
                     Text(When.clock(tab.closed))
                         .font(.system(size: 11.5))
@@ -324,7 +324,7 @@ struct ArchivePanel: View {
             .onTapGesture(perform: go)
             .onHover { hovering = $0 }
             .animation(Motion.quick, value: hovering)
-            .help("Open again in this space")
+            .help("在此空间中再次打开")
         }
     }
 }

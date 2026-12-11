@@ -3,14 +3,14 @@ import SwiftUI
 
 /// The site, as the tab you're on says it at rest (AtRest.swift): the
 /// subdomain dim and first to give way, the registrable domain in ink, a
-/// port after it, and "Not secure" before a page that came over plain http.
+/// port after it, and "不安全" before a page that came over plain http.
 struct AtRestLine: View {
     let rest: AtRest
     var size: CGFloat
     var ink: Color = Palette.ink
     var dim: Color = Palette.muted
     /// Across the top, where a tab is a few words wide: an open lock says
-    /// "Not secure" in the room of one letter (the words are its tooltip),
+    /// "不安全" in the room of one letter (the words are its tooltip),
     /// and the registrable domain alone stands for the host.
     var compact = false
     /// The tab it is on, for a row drawn for the bench (RecordsTitle).
@@ -38,10 +38,10 @@ struct AtRestLine: View {
                     Image(systemName: "lock.open")
                         .font(.system(size: size - 2, weight: .medium))
                         .foregroundStyle(dim)
-                        .help("Not secure")
+                        .help("不安全")
                     Text(" ")
                 } else {
-                    Text("Not secure")
+                    Text("不安全")
                         .foregroundStyle(dim)
                         .fixedSize()
                     Text("  ")
@@ -88,7 +88,7 @@ struct TitleAtRest: View {
     let hovering: Bool
     let size: CGFloat
     let colour: Color
-    /// In the column, with room for "Not secure" and the subdomain; across
+    /// In the column, with room for "不安全" and the subdomain; across
     /// the top a lock says the first and the site alone stands for the host.
     let roomy: Bool
     var dim = false

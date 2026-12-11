@@ -152,8 +152,8 @@ struct PopupSign: View {
             }
             .buttonStyle(.plain)
             .onHover { hovering = $0 }
-            .help(tab.blockedPopups.count == 1 ? "Pop-up blocked" : "\(tab.blockedPopups.count) pop-ups blocked")
-            .accessibilityLabel("Pop-up blocked")
+            .help(tab.blockedPopups.count == 1 ? "已拦截弹出窗口" : "\(tab.blockedPopups.count) pop-ups blocked")
+            .accessibilityLabel("已拦截弹出窗口")
             .popover(isPresented: $showing, hangingFrom: .bottom) {
                 BlockedPopupsMenu(browser: browser, tab: tab) { showing = false }
             }
@@ -176,7 +176,7 @@ struct BlockedPopupsMenu: View {
             BlockedPopups.openable(popup.url).map { (popup, $0) }
         }
         VStack(alignment: .leading, spacing: 0) {
-            Text(tab.blockedPopups.count == 1 ? "Pop-up blocked" : "\(tab.blockedPopups.count) pop-ups blocked")
+            Text(tab.blockedPopups.count == 1 ? "已拦截弹出窗口" : "\(tab.blockedPopups.count) pop-ups blocked")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Palette.muted)
                 .padding(.horizontal, 16)
@@ -185,7 +185,7 @@ struct BlockedPopupsMenu: View {
             if !openable.isEmpty {
                 VStack(spacing: 1) {
                     ForEach(openable, id: \.0.id) { popup, url in
-                        Item(symbol: "arrow.up.forward.square", title: "Open \(BlockedPopups.label(url))") {
+                        Item(symbol: "arrow.up.forward.square", title: "打开 \(BlockedPopups.label(url))") {
                             browser.openBlocked(popup, from: tab)
                             done()
                         }
@@ -201,7 +201,7 @@ struct BlockedPopupsMenu: View {
                     browser.allowPopups(from: tab)
                     done()
                 }
-                .help(tab.shy ? "Only until this private tab closes" : "Settings › Privacy lists the sites you allow")
+                .help(tab.shy ? "仅在此无痕标签页关闭前有效" : "设置 › 隐私中列出了你允许的网站")
                 .padding(6)
             }
         }
@@ -241,8 +241,8 @@ struct PopupSiteList: View {
     var body: some View {
         ForEach(prefs.popupSites.sorted(), id: \.self) { site in
             Rule()
-            Line(site, "Can open pop-ups without a click") {
-                Pill("Remove") { prefs.popupSites.remove(site) }
+            Line(site, "无需点击即可打开弹窗") {
+                Pill("移除") { prefs.popupSites.remove(site) }
             }
         }
     }

@@ -102,106 +102,106 @@ struct SearchApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {
                 // Another window, with tabs of its own (see Windows.swift).
-                Button("New Window") { Browsers.newWindow() }
+                Button("新建窗口") { Browsers.newWindow() }
                     .shortcut("file.newWindow")
                 // The profiles, once there is more than one (see Profiles.swift):
                 // each one's window, brought forward or opened.
                 if profiles.several {
-                    Menu("Profile") {
+                    Menu("配置文件") {
                         ForEach(profiles.list) { profile in
                             Button(profile.id == browser.profileID ? "\(profile.name) ✓" : profile.name) {
                                 Browsers.open(profile: profile.id)
                             }
                         }
                         Divider()
-                        Button("New Profile…") { ProfileMenu.askNew() }
+                        Button("新建配置文件…") { ProfileMenu.askNew() }
                     }
                 }
-                Button("New Tab") { browser.launch() }
+                Button("新建标签页") { browser.launch() }
                     .shortcut("file.newTab")
-                Button("New Private Tab") { browser.newShyTab() }
+                Button("新建无痕标签页") { browser.newShyTab() }
                     .shortcut("file.newPrivateTab")
                 Button(browser.reopenTitle) { browser.reopen() }
                     .shortcut("file.reopen")
                     .disabled(browser.ghosts.isEmpty && Browsers.lastClosedAt == nil)
                 Divider()
-                Button("Open Address…") { browser.edit() }
+                Button("打开地址…") { browser.edit() }
                     .shortcut("file.openAddress")
                 // A page, PDF or picture on this Mac, as Safari's File ›
                 // Open File… (idea 755).
-                Button("Open File…") { browser.openFile() }
+                Button("打开文件…") { browser.openFile() }
                     .shortcut("file.openFile")
                 Divider()
                 // Another browser's bookmarks, history, passwords and the
                 // rest, as Safari's File › Import From: the one sheet every
                 // other way in opens too.
-                Button("Bring Things Over…") { browser.bringingIn = "" }
+                Button("导入数据…") { browser.bringingIn = "" }
                     .shortcut("file.import")
                 // Every space, its pins and its tabs, to a file any browser
                 // imports, or Search's own (SpacesExport.swift).
-                Button("Export Spaces…") { browser.exportSpaces() }
+                Button("导出空间…") { browser.exportSpaces() }
                     .shortcut("file.exportSpaces")
                 // The profile's bookmarks, to the file every browser
                 // imports (BookmarksExport.swift).
-                Button("Export Bookmarks…") { browser.exportBookmarks() }
+                Button("导出书签…") { browser.exportBookmarks() }
                     .shortcut("file.exportBookmarks")
                 // The profile's history, as Safari's history file, which
                 // Bring Things Over reads back (HistoryExport.swift).
-                Button("Export History…") { browser.exportHistory() }
+                Button("导出历史记录…") { browser.exportHistory() }
                     .shortcut("file.exportHistory")
                 Divider()
-                Button("Close Tab") { browser.closeFront() }
+                Button("关闭标签页") { browser.closeFront() }
                     .shortcut("file.closeTab")
-                Button("Close Window") { browser.closeWindow() }
+                Button("关闭窗口") { browser.closeWindow() }
                     .shortcut("file.closeWindow")
                 // A coding agent connected (AgentControl): Stop, one click away.
                 StopAgentMenuItem()
             }
             CommandGroup(replacing: .printItem) {
                 if let tab = markdownTab {
-                    Button("Save") { tab.saveMarkdown() }
+                    Button("保存") { tab.saveMarkdown() }
                         .keyboardShortcut("s")
-                    Button("Save As…") { tab.saveMarkdown(as: true) }
+                    Button("另存为…") { tab.saveMarkdown(as: true) }
                         .keyboardShortcut("s", modifiers: [.command, .shift])
                     Divider()
                 }
-                Button("Share…") { browser.share() }
+                Button("共享…") { browser.share() }
                     .shortcut("file.share")
                     .disabled(!(browser.active?.isWeb ?? false))
-                Button("Save Page As…") { browser.savePage() }
+                Button("页面另存为…") { browser.savePage() }
                     .shortcut("file.savePage")
                     .disabled(!(browser.active?.isWeb ?? false))
-                Button("Export as PDF…") { browser.exportPDF() }
+                Button("导出为 PDF…") { browser.exportPDF() }
                     .shortcut("file.exportPDF")
                     .disabled(!(browser.active?.isWeb ?? false))
-                Button("Print…") { browser.printPage() }
+                Button("打印…") { browser.printPage() }
                     .shortcut("file.print")
                     .disabled(!(browser.active?.isWeb ?? false))
             }
             CommandGroup(after: .pasteboard) {
                 // As Safari's: what ⇧⌘V already does while you type, said
                 // in the menu (idea 814).
-                Button("Paste and Match Style") { Browser.pasteMatchingStyle() }
+                Button("粘贴并匹配样式") { Browser.pasteMatchingStyle() }
                     .shortcut("edit.pasteMatchStyle")
-                Button("Copy Clean Link") { browser.copyCleanLink() }
+                Button("复制纯净链接") { browser.copyCleanLink() }
                     .shortcut("edit.copyCleanLink")
                     .disabled(browser.active?.isBlank ?? true)
                 Divider()
-                Button("Find on Page…") { browser.openFind() }
+                Button("在页面中查找…") { browser.openFind() }
                     .shortcut("edit.find")
                     // On the Settings tab, ⌘F finds a setting.
                     .disabled(!(browser.active?.isWeb ?? false) && browser.active?.page?.kind != .settings)
-                Button("Find Next") { browser.look(forward: true) }
+                Button("查找下一个") { browser.look(forward: true) }
                     .shortcut("edit.findNext")
                     .disabled(!browser.finding)
-                Button("Find Previous") { browser.look(forward: false) }
+                Button("查找上一个") { browser.look(forward: false) }
                     .shortcut("edit.findPrevious")
                     .disabled(!browser.finding)
                 Divider()
                 // As in Safari: each follows the Mac until switched here
                 // (see Substitutions.swift).
-                Menu("Substitutions") {
-                    Button("Show Substitutions") { Substitution.showPanel() }
+                Menu("替换") {
+                    Button("显示替换") { Substitution.showPanel() }
                     Divider()
                     ForEach(Substitution.allCases, id: \.self) { kind in
                         Toggle(kind.title, isOn: Binding(
@@ -212,13 +212,13 @@ struct SearchApp: App {
                 }
                 // Moved here from Settings, as Safari has it: every page,
                 // open or to come (Preferences.switchWebKit).
-                Menu("Spelling and Grammar") {
-                    Toggle("Correct Spelling Automatically", isOn: Binding(
+                Menu("拼写和语法") {
+                    Toggle("自动纠正拼写", isOn: Binding(
                         get: { browser.prefs.autocorrect },
                         set: { browser.prefs.autocorrect = $0 }
                     ))
                     // Off unless switched on here, whatever the Mac says.
-                    Toggle("Show Inline Predictions", isOn: Binding(
+                    Toggle("显示内嵌预测", isOn: Binding(
                         get: { browser.prefs.inlinePredictions },
                         set: { browser.prefs.inlinePredictions = $0 }
                     ))
@@ -228,7 +228,7 @@ struct SearchApp: App {
                 if let document = markdownTab?.markdown {
                     MarkdownEditMenu(document: document)
                 }
-                Toggle("Show Tabs in Sidebar", isOn: Binding(
+                Toggle("在边栏显示标签页", isOn: Binding(
                     get: { browser.prefs.sidebar },
                     set: { _ in browser.toggleSidebar() }
                 ))
@@ -237,13 +237,13 @@ struct SearchApp: App {
                 // strip across the top.
                 Button(browser.foldTitle) { browser.toggleFold() }
                     .shortcut(sidebarShortcut("view.fold"))
-                Toggle("Show Toolbar", isOn: Binding(
+                Toggle("显示工具栏", isOn: Binding(
                     get: { browser.prefs.toolbar },
                     set: { _ in browser.prefs.toggleToolbar() }
                 ))
                 .shortcut("view.toolbar")
                 .disabled(!browser.prefs.sidebar)
-                Picker("Tabs Wear", selection: Binding(
+                Picker("标签页磨损效果", selection: Binding(
                     get: { browser.prefs.glyph },
                     set: { browser.prefs.glyph = $0 }
                 )) {
@@ -251,54 +251,54 @@ struct SearchApp: App {
                         Text(glyph.title).tag(glyph)
                     }
                 }
-                Toggle("Show Tab Memory on Hover", isOn: Binding(
+                Toggle("悬停时显示标签页内存", isOn: Binding(
                     get: { browser.prefs.showsTabMemory },
                     set: { browser.prefs.showsTabMemory = $0 }
                 ))
                 // Every group of the space on screen, folded or opened at once.
-                Button("Fold All Groups") { browser.foldAllGroups(true) }
+                Button("折叠所有组") { browser.foldAllGroups(true) }
                     .shortcut("view.foldGroups")
                     .disabled(!browser.canFoldAllGroups)
-                Button("Unfold All Groups") { browser.foldAllGroups(false) }
+                Button("展开所有组") { browser.foldAllGroups(false) }
                     .shortcut("view.unfoldGroups")
                     .disabled(!browser.canUnfoldAllGroups)
                 Divider()
-                Button("Reload Page") { browser.reload() }
+                Button("重新加载页面") { browser.reload() }
                     .shortcut("view.reload")
-                Button("Reload Page From Origin") { browser.reload(fromOrigin: true) }
+                Button("忽略缓存重新加载") { browser.reload(fromOrigin: true) }
                     .shortcut("view.reloadOrigin")
                 Button(SiteDataReload.title) { browser.clearSiteAndReload() }
                     .shortcut(SiteDataReload.command)
                     .disabled(!browser.canClearSiteAndReload)
-                Button("Reading Mode") { browser.toggleReader() }
+                Button("阅读模式") { browser.toggleReader() }
                     .shortcut("view.reader")
-                Button("Float Video") { browser.toggleFloat() }
+                Button("悬浮视频") { browser.toggleFloat() }
                     .shortcut("view.float")
                 // Websites in the side panel, only once they are on
                 // (Settings › General).
                 if browser.prefs.sitesInPanel {
-                    Menu("Side Panel") {
-                        Button(browser.sidePanelShown ? "Close Side Panel" : "Show Side Panel") { browser.toggleSitePanel() }
+                    Menu("侧边面板") {
+                        Button(browser.sidePanelShown ? "关闭侧边面板" : "显示侧边面板") { browser.toggleSitePanel() }
                             .shortcut("view.sitePanel")
                         Divider()
                         ForEach(PanelSites.offered, id: \.name) { site in
                             Button(site.name) { browser.showSiteInPanel(site.url) }
                         }
                         Divider()
-                        Button("This Page") { if let tab = browser.active { browser.openInSidePanel(tab) } }
+                        Button("此页面") { if let tab = browser.active { browser.openInSidePanel(tab) } }
                             .disabled(!(browser.active?.isWeb ?? false) || (browser.active?.shy ?? true))
                     }
                 }
                 // Dark pages, only once they are on (Settings › Appearance).
                 if browser.prefs.darkensPages {
                     Divider()
-                    Toggle("Darken This Site", isOn: Binding(
+                    Toggle("暗化此网站", isOn: Binding(
                         get: { browser.active?.dusked ?? false },
                         set: { _ in browser.toggleDusk() }
                     ))
                     .shortcut("view.dusk")
                     .disabled(!browser.canDusk)
-                    Toggle("Pause Darkening", isOn: Binding(
+                    Toggle("暂停暗化", isOn: Binding(
                         get: { Dusk.shared.paused },
                         set: { _ in browser.pauseDusk() }
                     ))
@@ -307,34 +307,34 @@ struct SearchApp: App {
                 // The AI add-on's, only once it is on (Settings › AI).
                 if browser.prefs.ai {
                     Divider()
-                    Button("Summarize Page") { browser.summarizePage() }
+                    Button("总结页面") { browser.summarizePage() }
                         .shortcut("view.summarize")
                         .disabled(!(browser.active?.isWeb ?? false))
-                    Button("Ask About This Page…") { browser.askAboutPage() }
+                    Button("询问此页面…") { browser.askAboutPage() }
                         .shortcut("view.ask")
                         .disabled(!(browser.active?.isWeb ?? false))
                 }
                 Divider()
                 // Only once it is on (Settings › Browsing › Pages).
                 if browser.prefs.capturesPages {
-                    Button("Capture…") { browser.toggleSnap() }
+                    Button("截图…") { browser.toggleSnap() }
                         .shortcut("view.capture")
                         .disabled(!(browser.active?.isWeb ?? false))
                 }
-                Button("Hide Elements…") { browser.toggleHiding() }
+                Button("隐藏元素…") { browser.toggleHiding() }
                     .shortcut("view.hide")
-                Button("Hidden on This Site…") { browser.reviewing.toggle() }
+                Button("此网站已隐藏元素…") { browser.reviewing.toggle() }
                     .shortcut("view.hidden")
                 // Only once it is on (Settings › Browsing › Pages).
                 if browser.prefs.sitesStyles {
-                    Button("Edit Site Style…") { browser.editSiteStyle() }
+                    Button("编辑网站样式…") { browser.editSiteStyle() }
                         .shortcut("view.style")
                         .disabled(!(browser.active?.isWeb ?? false) || browser.active?.shy == true)
                 }
                 Divider()
-                Button("Zoom In") { browser.zoom(by: 1.1) }
+                Button("放大") { browser.zoom(by: 1.1) }
                     .shortcut("view.zoomIn")
-                Button("Zoom Out") { browser.zoom(by: 1 / 1.1) }
+                Button("缩小") { browser.zoom(by: 1 / 1.1) }
                     .shortcut("view.zoomOut")
                 Button(browser.prefs.actualSizeTitle) { browser.resetZoom() }
                     .shortcut("view.actualSize")
@@ -344,19 +344,19 @@ struct SearchApp: App {
                 // View › Developer uses, takes these three keys; Web
                 // Inspector stays here without them (DevToolsPackages.swift).
                 let taken = DevToolsPackages.shared.takenKeys
-                Button("Web Inspector") { browser.toggleWebInspector() }
+                Button("网页检查器") { browser.toggleWebInspector() }
                     .shortcut(taken["devtools"] == nil ? "view.inspector" : nil)
-                Button("JavaScript Console") { browser.showWebConsole() }
+                Button("JavaScript 控制台") { browser.showWebConsole() }
                     .shortcut(taken["console"] == nil ? "view.console" : nil)
-                Button("Inspect Element") { browser.inspectWebElement() }
+                Button("检查元素") { browser.inspectWebElement() }
                     .shortcut(taken["pick"] == nil ? "view.inspect" : nil)
-                Button("Developer Mode") { browser.toggleDeveloperMode() }
+                Button("开发者模式") { browser.toggleDeveloperMode() }
                     .shortcut("view.developerMode")
                     .disabled(DevMode.host(of: browser.active?.pageAddress) == nil)
                 // Only with a developer tools package installed (Settings ›
                 // About › Developer, see DevToolsPackages.swift).
                 if let package = DevToolsPackages.shared.primary, DevToolsPackages.shared.usable(package.offer.id) {
-                    Menu("Developer") {
+                    Menu("开发者") {
                         ForEach(package.offer.menu, id: \.self) { item in
                             Button(item.title) { DevToolsPackages.shared.open(item.id, in: browser) }
                                 .shortcut(taken[item.id])
@@ -368,34 +368,34 @@ struct SearchApp: App {
                 // above took with it: ⌃⌘F did nothing (#1176). The key is
                 // the Mac's, never offered in Settings › Shortcuts.
                 Divider()
-                Button(browser.fullScreen ? "Exit Full Screen" : "Enter Full Screen") {
+                Button(browser.fullScreen ? "退出全屏" : "进入全屏") {
                     (NSApp.keyWindow ?? browser.window)?.toggleFullScreen(nil)
                 }
                 .keyboardShortcut("f", modifiers: [.control, .command])
             }
-            CommandMenu("Tabs") {
-                Button("Back") { browser.back() }
+            CommandMenu("标签页") {
+                Button("后退") { browser.back() }
                     .shortcut("tabs.back")
                     .disabled(browser.active?.canGoBack != true)
-                Button("Forward") { browser.forward() }
+                Button("前进") { browser.forward() }
                     .shortcut("tabs.forward")
                     .disabled(browser.active?.canGoForward != true)
                 Divider()
-                Button("Next Tab") { browser.step(1) }
+                Button("下一个标签页") { browser.step(1) }
                     .shortcut("tabs.next")
-                Button("Previous Tab") { browser.step(-1) }
+                Button("上一个标签页") { browser.step(-1) }
                     .shortcut("tabs.previous")
-                Button("Previous Visited Tab") { browser.jumpTab(back: true) }
+                Button("上一个访问过的标签页") { browser.jumpTab(back: true) }
                     .shortcut("tabs.visitedBack")
-                Button("Next Visited Tab") { browser.jumpTab(back: false) }
+                Button("下一个访问过的标签页") { browser.jumpTab(back: false) }
                     .shortcut("tabs.visitedForward")
-                Button("Search Tabs…") { browser.summon() }
+                Button("搜索标签页…") { browser.summon() }
                     .shortcut("tabs.search")
                 Divider()
                 if browser.prefs.splitView {
                     // The same key puts a pair apart: on a pair, the item
                     // says so, and the one below it without a key goes.
-                    Button(browser.activeSplit == nil || browser.pickedSplit != nil ? "Split Current Page" : "Separate Split Tabs") {
+                    Button(browser.activeSplit == nil || browser.pickedSplit != nil ? "拆分当前页面" : "分离分屏标签页") {
                         browser.splitKey()
                     }
                         .shortcut("tabs.split")
@@ -403,27 +403,27 @@ struct SearchApp: App {
                     // On a split with room: one more page, empty, beside
                     // the one with the keys (up to four).
                     if browser.activeSplit != nil {
-                        Button("Add Page to Split View") { browser.addPaneToSplit() }
+                        Button("将页面添加到分屏") { browser.addPaneToSplit() }
                             .shortcut("tabs.addPane")
                             .disabled(!browser.canAddPane)
                     }
-                    Button("Focus Left Page") { browser.focusPane(onLeft: true) }
+                    Button("聚焦左侧页面") { browser.focusPane(onLeft: true) }
                         .shortcut("tabs.focusLeftPane")
                         .disabled(browser.activeSplit == nil)
-                    Button("Focus Right Page") { browser.focusPane(onLeft: false) }
+                    Button("聚焦右侧页面") { browser.focusPane(onLeft: false) }
                         .shortcut("tabs.focusRightPane")
                         .disabled(browser.activeSplit == nil)
-                    Button("Swap Pages") { browser.swapSplit() }
+                    Button("交换页面") { browser.swapSplit() }
                         .shortcut("tabs.swapSplit")
                         .disabled(browser.activeSplit == nil)
                     if browser.activeSplit == nil || browser.pickedSplit != nil {
-                        Button("Separate Split Tabs") {
+                        Button("分离分屏标签页") {
                             if let tab = browser.active { browser.detachSplit(tab) }
                         }
                         .shortcut("tabs.separateSplit")
                         .disabled(browser.activeSplit == nil)
                     }
-                    Button((browser.activeSplit?.tabs.count ?? 2) > 2 ? "Close All Pages" : "Close Both Pages") { browser.closeSplit() }
+                    Button((browser.activeSplit?.tabs.count ?? 2) > 2 ? "关闭所有页面" : "关闭两个页面") { browser.closeSplit() }
                         .disabled(browser.activeSplit == nil)
                     Divider()
                 }
@@ -433,64 +433,64 @@ struct SearchApp: App {
                     // their right-click menu does (#1692).
                     let targets = browser.pinTargets()
                     if tab.pin == nil, targets.count > 1 {
-                        Button("Pin \(targets.count) Tabs") { for each in targets { browser.pin(each) } }
+                        Button("固定 \(targets.count) 个标签页") { for each in targets { browser.pin(each) } }
                             .shortcut("tabs.pin")
                         if rows {
-                            Button("Pin \(targets.count) Tabs as Rows") { for each in targets { browser.pin(each, listed: true) } }
+                            Button("将 \(targets.count) 个标签页固定为行") { for each in targets { browser.pin(each, listed: true) } }
                                 .shortcut("tabs.pinRow")
                         }
                     } else if tab.pin == nil {
-                        Button("Pin Tab") { browser.pin(tab) }
+                        Button("固定标签页") { browser.pin(tab) }
                             .shortcut("tabs.pin")
                             .disabled(!tab.isWeb || tab.shy)
                         if rows {
-                            Button("Pin Tab as Row") { browser.pin(tab, listed: true) }
+                            Button("将标签页固定为行") { browser.pin(tab, listed: true) }
                                 .shortcut("tabs.pinRow")
                                 .disabled(!tab.isWeb || tab.shy)
                         }
                     } else {
                         if rows {
-                            Button(tab.listed ? "Show Pin as Square" : "Show Pin as Row") { browser.setListed(tab, !tab.listed) }
+                            Button(tab.listed ? "将固定项显示为方块" : "将固定项显示为行") { browser.setListed(tab, !tab.listed) }
                         }
                         if !(rows && tab.listed) {
-                            Button("Change Letter") { browser.editLetter(tab) }
+                            Button("更改字母") { browser.editLetter(tab) }
                         }
-                        Button("Unpin Tab") { browser.unpin(tab) }
+                        Button("取消固定标签页") { browser.unpin(tab) }
                             .shortcut(rows && tab.listed ? "tabs.pinRow" : "tabs.pin")
                     }
                 }
-                Button("Rename Tab") { if let tab = browser.active { browser.beginTabRename(tab) } }
+                Button("重命名标签页") { if let tab = browser.active { browser.beginTabRename(tab) } }
                     .shortcut("tabs.rename")
                     .disabled(browser.active == nil)
-                Button("Duplicate Tab") { browser.duplicate() }
+                Button("复制标签页") { browser.duplicate() }
                     .shortcut("tabs.duplicate")
                     .disabled(!(browser.active?.isWeb ?? false))
                 // Only with small windows turned on in Settings › General:
                 // someone who never asked for them never sees them.
                 if browser.prefs.littleLinks {
-                    Button("Open in Small Window") {
+                    Button("在小窗口中打开") {
                         if let tab = browser.active { browser.openInLittleWindow(tab) }
                     }
                         .disabled(!(browser.active.map(browser.liftable) ?? false))
                 }
-                Button("Copy Address") { browser.copyAddress() }
+                Button("复制地址") { browser.copyAddress() }
                     .shortcut("tabs.copyAddress")
                     .disabled(!(browser.active?.isWeb ?? false))
-                Button("Copy as Markdown Link") { browser.copyMarkdownLink() }
+                Button("复制为 Markdown 链接") { browser.copyMarkdownLink() }
                     .shortcut("tabs.copyMarkdown")
                     .disabled(!(browser.active?.isWeb ?? false))
-                Button("Paste and Go") { browser.pasteAndGo() }
+                Button("粘贴并前往") { browser.pasteAndGo() }
                     .shortcut("tabs.pasteAndGo")
                 Divider()
-                Button("Close Other Tabs") { if let tab = browser.active { browser.closeOthers(but: tab) } }
+                Button("关闭其他标签页") { if let tab = browser.active { browser.closeOthers(but: tab) } }
                     .shortcut("tabs.closeOthers")
                     .disabled(browser.tabs.count < 2)
-                Button(browser.prefs.sidebar ? "Close Tabs Above" : "Close Tabs to the Left") {
+                Button(browser.prefs.sidebar ? "关闭上方标签页" : "关闭左侧标签页") {
                     if let tab = browser.active { browser.closeTabsAbove(tab) }
                 }
                 .shortcut("tabs.closeAbove")
                 .disabled(browser.active.map { browser.tabsAbove($0).isEmpty } ?? true)
-                Button(browser.prefs.sidebar ? "Close Tabs Below" : "Close Tabs to the Right") {
+                Button(browser.prefs.sidebar ? "关闭下方标签页" : "关闭右侧标签页") {
                     if let tab = browser.active { browser.closeTabsBelow(tab) }
                 }
                 .shortcut("tabs.closeBelow")
@@ -498,26 +498,26 @@ struct SearchApp: App {
                 // The right-click menu's Put to Sleep, for the tab in front,
                 // where App Shortcuts and Settings › Shortcuts can reach it
                 // (#1729). Why a tab stays awake is said when it's chosen.
-                Button("Put Tab to Sleep") { browser.sleepFront() }
+                Button("让标签页休眠") { browser.sleepFront() }
                     .shortcut("tabs.sleep")
                     .disabled(!(browser.active?.isWeb ?? false) || browser.activeSplit != nil)
-                Button("Stop Sound in Tab") { browser.pauseMedia() }
+                Button("停止标签页声音") { browser.pauseMedia() }
                     .shortcut("tabs.mute")
             }
-            CommandMenu("Bookmarks") {
-                Button(browser.pageKept ? "Edit Bookmark\u{2026}" : "Add This Page") { browser.bookmarkCurrent() }
+            CommandMenu("书签") {
+                Button(browser.pageKept ? "编辑书签…" : "添加此页面") { browser.bookmarkCurrent() }
                     .shortcut("bookmarks.add")
                     .disabled(!(browser.active?.isWeb ?? false))
-                Button("Bookmark All Tabs…") { browser.bookmarkAllTabs(asking: Ask.bookmarkTabs) }
+                Button("将所有标签页加为书签…") { browser.bookmarkAllTabs(asking: Ask.bookmarkTabs) }
                     .disabled(!browser.canBookmarkAllTabs)
                 if browser.prefs.homeTiles {
                     // Settings › Site tiles on a new tab (HomeTiles.swift).
-                    Button("Add This Page to New Tabs") { browser.active.map { browser.addTile(from: $0) } }
+                    Button("将此页面添加到新标签页") { browser.active.map { browser.addTile(from: $0) } }
                         .disabled(!(browser.active.map(browser.offersTile) ?? false))
                 }
-                Button("Show Bookmarks…") { browser.bookmarking = true }
+                Button("显示书签…") { browser.bookmarking = true }
                     .shortcut("bookmarks.show")
-                Toggle("Show Bookmarks Bar", isOn: Binding(
+                Toggle("显示书签栏", isOn: Binding(
                     get: { browser.prefs.bookmarksBar },
                     set: { on in withAnimation(Motion.glide) { browser.prefs.bookmarksBar = on } }
                 ))
@@ -525,12 +525,12 @@ struct SearchApp: App {
                 // The bookmarks themselves follow, put in by AppKit (see
                 // BookmarkMenu in Bookmarks.swift).
             }
-            CommandMenu("History") {
-                Section("Recently Visited") {
+            CommandMenu("历史记录") {
+                Section("最近访问") {
                     RecentlyVisited(browser: browser, menu: browser.recentMenu)
                 }
                 if !browser.ghosts.isEmpty {
-                    Section("Recently Closed") {
+                    Section("最近关闭") {
                         ForEach(browser.recentlyClosed.prefix(10)) { ghost in
                             Button {
                                 browser.reopen(ghost)
@@ -543,18 +543,18 @@ struct SearchApp: App {
                 // As Safari's iCloud Tabs: what is open on your iPhone and
                 // other Macs, a menu each, opened here only when picked.
                 if icloud.on, !icloud.devices.isEmpty {
-                    Section("Tabs on Your Other Devices") {
+                    Section("其他设备上的标签页") {
                         ForEach(icloud.devices, id: \.id) { device in
                             // Its tab groups first, a menu each, as they
                             // are on that device (idea 1093), then the rest.
                             Menu(ICloudSync.title(device.tabs)) {
                                 ForEach(Array(device.tabs.sections.enumerated()), id: \.offset) { _, section in
                                     if let group = section.group {
-                                        Menu(group.name.isEmpty ? "Group" : group.name) {
+                                        Menu(group.name.isEmpty ? "分组" : group.name) {
                                             ForEach(section.pages, id: \.self) { page in elsewhere(page) }
                                             if browser.prefs.usesTabGroups {
                                                 Divider()
-                                                Button("Open All in Tab Group") {
+                                                Button("打开标签组中的所有标签页") {
                                                     let urls = section.pages.compactMap { URL(string: $0.url) }
                                                     if let id = browser.openInTabGroup(urls, named: group.name), let colour = group.colour {
                                                         browser.setTabGroupColour(id, to: colour)
@@ -571,36 +571,36 @@ struct SearchApp: App {
                     }
                 }
                 Divider()
-                Button("Show History…") { browser.recalling = true }
+                Button("显示历史记录…") { browser.recalling = true }
                     .shortcut("history.show")
-                Button("Downloads…") { browser.showDownloads() }
+                Button("下载…") { browser.showDownloads() }
                     .shortcut("history.downloads")
                 // Only while tabs close by themselves (Closing.swift).
                 if browser.prefs.tabLife != .never {
-                    Button("Archived Tabs…") { browser.archiving = true }
+                    Button("已归档标签页…") { browser.archiving = true }
                         .shortcut("history.archive")
                 }
                 Divider()
-                Button("Clear Browsing Data…") { browser.clearBrowsingData() }
+                Button("清除浏览数据…") { browser.clearBrowsingData() }
                     .shortcut("history.clearData")
-                Button("Clear History…") { browser.clearBrowsingData() }
+                Button("清除历史记录…") { browser.clearBrowsingData() }
                     .shortcut("history.clear")
             }
             // Search › About Search, our own window with a What's New button
             // (About.swift); then Check for Updates…, as in any Mac app, and
             // What's New…, this version's card again (idea 968).
             CommandGroup(replacing: .appInfo) {
-                Button("About Search") { AboutWindow.show() }
+                Button("关于 Search") { AboutWindow.show() }
                 UpdateMenuItem()
-                Button("What's New…") { WhatsNew.showAgain(in: browser) }
+                Button("新功能…") { WhatsNew.showAgain(in: browser) }
                     .disabled(WhatsNew.current == nil)
             }
             CommandGroup(after: .appSettings) {
-                Button("Settings…") { browser.tuning = true }
+                Button("设置…") { browser.tuning = true }
                     .shortcut("app.settings")
-                Button("Welcome…") { browser.welcoming = true }
+                Button("欢迎…") { browser.welcoming = true }
                     .shortcut("app.welcome")
-                Button("Passwords…") { browser.managing = true }
+                Button("密码…") { browser.managing = true }
                     .shortcut("app.passwords")
             }
             QuitAndHelp(browser: browser, iphoneAsk: iphoneAsk.open)
@@ -620,7 +620,7 @@ private struct QuitAndHelp: Commands {
 
     var body: some Commands {
         CommandGroup(after: .windowArrangement) {
-            Toggle("Keep Window on Top", isOn: Binding(
+            Toggle("窗口置顶", isOn: Binding(
                 get: { browser.alwaysOnTop },
                 set: { browser.alwaysOnTop = $0 }
             ))
@@ -628,13 +628,13 @@ private struct QuitAndHelp: Commands {
             .disabled(browser.fullScreen)
         }
         CommandGroup(replacing: .appTermination) {
-            Button("Quit Search") {
+            Button("退出 Search") {
                 if Links.shouldQuit() { NSApp.terminate(nil) }
             }
             .keyboardShortcut("q", modifiers: .command)
         }
         CommandGroup(replacing: .help) {
-            Button("Send Feedback…") { Links.writeFeedback() }
+            Button("发送反馈…") { Links.writeFeedback() }
             // For now, until the iPhone beta opens (IPhoneAsk.swift).
             if iphoneAsk {
                 Button(IPhoneAsk.menuTitle) { Browsers.frontBrowser.iphoneAsking = true }
@@ -1338,6 +1338,154 @@ struct ContentView: View {
 
     var body: some View {
         let _ = Bench.count("content")
+        contentLayer4
+        .onAppear {
+            watchKeys()
+            browser.askFocus()
+            // Over a page, the page has the keys from the start. Left with
+            // the window, the Mac's keyboard navigation handed them to the
+            // first button that takes them, Reload, ringed.
+            handBack()
+            // Addresses from other apps have somewhere to go from here on.
+            Links.hand(to: browser)
+            BookmarkMenu.shared.start(for: browser)
+            Browsers.watchFrames()
+        }
+    }
+
+    private var contentLayer4: some View {
+        contentLayer3
+            .onChange(of: browser.fieldShowing) { _, showing in
+                if showing {
+                    DispatchQueue.main.async { browser.askFocus() }
+                } else {
+                    handBack()
+                }
+            }
+            .onChange(of: browser.activeID) { _, _ in handBack() }
+            .animation(Motion.settle, value: browser.welcoming)
+            .animation(Motion.settle, value: browser.newsShowing)
+            .animation(Motion.settle, value: browser.iphoneAsking)
+            .animation(Motion.settle, value: browser.reviewing)
+            .animation(Motion.settle, value: browser.styling)
+    }
+
+    private var contentLayer3: some View {
+        contentLayer2
+            // Stepping away to another app: macOS draws its own resting
+            // buttons, and on a light window they come out nearly white. Ours
+            // go on in their place until the app comes back.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                browser.tabSwitcher.cancel()
+                if browser.commandHeld { browser.commandHeld = false }
+                if browser.spaceKeysHeld { browser.spaceKeysHeld = false }
+                measureLights()
+                // Not in full screen, a split's half included: there macOS
+                // brings its own buttons down with the title bar, and ours,
+                // left where the window's buttons were before, made a second
+                // row of them under it (idea 929).
+                resting?.isHidden = window?.styleMask.contains(.fullScreen) ?? false
+                // Only the window you were in, or every window's video would come.
+                browser.appLeft()
+                SecureInput.scheduleRelease()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                if ours(note) != nil {
+                    Browsers.becameKey(browser)
+                    browser.windowReturned()
+                }
+            }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)) { _ in
+                if browser.prefs.keepsWindow, browser.tabs.contains(where: \.immersed) { immersing() }
+                browser.windowReturned()
+                SecureInput.scheduleRelease()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didDeminiaturizeNotification)) { note in
+                if let window, (note.object as? NSWindow) === window { browser.windowReturned() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
+                if let window, (note.object as? NSWindow) === window {
+                    browser.tabSwitcher.cancel()
+                    if browser.commandHeld { browser.commandHeld = false }
+                    if browser.spaceKeysHeld { browser.spaceKeysHeld = false }
+                    SecureInput.scheduleRelease()
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { note in
+                if let window = ours(note) { browser.fullScreen = true; FullScreenReveal.of(window, browser: browser).entering(); resting?.isHidden = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification)) { note in
+                if let window = ours(note) {
+                    browser.fullScreen = false
+                    FullScreenReveal.of(window, browser: browser).leaving()
+                    // The column's picture is full screen's alone (ColumnCarry).
+                    Browsers.slot(of: window).map(ColumnCarry.cancel(in:))
+                }
+            }
+            // And as it is once there, or back: a way in that macOS gave up
+            // on half way says so only by where the window ends up.
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { note in
+                if let window = ours(note) {
+                    browser.fullScreen = window.styleMask.contains(.fullScreen)
+                    browser.paintGround(window)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { note in
+                if let window = ours(note) {
+                    browser.fullScreen = window.styleMask.contains(.fullScreen)
+                    browser.paintGround(window)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeScreenNotification)) { note in
+                if let window = ours(note) { browser.paintGround(window) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+                if let window, browser.window === window { browser.paintGround(window) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                resting?.isHidden = true
+                browser.appBack()
+            }
+    }
+
+    private var contentLayer2: some View {
+        contentLayer1
+            .onChange(of: browser.prefs.sidebar) { _, _ in
+                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
+            }
+            .onChange(of: browser.asCards) { _, _ in
+                // The ground the page's card sits on, or the page's own.
+                browser.paintGround(window)
+            }
+            .onChange(of: browser.glassy) { _, _ in browser.paintGround(window) }
+            .onChange(of: browser.fullScreen) { _, _ in browser.paintGround(window) }
+            // Square corners with the column folded away (see WindowCorners):
+            // from the moment ⌘S gives the page the column's room.
+            .onChange(of: browser.squareCorners) { _, square in
+                WindowCorners.set(window, square: square, animated: true)
+            }
+            // The lights sit on the strip's middle, which moves with its height.
+            .onChange(of: browser.prefs.compactStrip) { _, _ in
+                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
+            }
+            .onChange(of: browser.prefs.sidePosition) { _, _ in
+                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
+            }
+            .onChange(of: browser.prefs.columnWidth) { _, _ in
+                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
+            }
+            // The stacked lights' band is a gap taller while the folded
+            // column is a card, once as it starts and once as it docks.
+            .onChange(of: browser.columnFloats) { _, _ in Lights.refresh(window) }
+            // On the right, the lights sit in the column's corner, which
+            // moves with its edge.
+            .onChange(of: edges.side) { _, _ in
+                guard sideOnRight else { return }
+                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
+            }
+    }
+
+    private var contentLayer1: some View {
         window_
             // The column folded away, and out again at the edge (see Fold.swift).
             .overlay(alignment: sideOnRight ? .trailing : .leading) {
@@ -1420,138 +1568,6 @@ struct ContentView: View {
             .padding(.top, browser.revealPush)
             .ignoresSafeArea()
             .background(windowSetup)
-            .onChange(of: browser.prefs.sidebar) { _, _ in
-                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
-            }
-            .onChange(of: browser.asCards) { _, _ in
-                // The ground the page's card sits on, or the page's own.
-                browser.paintGround(window)
-            }
-            .onChange(of: browser.glassy) { _, _ in browser.paintGround(window) }
-            .onChange(of: browser.fullScreen) { _, _ in browser.paintGround(window) }
-            // Square corners with the column folded away (see WindowCorners):
-            // from the moment ⌘S gives the page the column's room.
-            .onChange(of: browser.squareCorners) { _, square in
-                WindowCorners.set(window, square: square, animated: true)
-            }
-            // The lights sit on the strip's middle, which moves with its height.
-            .onChange(of: browser.prefs.compactStrip) { _, _ in
-                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
-            }
-            .onChange(of: browser.prefs.sidePosition) { _, _ in
-                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
-            }
-            .onChange(of: browser.prefs.columnWidth) { _, _ in
-                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
-            }
-            // The stacked lights' band is a gap taller while the folded
-            // column is a card, once as it starts and once as it docks.
-            .onChange(of: browser.columnFloats) { _, _ in Lights.refresh(window) }
-            // On the right, the lights sit in the column's corner, which
-            // moves with its edge.
-            .onChange(of: edges.side) { _, _ in
-                guard sideOnRight else { return }
-                DispatchQueue.main.async { Lights.refresh(window); measureLights() }
-            }
-            // Stepping away to another app: macOS draws its own resting
-            // buttons, and on a light window they come out nearly white. Ours
-            // go on in their place until the app comes back.
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
-                browser.tabSwitcher.cancel()
-                if browser.commandHeld { browser.commandHeld = false }
-                if browser.spaceKeysHeld { browser.spaceKeysHeld = false }
-                measureLights()
-                // Not in full screen, a split's half included: there macOS
-                // brings its own buttons down with the title bar, and ours,
-                // left where the window's buttons were before, made a second
-                // row of them under it (idea 929).
-                resting?.isHidden = window?.styleMask.contains(.fullScreen) ?? false
-                // Only the window you were in, or every window's video would come.
-                browser.appLeft()
-                SecureInput.scheduleRelease()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
-                if ours(note) != nil {
-                    Browsers.becameKey(browser)
-                    browser.windowReturned()
-                }
-            }
-            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)) { _ in
-                if browser.prefs.keepsWindow, browser.tabs.contains(where: \.immersed) { immersing() }
-                browser.windowReturned()
-                SecureInput.scheduleRelease()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didDeminiaturizeNotification)) { note in
-                if let window, (note.object as? NSWindow) === window { browser.windowReturned() }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
-                if let window, (note.object as? NSWindow) === window {
-                    browser.tabSwitcher.cancel()
-                    if browser.commandHeld { browser.commandHeld = false }
-                    if browser.spaceKeysHeld { browser.spaceKeysHeld = false }
-                    SecureInput.scheduleRelease()
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { note in
-                if let window = ours(note) { browser.fullScreen = true; FullScreenReveal.of(window, browser: browser).entering(); resting?.isHidden = true }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification)) { note in
-                if let window = ours(note) {
-                    browser.fullScreen = false
-                    FullScreenReveal.of(window, browser: browser).leaving()
-                    // The column's picture is full screen's alone (ColumnCarry).
-                    Browsers.slot(of: window).map(ColumnCarry.cancel(in:))
-                }
-            }
-            // And as it is once there, or back: a way in that macOS gave up
-            // on half way says so only by where the window ends up.
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { note in
-                if let window = ours(note) {
-                    browser.fullScreen = window.styleMask.contains(.fullScreen)
-                    browser.paintGround(window)
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { note in
-                if let window = ours(note) {
-                    browser.fullScreen = window.styleMask.contains(.fullScreen)
-                    browser.paintGround(window)
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeScreenNotification)) { note in
-                if let window = ours(note) { browser.paintGround(window) }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
-                if let window, browser.window === window { browser.paintGround(window) }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                resting?.isHidden = true
-                browser.appBack()
-            }
-            .onChange(of: browser.fieldShowing) { _, showing in
-                if showing {
-                    DispatchQueue.main.async { browser.askFocus() }
-                } else {
-                    handBack()
-                }
-            }
-            .onChange(of: browser.activeID) { _, _ in handBack() }
-            .animation(Motion.settle, value: browser.welcoming)
-            .animation(Motion.settle, value: browser.newsShowing)
-            .animation(Motion.settle, value: browser.iphoneAsking)
-            .animation(Motion.settle, value: browser.reviewing)
-            .animation(Motion.settle, value: browser.styling)
-        .onAppear {
-            watchKeys()
-            browser.askFocus()
-            // Over a page, the page has the keys from the start. Left with
-            // the window, the Mac's keyboard navigation handed them to the
-            // first button that takes them, Reload, ringed.
-            handBack()
-            // Addresses from other apps have somewhere to go from here on.
-            Links.hand(to: browser)
-            BookmarkMenu.shared.start(for: browser)
-            Browsers.watchFrames()
-        }
     }
 
     /// Give the keyboard back to the page once the field is done with it.
@@ -1589,11 +1605,11 @@ struct ContentView: View {
                     .foregroundStyle(Palette.ink)
                 // A file just saved: the line shows it in the Finder.
                 if browser.announcedFile != nil {
-                    Text("Show in Finder")
+                    Text("在访达中显示")
                         .foregroundStyle(Palette.muted)
                 } else if browser.announcedTab != nil {
                     // A link opened behind: the line goes to it (#1897).
-                    Text("Go to Tab")
+                    Text("前往标签页")
                         .foregroundStyle(Palette.muted)
                 }
             }
@@ -2747,17 +2763,17 @@ private struct UpdateMenuItem: View {
     var body: some View {
         switch updater.stage {
         case .none:
-            Button(updater.checking ? "Checking for Updates…" : "Check for Updates…") { updater.checkByHand() }
+            Button(updater.checking ? "正在检查更新…" : "检查更新…") { updater.checkByHand() }
                 .disabled(updater.checking)
         case .waiting:
-            Button("Install Update") { updater.install() }
+            Button("安装更新") { updater.install() }
         case .fetching:
-            Button("Downloading Update…") {}
+            Button("正在下载更新…") {}
                 .disabled(true)
         case .ready:
-            Button("Restart to Update") { updater.relaunch() }
+            Button("重新启动以更新") { updater.relaunch() }
         case .offered:
-            Button(updater.fetchingDisk ? "Downloading Update…" : "Download Update…") { updater.openDisk() }
+            Button(updater.fetchingDisk ? "正在下载更新…" : "下载更新…") { updater.openDisk() }
                 .disabled(updater.fetchingDisk)
         }
     }
@@ -2841,7 +2857,7 @@ private struct ImportProgress: View {
         .padding(20)
         .transition(.opacity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Importing \(job.filename), \(job.message)")
+        .accessibilityLabel("正在导入 \(job.filename)，\(job.message)")
     }
 
     private var bar: some View {
@@ -2859,13 +2875,13 @@ private struct ImportProgress: View {
     private var footer: some View {
         HStack {
             if let total = job.total, total > 0 {
-                Text("\(job.completed.formatted()) of \(total.formatted())")
+                Text("\(job.completed.formatted()) / \(total.formatted())")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
             Button { browser.cancelFileImport() } label: {
-                Text(job.cancelling ? "Cancelling…" : "Cancel")
+                Text(job.cancelling ? "正在取消…" : "Cancel")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)

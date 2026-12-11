@@ -62,7 +62,7 @@ struct AboutView: View {
                 .textSelection(.enabled)
                 .padding(.top, 3)
             if WhatsNew.current != nil {
-                Pill("What's New", action: whatsNew)
+                Pill("新功能", action: whatsNew)
                     .padding(.top, 12)
             }
             // For now: the iPhone beta's waitlist (IPhoneAsk.swift).

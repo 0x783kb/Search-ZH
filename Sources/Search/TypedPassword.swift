@@ -17,7 +17,7 @@ struct TypedPasswordBox: View {
     var body: some View {
         ZStack(alignment: .leading) {
             if password.isEmpty {
-                Text("Password").foregroundStyle(Palette.ink.opacity(0.3))
+                Text("密码").foregroundStyle(Palette.ink.opacity(0.3))
                     .padding(.leading, 10)
                     .allowsHitTesting(false)
             }
@@ -43,8 +43,8 @@ struct TypedPasswordBox: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(shown ? "Hide password" : "Show password")
-                .accessibilityLabel(shown ? "Hide password" : "Show password")
+                .help(shown ? "隐藏密码" : "显示密码")
+                .accessibilityLabel(shown ? "隐藏密码" : "显示密码")
             }
             .padding(.leading, 10)
             .padding(.trailing, 6)
@@ -88,7 +88,7 @@ struct ClearPassword: NSViewRepresentable {
         field.cell?.wraps = false
         field.font = .monospacedSystemFont(ofSize: 12.5, weight: .regular)
         field.textColor = NSColor(Palette.ink)
-        field.setAccessibilityLabel("Password")
+        field.setAccessibilityLabel("密码")
         field.delegate = context.coordinator
         // The caret goes with the eye: from the dots to here, at the end.
         DispatchQueue.main.async { [weak field] in

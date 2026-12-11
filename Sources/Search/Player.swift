@@ -152,7 +152,7 @@ struct PlayerRow: View {
             if tab.stilled && hovering {
                 // Paused from here and not wanted again: the row goes until
                 // the tab plays again.
-                PlayerButton(symbol: "xmark", help: "Put Away") { tab.handPause() }
+                PlayerButton(symbol: "xmark", help: "收起") { tab.handPause() }
                     .transition(.opacity)
             }
             PlayerButton(symbol: tab.stilled ? "play.fill" : "pause.fill", help: tab.stilled ? "Play" : "Pause") {
@@ -176,7 +176,7 @@ struct PlayerRow: View {
         // to the tab.
         .onTapGesture { browser.goToPlayer(tab) }
         .onHover { hovering = $0 }
-        .help("Go to the tab")
+        .help("前往该标签页")
         .animation(Motion.quick, value: hovering)
         .animation(Motion.quick, value: tab.stilled)
     }

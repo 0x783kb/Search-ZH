@@ -33,7 +33,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .thisMac: return "On this Mac"
+        case .thisMac: return "在这台 Mac 上"
         case .anthropic: return "Anthropic"
         case .openAI: return "OpenAI"
         case .gemini: return "Google Gemini"
@@ -62,7 +62,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
         }
     }
 
-    var host: String { self == .thisMac ? "this Mac" : base.host() ?? "" }
+    var host: String { self == .thisMac ? "这台 Mac" : base.host() ?? "" }
 
     /// A test run's stand-in for every provider: a server on this Mac that
     /// answers the way they do (bench ai-mock). Never outside a test run,

@@ -109,15 +109,15 @@ private struct AgentStatusFace: View {
     }
 
     private var stop: some View {
-        CardButton(title: "Stop", act: { [session] in AgentControl.shared.stopSession(session) }) {
+        CardButton(title: "停止", act: { [session] in AgentControl.shared.stopSession(session) }) {
             ClickSpot { [session] in session.stopButton = $0 }
         }
-        .shortcutHelp("Disconnect it. Its tabs stay where they are.", "file.stopAgent")
+        .shortcutHelp("断开连接。它的标签页会保留在原处。", "file.stopAgent")
     }
 
     /// Let in without asking: always said, said out loud for a few seconds.
     private var always: some View {
-        Text("Always allowed")
+        Text("始终允许")
             .font(.system(size: 10, weight: session.justAdmitted ? .medium : .regular))
             .foregroundStyle(session.justAdmitted ? Palette.ink : Palette.muted.opacity(0.8))
             .lineLimit(1)
@@ -155,7 +155,7 @@ private struct AgentStatusFace: View {
         )
         .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .onHover { hovering = $0 }
-        .help(AgentWords.short(session) + ". Stop disconnects it; its tabs stay.")
+        .help(AgentWords.short(session) + "。点「停止」会断开它；它的标签页会保留。")
         .animation(Motion.quick, value: hovering)
     }
 
@@ -192,7 +192,7 @@ private struct AgentStatusFace: View {
         .contentShape(Capsule())
         .fixedSize()
         .onHover { hovering = $0 }
-        .help(AgentWords.short(session) + ". Stop disconnects it; its tabs stay.")
+        .help(AgentWords.short(session) + "。点「停止」会断开它；它的标签页会保留。")
         .animation(Motion.quick, value: hovering)
     }
 }
@@ -214,7 +214,7 @@ struct AgentMark: View {
                 .background(Circle().fill(Palette.ground))
                 .offset(x: 3, y: 3)
                 .allowsHitTesting(false)
-                .help("A coding agent is working in this tab")
+                .help("有编码代理正在此标签页中工作")
                 .transition(.opacity)
         } else if tab.agent {
             Circle()
@@ -224,7 +224,7 @@ struct AgentMark: View {
                 .background(Circle().fill(Palette.ground))
                 .offset(x: 3, y: 3)
                 .allowsHitTesting(false)
-                .help("Opened by a coding agent")
+                .help("由编码代理打开")
         }
     }
 }
@@ -236,7 +236,7 @@ struct StopAgentMenuItem: View {
 
     var body: some View {
         let allowed = agents.allowed
-        Button(allowed.count > 1 ? "Stop All Agents" : "Stop \(allowed.first?.client ?? "Agent")") {
+        Button(allowed.count > 1 ? "停止所有智能体" : "停止 \(allowed.first?.client ?? "智能体")") {
             AgentControl.shared.stopSession()
         }
         .shortcut("file.stopAgent")
@@ -276,7 +276,7 @@ struct AgentQuestion: View {
                     .foregroundStyle(Palette.muted)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("“\(session.client)” wants to use Search")
+                    Text("「\(session.client)」想使用 Search")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(Palette.ink)
                     Text(detail)
@@ -286,7 +286,7 @@ struct AgentQuestion: View {
                 }
             }
             // Ticked only by a fresh click on it, as Allow is pressed.
-            Toggle("Let it see my open tabs", isOn: Binding(
+            Toggle("允许它查看我打开的标签页", isOn: Binding(
                 get: { session.wantsTabs },
                 set: { _ in AgentControl.shared.toggleTabs(event: NSApp.currentEvent) }))
                 .toggleStyle(.checkbox)
@@ -297,13 +297,13 @@ struct AgentQuestion: View {
             // Offered only for a program its signature names (AgentTrust);
             // otherwise, why not.
             if let why = session.noAlways {
-                Text("Can't be remembered: \(why).")
+                Text("无法记住：\(why)。")
                     .font(.system(size: 10.5))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 23)
             } else {
-                Toggle("Always allow \(session.client)", isOn: Binding(
+                Toggle("始终允许 \(session.client)", isOn: Binding(
                     get: { session.wantsAlways },
                     set: { _ in AgentControl.shared.toggleAlways(event: NSApp.currentEvent) }))
                     .toggleStyle(.checkbox)
@@ -319,22 +319,22 @@ struct AgentQuestion: View {
                 // for a few seconds: always there, for a client that asks
                 // again each time it is told no.
                 Button { AgentControl.shared.answer(session, allow: false, all: true, event: NSApp.currentEvent) } label: {
-                    Text("Don't Allow All")
+                    Text("全部不允许")
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
                         .background(ClickSpot { AgentControl.shared.refuseAllButton = $0 })
                 }
-                .help("Refuse this agent and every one waiting to ask, and take no new ones for a few seconds.")
+                .help("拒绝此代理以及所有正在等待询问的代理，并在几秒内不再接受新的请求。")
                 Button { AgentControl.shared.answer(session, allow: false, event: NSApp.currentEvent) } label: {
-                    Text("Don't Allow")
+                    Text("不允许")
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
                         .background(ClickSpot { AgentControl.shared.refuseButton = $0 })
                 }
                 Button { AgentControl.shared.answer(session, allow: true, event: NSApp.currentEvent) } label: {
-                    Text("Allow")
+                    Text("允许")
                         .foregroundStyle(Palette.ground)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -356,9 +356,9 @@ struct AgentQuestion: View {
 
     private var alwaysHelp: String {
         guard let launcher = session.launcher else { return "" }
-        return "Next time, if it is started by \(launcher.name), signed by \(launcher.who), and calls itself “\(session.client)”, "
-            + "it is let in without asking, for 30 days at most and 7 after it was last used, seeing only its own tabs. "
-            + "Stop shows as ever, and stopping it asks again next time. Forget it in Settings › About › Developer."
+        return "下次若由 \(launcher.name) 启动、签名为 \(launcher.who)、且自称 “\(session.client)”，"
+            + "就会在不再询问的情况下被放行，最长 30 天、且最后一次使用后 7 天内有效，它只能看到自己的标签页。"
+            + "「停止」仍然照常显示，停止后下次会再次询问。可在「设置 › 关于 › 开发者」中忘记它。"
     }
 
     /// The name is the program's own word for itself; this is macOS's.
@@ -368,11 +368,11 @@ struct AgentQuestion: View {
     /// profile works in the window in front, and the question says so
     /// rather than saying nothing (#2147).
     static func detail(program: String, askedFor: String?) -> String {
-        let from = program.isEmpty ? "" : "From \(program) on this Mac. "
-        let place = askedFor.map { "It asked to work in \($0). " }
-            ?? "It didn't say where to work, so it works in this window's space and profile. "
-        return from + place + "It works in tabs of its own while you watch, until you press Stop. "
-            + "It never sees passwords, card numbers, private tabs or Settings."
+        let from = program.isEmpty ? "" : "来自这台 Mac 上的 \(program)。"
+        let place = askedFor.map { "它要求在 \($0) 中工作。" }
+            ?? "它没有指定在哪里工作，因此在此窗口的空间与配置文件中工作。"
+        return from + place + "它会在你注视下使用自己的标签页工作，直到你按下「停止」。 "
+            + "它永远看不到密码、卡号、隐私标签页或设置。"
     }
 }
 

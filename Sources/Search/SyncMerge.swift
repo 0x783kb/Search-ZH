@@ -287,7 +287,7 @@ enum SyncItems {
                 space.gradient = live[gradientKey(id)].flatMap { SyncMerge.value(SpaceGradient.self, $0) }.flatMap { $0.usable ? $0 : nil }
                 space.strength = live[strengthKey(id)].flatMap(SyncItems.strength).flatMap { $0 == .subtle ? nil : $0 }
             }
-            if space.name.isEmpty { space.name = "Space" }
+            if space.name.isEmpty { space.name = "空间" }
             return space
         }
     }

@@ -50,16 +50,16 @@ final class Links: NSObject, NSApplicationDelegate {
         askingToQuit = true
         defer { askingToQuit = false }
         let alert = NSAlert()
-        alert.messageText = "Quit Search?"
+        alert.messageText = "要退出 Search 吗？"
         if activeDownloads == 1 {
-            alert.informativeText = "A download is still in progress. Quitting now will stop it."
+            alert.informativeText = "还有下载正在进行。现在退出会中断它。"
         } else if activeDownloads > 1 {
             alert.informativeText = "\(activeDownloads) downloads are still in progress. Quitting now will stop them."
         } else {
-            alert.informativeText = "Your windows and tabs will close."
+            alert.informativeText = "你的窗口和标签页都会关闭。"
         }
-        alert.addButton(withTitle: "Quit").keyEquivalent = ""
-        let cancel = alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "退出").keyEquivalent = ""
+        let cancel = alert.addButton(withTitle: "取消")
         alert.window.defaultButtonCell = cancel.cell as? NSButtonCell
         // Making Cancel the Return default replaces its Escape equivalent.
         let escape = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
@@ -352,7 +352,7 @@ final class Links: NSObject, NSApplicationDelegate {
     /// browser has them (idea 1490).
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
-        for (title, action) in [("New Window", #selector(newWindow)), ("New Private Tab", #selector(newPrivateTab))] {
+        for (title, action) in [("新建窗口", #selector(newWindow)), ("新建隐私标签页", #selector(newPrivateTab))] {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
             item.target = self
             menu.addItem(item)

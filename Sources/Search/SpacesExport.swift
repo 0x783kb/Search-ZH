@@ -317,7 +317,7 @@ extension Browser {
         panel.directoryURL = downloadsFolder
         panel.nameFieldStringValue = "Search Spaces.html"
         panel.allowedContentTypes = [.html]
-        panel.message = "Every space, with its pins, folders and open tabs."
+        panel.message = "所有空间，连同其固定项、文件夹和打开的标签页。"
         let kinds = NSPopUpButton(frame: .zero, pullsDown: false)
         kinds.addItems(withTitles: ["Bookmarks file (HTML) — for any browser", "Search spaces file (JSON) — keeps colours and icons"])
         let chooser = SpacesExportChooser(panel: panel)

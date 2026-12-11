@@ -172,7 +172,7 @@ struct GroupHeading: View {
         // Rename Group: no room for the name here, so it is typed beside.
         .popover(isPresented: Binding(get: { editing }, set: { if !$0 { browser.editingGroupID = nil } }),
                  hangingFrom: browser.prefs.sidePosition == .right ? .leading : .trailing) {
-            TextField("Group name", text: $draft)
+            TextField("组名称", text: $draft)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12.5, weight: .medium))
                 .frame(width: 160)
@@ -190,7 +190,7 @@ struct GroupHeading: View {
     private var long: some View {
         HStack(spacing: 8) {
             if editing {
-                TextField("Group name", text: $draft)
+                TextField("组名称", text: $draft)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12.5, weight: .medium))
                     .frame(width: horizontal ? max(60, Self.width(for: group.name) - 20) : nil)
@@ -294,15 +294,15 @@ private struct GroupHeadingShared: ViewModifier {
             .onDrag { NSItemProvider(object: "search-group:\(group.id.uuidString)" as NSString) }
             .contextMenu {
                 // First, as Chrome has it: a tab at the group's end, in front.
-                Button("New Tab in Group") { browser.newTab(inGroup: group.id) }
+                Button("在分组中新建标签页") { browser.newTab(inGroup: group.id) }
                 Divider()
-                Button("Rename Group") { browser.editingGroupID = group.id }
-                Button(group.collapsed ? "Expand Group" : "Collapse Group") { browser.toggleTabGroup(group.id) }
-                Button("Colour…") { choosingColour = true }
+                Button("重命名分组") { browser.editingGroupID = group.id }
+                Button(group.collapsed ? "展开分组" : "折叠分组") { browser.toggleTabGroup(group.id) }
+                Button("颜色…") { choosingColour = true }
                 // The whole group into another space, still a group there: Arc's
                 // folders came in wherever Arc had them.
                 if browser.prefs.usesSpaces, browser.spaces.count > 1 {
-                    Menu("Move Group to Space") {
+                    Menu("将分组移动到空间") {
                         ForEach(browser.spaces.filter { $0.id != browser.spaceID }) { space in
                             Button {
                                 browser.move(group: group.id, toSpace: space.id)
@@ -313,8 +313,8 @@ private struct GroupHeadingShared: ViewModifier {
                     }
                 }
                 Divider()
-                Button("Ungroup Tabs") { browser.removeTabGroup(group.id) }
-                Button("Close Group") { browser.closeTabGroup(group.id) }
+                Button("取消标签页分组") { browser.removeTabGroup(group.id) }
+                Button("关闭分组") { browser.closeTabGroup(group.id) }
             }
             .popover(isPresented: $choosingColour,
                      hangingFrom: horizontal ? .bottom : (browser.prefs.sidePosition == .right ? .leading : .trailing)) {

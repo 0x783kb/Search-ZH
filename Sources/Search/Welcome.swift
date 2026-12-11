@@ -98,7 +98,7 @@ struct WelcomePanel: View {
                 Text("Search")
                     .font(.system(size: 34, weight: .medium))
                     .foregroundStyle(Palette.ink)
-                Text("A browser with nothing in the way. Four megabytes, the engine already in your Mac, and as little around the page as we could manage.")
+                Text("一个不挡路的浏览器。只有四兆大，用的是 Mac 里现成的引擎，页面周围的东西我们尽可能减到最少。")
                     .font(.system(size: 14.5))
                     .foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center)
@@ -114,14 +114,14 @@ struct WelcomePanel: View {
     private var devices: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 14) {
-                Choice("Sync with iCloud", "Open tabs, pins, spaces, bookmarks and a few settings, on your iPhone and other Macs. End-to-end encrypted, in your own iCloud.", on: $syncs, plain: true)
+                Choice("通过 iCloud 同步", "让你的 iPhone 和其他 Mac 共享打开的标签页、固定项、空间、书签和少量设置。端到端加密，走你自己的 iCloud。", on: $syncs, plain: true)
                 Rule(inset: 0)
-                Choice("Handoff", "The page in front shows up on your iPhone and iPad.", on: $handsOff, plain: true)
+                Choice("接力", "当前页面会出现在你的 iPhone 和 iPad 上。", on: $handsOff, plain: true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(Palette.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Text("Nothing starts until you leave this welcome. Both are in Settings › General.")
+            Text("离开欢迎页面后才会开始。两项均在“设置 › 通用”中。")
                 .font(.system(size: 11.5))
                 .foregroundStyle(Palette.muted)
                 .padding(.horizontal, 4)
@@ -131,13 +131,13 @@ struct WelcomePanel: View {
 
     private var bring: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Bring things over.", "Passwords go into your keychain, bookmarks into the menu, and history means the address field already knows where you go. Nothing in the other browser changes.")
+            heading("把数据迁过来。", "密码存进你的钥匙串，书签进入菜单，历史记录则让地址栏一开始就清楚你常去哪儿。另一个浏览器里的内容不会有任何改动。")
 
             let sources = ImportSource.installed()
             let unreadable = Chromium.unreadable()
             if sources.isEmpty {
                 if unreadable.isEmpty {
-                    Text("No other browser found on this Mac — nothing to bring.")
+                    Text("未在此 Mac 上找到其他浏览器 —— 没有可导入的内容。")
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.faint)
                         .fixedSize(horizontal: false, vertical: true)
@@ -150,29 +150,29 @@ struct WelcomePanel: View {
                             selection: Binding(get: { source ?? sources[0] }, set: { source = $0 })
                         )
                     } else {
-                        Text("From \(sources[0].name)")
+                        Text("来自 \(sources[0].name)")
                             .font(.system(size: 13))
                             .foregroundStyle(Palette.muted)
                     }
                     // What can come from it at all; spaces and open tabs
                     // are in the full sheet (File › Bring Things Over…).
-                    Text("\((source ?? sources[0]).name) can bring: \((source ?? sources[0]).canBringLine.lowercased())")
+                    Text("\((source ?? sources[0]).name) 可导入：\((source ?? sources[0]).canBringLine.lowercased())")
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.faint)
                     if importsPasswords {
-                        Choice("Passwords", "macOS will ask once for that browser's keychain key", on: $wantsPasswords)
+                        Choice("密码", "macOS 会询问一次该浏览器的钥匙串密钥", on: $wantsPasswords)
                     } else {
                         Text((source ?? sources[0]).passwordsInPasswordsApp
-                             ? "\((source ?? sources[0]).name) keeps passwords in the Passwords app: export them there, then bring in the file below."
-                             : "Passwords from \((source ?? sources[0]).name) aren't supported yet.")
+                             ? "\((source ?? sources[0]).name) 把密码存在「密码」App 中：请先在那里导出，然后用下面的文件导入。"
+                             : "暂不支持从 \((source ?? sources[0]).name) 导入密码。")
                             .font(.system(size: 13)).foregroundStyle(Palette.muted)
                     }
-                    Choice("Bookmarks", "Folders and all, behind the bookmark button", on: $wantsBookmarks)
-                    Choice("History", "The last few thousand places, for finishing addresses", on: $wantsHistory)
+                    Choice("书签", "连文件夹一起，收在书签按钮后面", on: $wantsBookmarks)
+                    Choice("历史记录", "最近几千条记录，用于补全地址", on: $wantsHistory)
                 }
 
                 HStack(spacing: 12) {
-                    Big(bringing ? "Bringing…" : "Bring them in", filled: true) { bringAll() }
+                    Big(bringing ? "正在导入…" : "导入", filled: true) { bringAll() }
                         .disabled(bringing || brought != nil || !((importsPasswords && wantsPasswords) || wantsHistory || wantsBookmarks))
                     if bringing { Ring(size: 10) }
                     if let brought {
@@ -194,23 +194,23 @@ struct WelcomePanel: View {
 
             // Safari, a browser on another Mac, one Search can't read: what
             // it exported, bookmarks, passwords or Safari's own ZIP.
-            Pill("From a file another browser exported…") { browser.importFile() }
+            Pill("从其他浏览器导出的文件导入…") { browser.importFile() }
         }
     }
 
     private var hold: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Two ways to hold it.", "Titles down the side, or across the top. The grey slides to the tab you pick either way, and you can change your mind with ⇧⌘S.")
+            heading("两种摆放方式。", "标题竖排在侧边，或横排在顶部。两种方式下灰色都会滑向你选中的标签页，用 ⇧⌘S 可随时改主意。")
             HStack(spacing: 12) {
-                Way(title: "Sidebar", sidebar: true, glyph: prefs.glyph, chosen: prefs.sidebar) {
+                Way(title: "侧边栏", sidebar: true, glyph: prefs.glyph, chosen: prefs.sidebar) {
                     withAnimation(Motion.glide) { prefs.sidebar = true }
                 }
-                Way(title: "Tab strip", sidebar: false, glyph: prefs.glyph, chosen: !prefs.sidebar) {
+                Way(title: "标签条", sidebar: false, glyph: prefs.glyph, chosen: !prefs.sidebar) {
                     withAnimation(Motion.glide) { prefs.sidebar = false }
                 }
             }
             HStack(spacing: 12) {
-                Text("Tabs wear")
+                Text("标签页磨损")
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.muted)
                 Segmented(options: Glyph.allCases.map { ($0, $0.title) }, selection: $prefs.glyph)
@@ -224,26 +224,26 @@ struct WelcomePanel: View {
     private var arcCard: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Coming from Arc?")
+                Text("从 Arc 转过来？")
                     .font(.system(size: 13.5))
                     .foregroundStyle(Palette.ink)
-                Text(arcSaid ?? "Tabs on the left, spaces, pinned rows, and Arc's habits: tabs that close after 12 hours, peek, the floating video.")
+                Text(arcSaid ?? "左侧标签页、空间、固定行，以及 Arc 的习惯：12 小时后关闭的标签页、速览、悬浮视频。")
                     .font(.system(size: 11.5))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             if arcSaid != nil, likeArc.undoable(prefs) {
-                Big("Undo") {
+                Big("撤销") {
                     withAnimation(Motion.glide) { likeArc.undo(prefs) }
                     arcSaid = nil
                 }
             } else if prefs.looksLikeArc {
-                Text(arcSaid == nil ? "Set up like Arc" : "")
+                Text(arcSaid == nil ? "按 Arc 方式设置" : "")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.faint)
             } else {
-                Big("Set Up Like Arc") {
+                Big("按 Arc 方式设置") {
                     arcSaid = LikeArc.said(withAnimation(Motion.glide) { likeArc.setUp(prefs) })
                 }
             }
@@ -256,23 +256,23 @@ struct WelcomePanel: View {
 
     private var links: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Links from other apps.", "A click in Mail, in Slack, in a PDF — macOS sends it to whichever browser is the default. It can be this one.")
+            heading("来自其他应用的链接。", "在邮件里、在 Slack 里、在 PDF 里点一下——macOS 会把它交给默认浏览器。这个默认浏览器可以是它。")
             HStack(spacing: 12) {
                 if isDefault {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .medium))
-                        Text("Search is the default browser")
+                        Text("Search 是默认浏览器")
                     }
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.ink)
                 } else {
-                    Big("Make Search the default", filled: true) {
+                    Big("把 Search 设为默认", filled: true) {
                         asked = true
                         Links.becomeDefault { _ in isDefault = Links.isDefault }
                     }
                     if asked, !isDefault {
-                        Text("macOS asks in its own dialog")
+                        Text("macOS 会在其对话框中询问")
                             .font(.system(size: 13))
                             .foregroundStyle(Palette.faint)
                     }
@@ -281,31 +281,31 @@ struct WelcomePanel: View {
             .animation(Motion.settle, value: isDefault)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("A few things worth knowing")
+                Text("几个值得了解的功能")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Palette.faint)
                     .textCase(.uppercase)
                     .tracking(0.6)
                     .padding(.top, 6)
-                Key("⌘T", "A new tab. Type a place, or words to search.")
-                Key("⌘K", "Every open tab, by name.")
-                Key("⌘,", "Settings, including passwords and updates. ⌘F there finds any setting.")
-                Key("⌃1", "Spaces: separate tabs and sign-ins. Turn them on in Settings › Spaces & Pins, or Set Up Like Arc there.")
-                Key("⌥⌘N", "Split a page in two, ⌥-click a tab to put it beside the page, or drag a tab onto a page; ⌃⌘← and ⌃⌘→ go from one page to the other, and ⌥⌘N again puts them apart.")
-                Key("⌘O", "Links from other apps open in a small window; ⌘O keeps one as a tab. Settings › Browsing.")
-                Key("⌘L", "Suggestions from your search engine as you type — off until you turn them on in Settings › Browsing.")
-                Key("⌘", "Held, it can show each tab's number for ⌘1–9. Settings › Tabs.")
-                Key("⌘,", "A painted wall behind the blank tab, if you want one — Settings › Themes. Off until you choose.")
-                Key("⌘1", "Pressed again on its pin, back to where you were.")
-                Key("⇧⌘P", "Float a video in Search's window, or in macOS's picture in picture. Settings › Browsing.")
-                Key("⌃-click", "Claude or ChatGPT in a side panel beside the page: right-click a tab › Open in Side Panel, or View › Side Panel.")
-                Key("⌘Q", "Search can ask before it quits. Settings › General.")
-                Key("⌘,", "Your Apple passwords, under the sign-in field — Settings › Passwords.")
+                Key("⌘T", "新建标签页。输入网址，或要搜索的词。")
+                Key("⌘K", "按名称列出所有打开的标签页。")
+                Key("⌘,", "设置，包括密码和更新。在那里按 ⌘F 可查找任何设置。")
+                Key("⌃1", "空间：相互独立的标签页和登录状态。在「设置 › 空间与固定项」中开启，或在那里选择「按 Arc 方式设置」。")
+                Key("⌥⌘N", "把页面一分为二：⌥ 点击标签页可把它放到页面旁边，或把标签页拖到页面上；⌃⌘← 和 ⌃⌘→ 在两个页面之间切换，再按 ⌥⌘N 可让它们分开。")
+                Key("⌘O", "其他应用发来的链接可在小窗口中打开；⌘O 可把其中一个保留为标签页。设置 › 浏览。")
+                Key("⌘L", "输入时显示来自搜索引擎的建议——需在「设置 › 浏览」中开启。")
+                Key("⌘", "按住时可显示每个标签页的编号，对应 ⌘1–9。设置 › 标签页。")
+                Key("⌘,", "如果愿意，可以给空白标签页铺一张背景图——设置 › 主题。默认关闭，需你主动选择。")
+                Key("⌘1", "在它的固定项上再按一次，即可回到原来的位置。")
+                Key("⇧⌘P", "把视频浮在 Search 的窗口中，或用 macOS 的画中画。设置 › 浏览。")
+                Key("⌃-click", "在页面旁的侧边面板中打开 Claude 或 ChatGPT：右键标签页 › 在侧边面板中打开，或「显示 › 侧边面板」。")
+                Key("⌘Q", "Search 可以在退出前先询问。设置 › 通用。")
+                Key("⌘,", "你的 Apple 密码，显示在登录框下方——设置 › 密码。")
                 if PageTranslator.available {
-                    Key("⌃-click", "Translate a page into your language, on this Mac — nothing is sent anywhere. Right-click the page › Translate Page.")
+                    Key("⌃-click", "在这台 Mac 上把页面翻译成你的语言——不会把任何内容发到别处。右键页面 › 翻译页面。")
                 }
                 if AI.shipped {
-                    Key("⌘,", "AI summaries and questions about a page — off until you turn it on in Settings › AI.")
+                    Key("⌘,", "页面的 AI 摘要与问答——需在「设置 › AI」中开启。")
                 }
             }
         }
@@ -333,18 +333,18 @@ struct WelcomePanel: View {
             }
             Spacer()
             if page > 0 {
-                Button("Back") { forward = false; page -= 1 }
+                Button("后退") { forward = false; page -= 1 }
                     .buttonStyle(.plain)
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.muted)
             }
             if page < pages - 1 {
-                Button("Skip") { finish() }
+                Button("跳过") { finish() }
                     .buttonStyle(.plain)
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.muted)
             }
-            Big(page < pages - 1 ? "Continue" : "Start browsing", filled: true) {
+            Big(page < pages - 1 ? "继续" : "开始浏览", filled: true) {
                 if page < pages - 1 { forward = true; page += 1 } else { finish() }
             }
             .keyboardShortcut(.defaultAction)
@@ -373,11 +373,11 @@ struct WelcomePanel: View {
                         ImportRecords.note(source.name, passwords: kept)
                         lines.append("\(kept) passwords" + (found.undecrypted > 0 ? " (\(found.undecrypted) couldn't be decrypted)" : ""))
                     case .failure(Chromium.Trouble.noPassphrase):
-                        lines.append("passwords: macOS didn't hand over the key — allow it and try again")
+                        lines.append("密码：macOS 未交出密钥 — 请允许后重试")
                     case .failure(Mozilla.Trouble.primaryPassword):
                         lines.append("passwords: \(source.name) has a primary password — export them from it and bring in the CSV")
                     case .failure:
-                        lines.append("passwords: nothing readable")
+                        lines.append("密码：没有可读取的内容")
                     }
                     group.leave()
                 }

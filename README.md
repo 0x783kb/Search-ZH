@@ -1,3 +1,16 @@
+> ## ⚠️ 非官方汉化版声明 / Unofficial Chinese fork
+>
+> **本仓库是 [driceroland/Search](https://github.com/driceroland/Search) 的非官方简体中文汉化 fork，与原作者 Office Commun 无任何关联，未经其背书或授权。** 项目改名为 **Search-ZH**，bundle id 为 `com.searchzh.app`，以区别于原版。
+>
+> - 汉化内容、改动清单与构建方法见 **[README-汉化说明.md](README-汉化说明.md)**（置顶文档）；逐条翻译见 `翻译对照表.md`。
+> - 本 fork 已禁用自动更新、关闭 AI 在线登录，不会连接原作者服务器。
+> - 原项目版权与许可声明（MIT）见下方原文及 `LICENSE`、`THIRD_PARTY_NOTICES.md`，此处完整保留。
+> - 合规与许可证义务说明见 `GitHub发布合规说明.md`、`开源协议审计单.md`。
+>
+> This is an **unofficial, community-maintained Chinese translation fork**, not affiliated with or endorsed by Office Commun. Renamed to Search-ZH per the original author's request that forks be renamed before redistribution.
+>
+> ---
+
 # Search
 
 A small, fast, quiet web browser for the Mac, by [Office Commun](https://officecommun.com).

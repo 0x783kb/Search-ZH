@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// "Want Search on your iPhone?" — the iPhone beta's waitlist, offered in a
+// "想在 iPhone 上用 Search 吗？" — the iPhone beta's waitlist, offered in a
 // few more quiet places, just for now:
 //
 //   · the About window: one line under the version, with an inline field;
@@ -16,7 +16,7 @@ import SwiftUI
 //
 // Gone everywhere for good once the iPhone beta was asked for from any
 // place (here, Settings, or the card or welcome with the iPhone box
-// ticked), or once "Not now" was pressed in any one of them: one switch
+// ticked), or once "以后再说" was pressed in any one of them: one switch
 // for all. Joining the Mac news list alone leaves it offered.
 //
 // To take it out in a later release: `on` to false, or delete this file and
@@ -27,18 +27,18 @@ enum IPhoneAsk {
     /// The one switch for every place.
     static let on = true
 
-    /// "Not now", pressed in any place: never offered again anywhere.
+    /// "以后再说", pressed in any place: never offered again anywhere.
     nonisolated static let dismissedKey = "iphoneask.dismissed"
     /// When a blank tab first showed the line; it shows for `newTabDays`.
     nonisolated static let newTabSinceKey = "iphoneask.newtab.since"
     static let newTabDays = 3
 
-    static let pitch = "Want Search on your iPhone? Leave your email and we'll send you the beta."
-    static let short = "Want Search on your iPhone?"
-    static let action = "Get the beta"
-    static let notNow = "Not now"
-    static let menuTitle = "Search for iPhone…"
-    static let cardTitle = "Search for iPhone"
+    static let pitch = "想在 iPhone 上用 Search？留下邮箱，我们会把测试版发给你。"
+    static let short = "想在 iPhone 上用 Search 吗？"
+    static let action = "获取测试版"
+    static let notNow = "以后再说"
+    static let menuTitle = "搜索 iPhone…"
+    static let cardTitle = "搜索 iPhone"
 
     /// Where the line is, and the word the site keeps with the address.
     enum Spot: String, CaseIterable {
@@ -54,7 +54,7 @@ enum IPhoneAsk {
     }
 
     /// Whether any place offers it: until the iPhone beta was asked for
-    /// from any place, or "Not now" was pressed in one.
+    /// from any place, or "以后再说" was pressed in one.
     static func open(_ store: UserDefaults = Store.settings) -> Bool {
         on && !OptIn.askedBeta(store) && !store.bool(forKey: dismissedKey)
     }
@@ -86,7 +86,7 @@ enum IPhoneAsk {
 
 // MARK: - the views
 
-/// The line, closed: the question, "Get the beta" and "Not now". Opened, the
+/// The line, closed: the question, "获取测试版" and "以后再说". Opened, the
 /// field (OptInForm, iPhone beta alone, with its typo hint) in its place;
 /// joined, the form's own thanks. The field is never there before the
 /// press, so it never takes the keys from anything.

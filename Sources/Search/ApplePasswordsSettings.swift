@@ -10,7 +10,7 @@ struct ApplePasswordsCard: View {
     @ObservedObject private var apple = ApplePasswords.shared
     @State private var code = ""
     @FocusState private var typing: Bool
-    private static let fillPrompt = "Turn on Fill in sign-ins in Passwords settings to see Apple Passwords suggestions."
+    private static let fillPrompt = "在「密码」设置中开启「填写登录信息」，即可看到 Apple 密码的建议。"
 
     var body: some View {
         Group {
@@ -21,8 +21,8 @@ struct ApplePasswordsCard: View {
                 }
             } else {
                 Card {
-                    Line("Passwords from Apple's Passwords app",
-                         "Accounts and verification codes appear when Fill in sign-ins is on. Unofficial. Search talks to the helper Apple made for its Chrome extension, as that extension. Never in private tabs.") {
+                    Line("来自 Apple「密码」App 的密码",
+                         "开启「填写登录信息」后，账号和验证码就会出现。非官方功能。Search 以 Chrome 扩展的身份，与 Apple 为其 Chrome 扩展提供的辅助程序通信。无痕标签页中永不启用。") {
                         Switch(on: $prefs.applePasswords)
                     }
                     if prefs.applePasswords {
@@ -44,21 +44,21 @@ struct ApplePasswordsCard: View {
             // One row for both, its button kept and only greyed while
             // starting: a start that fails at once leaves it as it was (idea 781).
             if apple.refused {
-                Line(apple.trouble ?? "Not connected", "macOS stops Apple's helper the moment Search starts it. The iCloud Passwords extension needs that helper too.") { EmptyView() }
+                Line(apple.trouble ?? "未连接", "Search 一启动 Apple 的辅助程序，macOS 就会把它停掉。iCloud 密码扩展也需要这个辅助程序。") { EmptyView() }
             } else {
-                let timing = prefs.appleStaysConnected ? "Once, and again after a restart of your Mac" : "Once per launch of Search"
+                let timing = prefs.appleStaysConnected ? "一次，Mac 重启后需再次输入" : "每次启动 Search 时一次"
                 let suggestions = prefs.fillsPasswords
-                    ? "You can also connect under a sign-in box when you first need an account."
+                    ? "首次需要账号时，也可以在登录框下方连接。"
                     : Self.fillPrompt
                 Line(ApplePasswords.title(state: apple.state, trouble: apple.trouble, connecting: apple.connecting),
-                     "Your Mac shows a code, and you type it here. \(timing). \(suggestions)") {
-                    Pill("Connect…") { Task { await apple.connect() } }
+                     "你的 Mac 会显示一个验证码，在这里输入。\(timing)。\(suggestions)") {
+                    Pill("连接…") { Task { await apple.connect() } }
                         .disabled(apple.state == .starting)
                 }
             }
         case .code, .checking:
-            Line("Enter the code your Mac shows", apple.state == .checking ? "Checking…" : "Six digits, from the Passwords window") {
-                Pill("Cancel") { apple.disconnect() }
+            Line("输入 Mac 上显示的验证码", apple.state == .checking ? "正在核对…" : "六位数字，来自「密码」窗口") {
+                Pill("取消") { apple.disconnect() }
             }
             PairingCodeField(code: $code, checking: apple.state == .checking, focus: $typing, send: send)
                 .padding(.horizontal, 14)
@@ -68,27 +68,27 @@ struct ApplePasswordsCard: View {
                 // Stay connected turned on after this pairing was made: it
                 // still ends with Search, so the row says so, and offers the
                 // one way to keep it (reported by email, 8 Dec).
-                Line("Connected", Self.connectedDetail(kept: false, fromNextConnect: true, fillsPasswords: prefs.fillsPasswords)) {
+                Line("已连接", Self.connectedDetail(kept: false, fromNextConnect: true, fillsPasswords: prefs.fillsPasswords)) {
                     HStack(spacing: 6) {
-                        Pill("Connect again") { Task { await apple.reconnect() } }
-                        Pill("Disconnect") { apple.disconnect() }
+                        Pill("重新连接") { Task { await apple.reconnect() } }
+                        Pill("断开连接") { apple.disconnect() }
                     }
                 }
             } else {
-                Line("Connected", Self.connectedDetail(kept: apple.kept && prefs.appleStaysConnected, fillsPasswords: prefs.fillsPasswords)) {
-                    Pill("Disconnect") { apple.disconnect() }
+                Line("已连接", Self.connectedDetail(kept: apple.kept && prefs.appleStaysConnected, fillsPasswords: prefs.fillsPasswords)) {
+                    Pill("断开连接") { apple.disconnect() }
                 }
             }
         }
     }
 
     static func connectedDetail(kept: Bool, fromNextConnect: Bool = false, fillsPasswords: Bool) -> String {
-        let duration = kept ? "Until you disconnect or restart your Mac"
+        let duration = kept ? "直到你断开连接或重启 Mac"
             : fromNextConnect
-            ? "Until Search quits: this connection was made before Stay connected was on. Connect again once, with a new code, to stay connected after Search quits"
-            : "Until Search quits"
+            ? "直到 Search 退出：此连接是在「保持连接」开启之前建立的。用新验证码再连接一次，即可在 Search 退出后仍保持连接"
+            : "直到 Search 退出"
         let suggestions = fillsPasswords
-            ? "Accounts show under sign-in boxes, marked Apple Passwords. macOS may ask for Touch ID before filling."
+            ? "账号会显示在登录框下方，标注为 Apple 密码。填充前 macOS 可能会要求 Touch ID。"
             : fillPrompt
         return "\(duration). \(suggestions)"
     }
@@ -143,9 +143,9 @@ struct ApplePairingCard: View {
             }
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
-                Pill("Cancel") { browser.endApplePairing(paired: false) }
+                Pill("取消") { browser.endApplePairing(paired: false) }
                 if !apple.refused, apple.state == .idle {
-                    Pill("Try again", filled: true) { Task { await apple.connect() } }
+                    Pill("重试", filled: true) { Task { await apple.connect() } }
                 }
             }
         }
@@ -172,19 +172,19 @@ struct ApplePairingCard: View {
 
     private var title: String {
         switch apple.state {
-        case .idle: return apple.trouble ?? "Not connected"
-        case .starting: return apple.connecting ? "Connecting to Apple Passwords…" : apple.trouble ?? "Connecting to Apple Passwords…"
-        case .code: return "Enter the code your Mac shows"
-        case .checking: return "Checking…"
-        case .paired: return "Connected"
+        case .idle: return apple.trouble ?? "未连接"
+        case .starting: return apple.connecting ? "正在连接 Apple 密码…" : apple.trouble ?? "正在连接 Apple 密码…"
+        case .code: return "输入 Mac 上显示的验证码"
+        case .checking: return "正在核对…"
+        case .paired: return "已连接"
         }
     }
 
     private var detail: String {
         switch apple.state {
-        case .starting: return "Your Mac shows a six-digit code in a moment"
-        case .code, .checking: return "Six digits, from the Passwords window. Once per launch of Search."
-        default: return "Apple Passwords"
+        case .starting: return "你的 Mac 马上会显示一个六位验证码"
+        case .code, .checking: return "六位数字，来自「密码」窗口。每次启动 Search 输入一次。"
+        default: return "Apple 密码"
         }
     }
 
@@ -237,8 +237,8 @@ struct PairingCodeField: View {
         .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .onTapGesture { if !checking { focus.wrappedValue = true } }
         .accessibilityElement()
-        .accessibilityLabel("Verification code")
-        .accessibilityValue(code.isEmpty ? "Empty" : code.map(String.init).joined(separator: " "))
+        .accessibilityLabel("验证码")
+        .accessibilityValue(code.isEmpty ? "未输入" : code.map(String.init).joined(separator: " "))
         .onChange(of: typed) { _, now in
             let digits = String(now.filter { $0.isASCII && $0.isNumber }.prefix(6))
             if digits != now { typed = digits }

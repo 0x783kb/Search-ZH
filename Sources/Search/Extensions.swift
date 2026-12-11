@@ -962,7 +962,7 @@ final class Extensions: NSObject, ObservableObject {
         let error = error as NSError
         let under = (error.userInfo[NSUnderlyingErrorKey] as? NSError)?.localizedDescription
         let text = [error.localizedDescription, under].compactMap { $0 }.filter { !$0.isEmpty }
-        return text.isEmpty ? "unknown error" : text.joined(separator: " ")
+        return text.isEmpty ? "未知错误" : text.joined(separator: " ")
     }
 
     @discardableResult
@@ -1024,7 +1024,7 @@ final class Extensions: NSObject, ObservableObject {
             return
         }
         if installed.contains(where: { $0.id == id }) {
-            browser?.announce("Already installed")
+            browser?.announce("已安装")
             return
         }
         Task { await install(id: id, confirm: confirm) }
@@ -1077,21 +1077,21 @@ final class Extensions: NSObject, ObservableObject {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Load Extension"
-        panel.message = "Choose the folder that holds the extension's manifest.json."
+        panel.prompt = "载入扩展"
+        panel.message = "选择包含扩展 manifest.json 的文件夹。"
         guard panel.runModal() == .OK, let source = panel.url else { return }
         installFolder(at: source)
     }
 
     func installFolder(at source: URL, confirm: Bool = true, fromApp: String? = nil) {
         guard FileManager.default.fileExists(atPath: source.appendingPathComponent("manifest.json").path) else {
-            browser?.announce("That folder has no manifest.json")
+            browser?.announce("该文件夹中没有 manifest.json")
             return
         }
         let source = URL(fileURLWithPath: Crx.realPath(of: source), isDirectory: true)
         let id = Crx.unpackedID(for: source)
         if installed.contains(where: { $0.id == id }) {
-            browser?.announce("Already installed. Press Reload to take its changes")
+            browser?.announce("已安装。按「重新加载」以应用改动")
             return
         }
         let staged = Extensions.stagingFolder(for: id)
@@ -1105,7 +1105,7 @@ final class Extensions: NSObject, ObservableObject {
                 try ExtensionShims.prepare(staged, fresh: true)
                 try await admit(staged, as: id, fromStore: false, finalFolder: Extensions.folder(for: id), confirm: confirm || !Store.testing, source: source, fromApp: fromApp)
             } catch {
-                browser?.announce("Couldn't install the extension: \(error.localizedDescription)")
+                browser?.announce("无法安装扩展：\(error.localizedDescription)")
             }
         }
     }
@@ -1127,16 +1127,16 @@ final class Extensions: NSObject, ObservableObject {
             if let path = original.source, let staged {
                 let source = URL(fileURLWithPath: path, isDirectory: true)
                 guard FileManager.default.fileExists(atPath: source.appendingPathComponent("manifest.json").path) else {
-                    browser?.announce("The folder \(original.name) was loaded from is gone")
+                    browser?.announce("载入 \(original.name) 时所处的文件夹已不存在")
                     return
                 }
                 guard original.sourceKeepsID else {
-                    browser?.announce("\(original.name) wasn't reloaded — its folder now leads somewhere else")
+                    browser?.announce("\(original.name) 未能重新加载 —— 它的文件夹现在指向别处")
                     return
                 }
                 if original.fromApp != nil {
                     guard await Task.detached(priority: .userInitiated, operation: { SafariApps.still(source) }).value else {
-                        browser?.announce("\(original.name) wasn't reloaded — its app's signature doesn't check out")
+                        browser?.announce("\(original.name) 未能重新加载 —— 其 App 的签名校验不通过")
                         return
                     }
                 }
@@ -1145,14 +1145,14 @@ final class Extensions: NSObject, ObservableObject {
                     try Extensions.unlinkOutside(staged)
                     try ExtensionShims.prepare(staged, fresh: true)
                 } catch {
-                    browser?.announce("Couldn't copy \(original.name) again: \(error.localizedDescription)")
+                    browser?.announce("无法再次拷贝 \(original.name)：\(error.localizedDescription)")
                     return
                 }
             }
             let resource = staged ?? target
             let found = try? await WKWebExtension(resourceBaseURL: resource)
             if found == nil, staged != nil {
-                browser?.announce("\(original.name) wasn't reloaded — its manifest couldn't be read")
+                browser?.announce("\(original.name) 未能重新加载 —— 无法读取其 manifest")
                 return
             }
             var wants: [String]?
@@ -1162,7 +1162,7 @@ final class Extensions: NSObject, ObservableObject {
                 if !Set(permissions).isSubset(of: Set(original.permissions)) {
                     let name = [found.displayName ?? original.name, found.version].compactMap { $0 }.joined(separator: " ")
                     guard await ask(install: name, wants: Extensions.describe(found, in: resource), icon: found.icon(for: CGSize(width: 64, height: 64))) else {
-                        browser?.announce("\(original.name) wasn't reloaded — it asks for more than before")
+                        browser?.announce("\(original.name) 未能重新加载 —— 它要求的权限比之前更多")
                         return
                     }
                 }
@@ -1174,7 +1174,7 @@ final class Extensions: NSObject, ObservableObject {
                 do {
                     try ExtensionFiles.replace(staged, at: target)
                 } catch {
-                    browser?.announce("Couldn't replace \(original.name): \(error.localizedDescription)")
+                    browser?.announce("无法替换 \(original.name)：\(error.localizedDescription)")
                     return
                 }
             }
@@ -1398,7 +1398,7 @@ final class Extensions: NSObject, ObservableObject {
                 guard failed else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
                     guard let self, self.contexts[id] === context else { return }
-                    self.revive(id, because: "its worker failed to start")
+                    self.revive(id, because: "其后台脚本启动失败")
                 }
             }
         }
@@ -1491,9 +1491,9 @@ final class Extensions: NSObject, ObservableObject {
         installing.insert(id)
         if await load(item) {
             let limit = contexts[id].flatMap { Extensions.cantDo($0.webExtension.manifest) }
-            browser?.announce("\(name) is installed" + (limit.map { ", but \($0.prefix(1).lowercased() + $0.dropFirst())" } ?? ""))
+            browser?.announce("\(name) 已安装" + (limit.map { ", but \($0.prefix(1).lowercased() + $0.dropFirst())" } ?? ""))
         } else {
-            browser?.announce("\(name) is installed, but couldn't start" + (notStarted[id].map { ": \($0)" } ?? ""))
+            browser?.announce("\(name) 已安装，但无法启动" + (notStarted[id].map { ": \($0)" } ?? ""))
         }
     }
 
@@ -1639,10 +1639,10 @@ final class Extensions: NSObject, ObservableObject {
               let url = contexts[item.id]?.overrideNewTabPageURL else { return }
         let holder = newTabPageID.flatMap { id in installed.first { $0.id == id } }
         let shown = newTabPage.flatMap(Browser.extensionHost(of:))
-        let replacing = holder.map { "It asked to replace the new tab page, which “\($0.name)” shows now." } ?? "It asked to replace the new tab page."
+        let replacing = holder.map { "It asked to replace the new tab page, which “\($0.name)” shows now." } ?? "它要求接管新标签页。"
         Task {
-            let yes = await ask("Show “\(item.name)” in new tabs?", detail: "\(replacing) You can change this later in Settings › Browsing › Home page.",
-                                icon: contexts[item.id]?.webExtension.icon(for: CGSize(width: 64, height: 64)), yes: "Keep It", no: "Don't Allow")
+            let yes = await ask("Show “\(item.name)” in new tabs?", detail: "\(replacing) 之后可在「设置 › 浏览 › 主页」中更改。",
+                                icon: contexts[item.id]?.webExtension.icon(for: CGSize(width: 64, height: 64)), yes: "保留", no: "不允许")
             if yes { setNewTabPage(item.id) } else { Store.settings.set(false, forKey: "extensions.newtab.\(item.id)") }
             // The tab just opened, if it is still the page it opened on.
             let untouched = tab.isBlank || (shown != nil && tab.address.flatMap(Browser.extensionHost(of:)) == shown)
@@ -2138,14 +2138,14 @@ final class Extensions: NSObject, ObservableObject {
     /// Chrome's own APIs, which Search answers itself, and what each lets an
     /// extension do.
     static let searchAnswered: [(String, String)] = [
-        ("userScripts", "Run scripts you add to it on websites"), ("history", "Read and change your history"),
-        ("bookmarks", "Read and change your bookmarks"), ("downloads", "Manage your downloads"),
-        ("privacy", "Change your privacy settings"), ("browsingData", "Clear your browsing data"),
-        ("management", "See your other extensions"), ("notifications", "Show notifications"),
-        ("sessions", "See your recently closed tabs"), ("topSites", "See your most visited sites"),
-        ("readingList", "Read and change your reading list"), ("downloads.open", "Open files it downloads"),
-        ("desktopCapture", "Record your screen or a window, when you choose what to share"),
-        ("tabCapture", "Record a tab, when you ask it to"),
+        ("userScripts", "在网站上运行你添加的脚本"), ("history", "读取并更改你的历史记录"),
+        ("bookmarks", "读取并更改你的书签"), ("downloads", "管理你的下载"),
+        ("privacy", "更改你的隐私设置"), ("browsingData", "清除你的浏览数据"),
+        ("management", "查看你的其他扩展"), ("notifications", "显示通知"),
+        ("sessions", "查看你最近关闭的标签页"), ("topSites", "查看你最常访问的网站"),
+        ("readingList", "读取并更改你的阅读列表"), ("downloads.open", "打开它下载的文件"),
+        ("desktopCapture", "在你选择共享内容时录制屏幕或窗口"),
+        ("tabCapture", "在你要求时录制标签页"),
     ]
 
     /// What an extension wants, in words.
@@ -2156,20 +2156,20 @@ final class Extensions: NSObject, ObservableObject {
         let declared = Set(((try? JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("manifest.json")))) as? [String: Any])?["permissions"] as? [String] ?? [])
         let patterns = found.allRequestedMatchPatterns
         if patterns.contains(where: { $0.matchesAllHosts || $0.matchesAllURLs }) {
-            out.append("Read and change everything on every website")
+            out.append("读取并更改所有网站上的所有内容")
         } else if !patterns.isEmpty {
             let hosts = patterns.compactMap(\.host).filter { !$0.isEmpty }
-            out.append("Read and change what's on " + (hosts.prefix(4).joined(separator: ", ")) + (hosts.count > 4 ? " and \(hosts.count - 4) more" : ""))
+            out.append("读取并更改以下网站上的内容：" + (hosts.prefix(4).joined(separator: ", ")) + (hosts.count > 4 ? " 等 \(hosts.count - 4) 个网站" : ""))
         }
         let words: [WKWebExtension.Permission: String] = [
-            .tabs: "See your open tabs and their addresses",
-            .cookies: "Read and change cookies",
-            .webNavigation: "See where you go",
-            .webRequest: "See the requests pages make",
-            .declarativeNetRequest: "Block or change requests pages make",
-            .clipboardWrite: "Write to the clipboard",
-            .nativeMessaging: "Talk to apps on this Mac",
-            .scripting: "Run scripts in pages",
+            .tabs: "查看你打开的标签页及其地址",
+            .cookies: "读取并更改 Cookie",
+            .webNavigation: "查看你访问的网站",
+            .webRequest: "查看页面发出的请求",
+            .declarativeNetRequest: "拦截或更改页面发出的请求",
+            .clipboardWrite: "写入剪贴板",
+            .nativeMessaging: "与本机上的 App 通信",
+            .scripting: "在页面中运行脚本",
         ]
         for (permission, sentence) in words where found.requestedPermissions.contains(permission) && !added.contains(permission.rawValue) {
             out.append(sentence)
@@ -2182,18 +2182,18 @@ final class Extensions: NSObject, ObservableObject {
     func ask(install name: String, wants: [String], icon: NSImage?, updating: Bool = false, fromApp: String? = nil,
              twin: Installed? = nil) async -> Bool {
         await ask(
-            "Add “\(name)” to Search?",
-            detail: (fromApp.map { "From the Safari extension in “\($0)”.\n\n" } ?? "")
+            "要把「\(name)」添加到 Search 吗？",
+            detail: (fromApp.map { "来自「\($0)」中的 Safari 扩展。\n\n" } ?? "")
                 + (twin.map { SafariApps.twinLine($0) + "\n\n" } ?? "")
-                + (wants.isEmpty ? "It doesn't ask for anything special." : "It will be able to:\n• " + wants.joined(separator: "\n• ")),
-            icon: icon, yes: "Add Extension", no: "Cancel", updating: updating
+                + (wants.isEmpty ? "它没有申请任何特殊权限。" : "它将能够：\n• " + wants.joined(separator: "\n• ")),
+            icon: icon, yes: "添加扩展", no: "取消", updating: updating
         )
     }
 
     /// An extension asking, through permissions.request, for one of the
     /// permissions Search answers itself.
     func ask(more names: String, context: WKWebExtensionContext) async -> Bool {
-        await ask("asks for more access", detail: names, context: context)
+        await ask("申请更多权限", detail: names, context: context)
     }
 
     /// Recording the screen: asked once, naming the extension; the Mac's own
@@ -2201,16 +2201,16 @@ final class Extensions: NSObject, ObservableObject {
     func ask(capture context: WKWebExtensionContext) async -> Bool {
         let name = context.webExtension.displayName ?? "An extension"
         return await ask(
-            "“\(name)” wants to record your screen or a window.",
-            detail: "macOS will ask what to share. Search remembers your answer for \(name); Settings › Extensions takes it back.",
-            icon: context.webExtension.icon(for: CGSize(width: 64, height: 64)), yes: "Continue", no: "Don't Allow")
+            "「\(name)」想要录制你的屏幕或某个窗口。",
+            detail: "macOS 会询问要共享什么。Search 会记住你对 \(name) 的回答；可在「设置 › 扩展」中撤回。",
+            icon: context.webExtension.icon(for: CGSize(width: 64, height: 64)), yes: "继续", no: "不允许")
     }
 
     func ask(_ question: String, detail: String, context: WKWebExtensionContext) async -> Bool {
         await ask(
-            "\(context.webExtension.displayName ?? "An extension") \(question)",
+            "\(context.webExtension.displayName ?? "某个扩展") \(question)",
             detail: detail, icon: context.webExtension.icon(for: CGSize(width: 64, height: 64)),
-            yes: "Allow", no: "Don't Allow"
+            yes: "允许", no: "不允许"
         )
     }
 
@@ -2608,7 +2608,7 @@ extension Extensions: WKWebExtensionControllerDelegate {
 
     func webExtensionController(_ controller: WKWebExtensionController, promptForPermissions permissions: Set<WKWebExtension.Permission>, in tab: (any WKWebExtensionTab)?, for extensionContext: WKWebExtensionContext) async -> (Set<WKWebExtension.Permission>, Date?) {
         let detail = permissions.map(\.rawValue).sorted().joined(separator: ", ")
-        return await ask("asks for more access", detail: detail, context: extensionContext) ? (permissions, nil) : ([], nil)
+        return await ask("申请更多权限", detail: detail, context: extensionContext) ? (permissions, nil) : ([], nil)
     }
 
     func webExtensionController(_ controller: WKWebExtensionController, promptForPermissionToAccess urls: Set<URL>, in tab: (any WKWebExtensionTab)?, for extensionContext: WKWebExtensionContext) async -> (Set<URL>, Date?) {
@@ -2628,7 +2628,7 @@ extension Extensions: WKWebExtensionControllerDelegate {
         guard !wanted.isEmpty else { return ([], nil) }
         let all = wanted.contains { $0.matchesAllHosts || $0.matchesAllURLs }
         let what = all ? "every website" : wanted.map(\.string).sorted().joined(separator: ", ")
-        guard await ask("wants to read and change \(what)", detail: "Until you remove the extension.", context: extensionContext) else { return ([], nil) }
+        guard await ask("wants to read and change \(what)", detail: "直到你移除该扩展。", context: extensionContext) else { return ([], nil) }
         // Given only once this returns: fenced again right after.
         DispatchQueue.main.async { Extensions.fence(extensionContext) }
         return (wanted, nil)
@@ -2974,7 +2974,7 @@ struct ExtensionsAtAddress: View {
     static let narrowest: CGFloat = 40
     static let most = 5
     /// 96 pt of address text, its padding, the gaps between its parts and the site card button.
-    static let addressRoom: CGFloat = 96 + 10 + 4 + 3 * 6 + 22
+    static let addressRoom: CGFloat = 150
 
     static func beside(width: CGFloat) -> Int {
         max(0, Int(((width - addressRoom + ExtensionSlot.step - 26) / ExtensionSlot.step).rounded(.down)))
@@ -3193,14 +3193,14 @@ private struct ExtensionActions: View {
 
     var body: some View {
         let pinned = extensions.installed.first { $0.id == id }?.pinned ?? false
-        SwiftUI.Button(pinned ? "Unpin" : "Pin to Toolbar") { extensions.setPinned(id, !pinned) }
+        SwiftUI.Button(pinned ? "取消固定" : "固定到工具栏") { extensions.setPinned(id, !pinned) }
         if extensions.contexts[id]?.optionsPageURL != nil {
-            SwiftUI.Button("Options…") { extensions.openOptions(id) }
+            SwiftUI.Button("选项…") { extensions.openOptions(id) }
         }
-        SwiftUI.Button("Reload") { extensions.reload(id) }
+        SwiftUI.Button("重新加载") { extensions.reload(id) }
         sites
         Divider()
-        SwiftUI.Button("Remove “\(name)”…") { ExtensionActions.confirmRemove(id, name: name, extensions) }
+        SwiftUI.Button("移除“\(name)”…") { ExtensionActions.confirmRemove(id, name: name, extensions) }
     }
 
     /// Where it runs, from where you are: once here, always here, and the
@@ -3214,14 +3214,14 @@ private struct ExtensionActions: View {
             Divider()
             if let here, access.restricted {
                 if !extensions.runsHere(id, in: target) {
-                    SwiftUI.Button("Run on This Site") { extensions.runHere(id, in: target) }
+                    SwiftUI.Button("在此网站运行") { extensions.runHere(id, in: target) }
                 }
-                Toggle("Always on \(here)", isOn: Binding(
+                Toggle("始终在 \(here) 上", isOn: Binding(
                     get: { access.covers(here) },
                     set: { extensions.setSiteAccess(id, $0 ? access.adding(here) : access.removing(here)) }
                 ))
             }
-            Picker("Runs On", selection: Binding(
+            Picker("运行于", selection: Binding(
                 get: { access.mode },
                 set: { extensions.setSiteAccess(id, SiteAccess(mode: $0, hosts: access.hosts)) }
             )) {
@@ -3233,10 +3233,10 @@ private struct ExtensionActions: View {
 
     static func confirmRemove(_ id: String, name: String, _ extensions: Extensions) {
         let alert = NSAlert()
-        alert.messageText = "Remove “\(name)”?"
-        alert.informativeText = "Its settings and data go with it."
-        alert.addButton(withTitle: "Remove")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = "要移除「\(name)」吗？"
+        alert.informativeText = "它的设置和数据会一并删除。"
+        alert.addButton(withTitle: "移除")
+        alert.addButton(withTitle: "取消")
         if alert.runModal() == .alertFirstButtonReturn { extensions.remove(id) }
     }
 }
@@ -3268,7 +3268,7 @@ private struct ExtensionMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             let buttons = extensions.buttons
             if buttons.isEmpty {
-                Text("None of your extensions is on")
+                Text("你的扩展均未启用")
                     .font(.system(size: 12.5))
                     .foregroundStyle(Palette.muted)
                     .padding(14)

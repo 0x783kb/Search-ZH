@@ -31,18 +31,18 @@ struct ShortcutsPage: View {
         let words = hunt.trimmingCharacters(in: .whitespaces)
         guard !words.isEmpty else { return true }
         let key = words.replacingOccurrences(of: " ", with: "")
-        return "Tab 1 to 9".localizedCaseInsensitiveContains(words) || "numbers".localizedCaseInsensitiveContains(words)
+        return "标签页 1 至 9".localizedCaseInsensitiveContains(words) || "numbers".localizedCaseInsensitiveContains(words)
             || KeyCombo.tabNumbers.localizedCaseInsensitiveContains(key)
             || (1...9).contains { KeyCombo.tabNumber($0).display.localizedCaseInsensitiveContains(key) }
     }
 
     private var numbersNote: String {
         if prefs.usesSpaces && prefs.spacesOnCommand {
-            return "The ninth is the last. ⌘1–⌘9 switch spaces: Settings › Spaces & Pins"
+            return "第九个是最后一个。⌘1–⌘9 用于切换空间：设置 › 空间与固定项"
         }
         return prefs.usesSpaces
-            ? "The ninth is the last. To switch spaces with them instead: Settings › Spaces & Pins"
-            : "The ninth is the last. With spaces on, they can switch spaces instead"
+            ? "第九个是最后一个。想改用它们切换空间：设置 › 空间与固定项"
+            : "第九个是最后一个。开启空间后，它们可改为切换空间"
     }
 
     func singleKeys(matching query: String) -> [ModernKeys.Binding] {
@@ -58,14 +58,14 @@ struct ShortcutsPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Hunt(text: $hunt, prompt: "Search commands or keys", focus: $hunting)
+            Hunt(text: $hunt, prompt: "搜索命令或按键", focus: $hunting)
             let singleKeys = singleKeys(matching: hunt)
             if !singleKeys.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Caption("Added single-key shortcuts")
-                    let tabKey = store.key(for: "file.newTab")?.display ?? "None"
-                    let windowKey = store.key(for: "file.newWindow")?.display ?? "None"
-                    Text("Press Space or / to search in a new tab. New Tab (\(tabKey)) and New Window (\(windowKey)) are menu shortcuts.")
+                    Caption("已添加单键快捷键")
+                    let tabKey = store.key(for: "file.newTab")?.display ?? "无"
+                    let windowKey = store.key(for: "file.newWindow")?.display ?? "无"
+                    Text("按空格或 / 会在新标签页中搜索。新建标签页（\(tabKey)）和新建窗口（\(windowKey)）是菜单快捷键。")
                         .font(.callout)
                         .foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -82,13 +82,13 @@ struct ShortcutsPage: View {
             }
             let found = Command.all.filter(shown)
             let numbers = numbersShown
-            if found.isEmpty, !numbers, singleKeys.isEmpty { Nothing("No command called that, or on that key") }
+            if found.isEmpty, !numbers, singleKeys.isEmpty { Nothing("没有叫这个名字的命令，也不在该按键上") }
             ForEach(Command.Section.allCases, id: \.self) { section in
                 let commands = found.filter { $0.section == section }
                 let numbered = section == .tabs && numbers
                 if !commands.isEmpty || numbered {
                 VStack(alignment: .leading, spacing: 6) {
-                    Caption(section.rawValue)
+                    Caption(section.title)
                     Card {
                         ForEach(Array(commands.enumerated()), id: \.element.id) { index, command in
                             if index > 0 { Rule() }
@@ -96,17 +96,17 @@ struct ShortcutsPage: View {
                                 KeyBox(browser: browser, store: store, id: command.id)
                             }
                             .contextMenu {
-                                Button("Clear Shortcut") { store.clear(command.id) }
+                                Button("清除快捷键") { store.clear(command.id) }
                                     .disabled(store.key(for: command.id) == nil)
-                                Button("Reset to Default") { store.reset(command.id) }
+                                Button("恢复默认") { store.reset(command.id) }
                                     .disabled(!store.isChanged(command.id))
                             }
                         }
                         if numbered {
                             if !commands.isEmpty { Rule() }
-                            Line("Tab 1 to 9", numbersNote) {
+                            Line("标签页 1 至 9", numbersNote) {
                                 FixedKey(text: KeyCombo.tabNumbers)
-                                    .help("Set in Settings › Spaces & Pins")
+                                    .help("在设置 › 空间与固定项中设定")
                             }
                         }
                     }
@@ -115,7 +115,7 @@ struct ShortcutsPage: View {
             }
             if #available(macOS 15.4, *) { extensionCommands }
             if store.anyChanged || prefs.peekClick != .shift, hunt.isEmpty {
-                Pill("Reset All to Defaults") {
+                Pill("全部恢复默认") {
                     store.resetAll()
                     prefs.peekClick = .shift
                 }
@@ -137,7 +137,7 @@ extension ShortcutsPage {
         }
         if !commands.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Caption("Extensions")
+                Caption("扩展")
                 Card {
                     ForEach(Array(commands.enumerated()), id: \.element.id) { index, item in
                         if index > 0 { Rule() }
@@ -145,9 +145,9 @@ extension ShortcutsPage {
                             KeyBox(browser: browser, store: store, id: item.id)
                         }
                         .contextMenu {
-                            Button("Clear Shortcut") { store.clear(item.id) }
+                            Button("清除快捷键") { store.clear(item.id) }
                                 .disabled(store.key(for: item.id) == nil)
-                            Button("Reset to Default") { store.reset(item.id) }
+                            Button("恢复默认") { store.reset(item.id) }
                                 .disabled(!store.isChanged(item.id))
                         }
                     }
@@ -209,18 +209,18 @@ private struct KeyBox: View {
         }
         .buttonStyle(.plain)
         // What the Shortcuts group's line under its title used to say.
-        .help("Click, then press the new shortcut")
+        .help("点击，然后按下新的快捷键")
         .onHover { hovering = $0 }
         .onDisappear(perform: stop)
     }
 
     private var label: String {
         if let taking, let other = store.owner(of: taking, except: id) {
-            return "Used by \(other.title) — press again"
+            return "已用于\(other.title) —— 再按一次"
         }
         if let note { return note }
-        if listening { return "Type a shortcut" }
-        return store.key(for: id)?.display ?? "None"
+        if listening { return "输入快捷键" }
+        return store.key(for: id)?.display ?? "无"
     }
 
     private func listen() {
@@ -243,20 +243,20 @@ private struct KeyBox: View {
             return stop()
         }
         guard let combo = KeyCombo(event: event) else { return }
-        guard combo.isUsable else { return say("Add ⌘, ⌥ or ⌃") }
+        guard combo.isUsable else { return say("加上 ⌘、⌥ 或 ⌃") }
         // ⌘1–⌘9 (or ⌃1–⌃9) pick tabs: the whole set moves, with its switch.
         guard !combo.isTabNumber else {
-            return say(browser.prefs.usesSpaces ? "Picks a tab — see Spaces & Pins" : "Picks a tab")
+            return say(browser.prefs.usesSpaces ? "选择一个标签页 — 见「空间与固定项」" : "选择一个标签页")
         }
-        guard !KeyCombo.isReserved(combo) else { return say("Can’t be changed") }
+        guard !KeyCombo.isReserved(combo) else { return say("无法更改") }
         // The switcher stays up while its key's ⌃, ⌥ or ⌘ is held, and
         // takes the tab picked when it is let go of: a key needs one.
         guard id != Command.recentTabs || combo.control || combo.option || combo.command
-        else { return say("Hold ⌃, ⌥ or ⌘ with it") }
+        else { return say("同时按住 ⌃、⌥ 或 ⌘") }
         // An extension's command takes a key as its manifest would: one
         // that types a character, not an arrow or a function key.
-        guard !id.hasPrefix("ext:") || combo.key.count == 1 else { return say("Not for an extension") }
-        guard !id.hasPrefix("ext:") || !KeyCombo.isBrowserOnly(combo) else { return say("Not for an extension") }
+        guard !id.hasPrefix("ext:") || combo.key.count == 1 else { return say("不适用于扩展") }
+        guard !id.hasPrefix("ext:") || !KeyCombo.isBrowserOnly(combo) else { return say("不适用于扩展") }
         if store.owner(of: combo, except: id) != nil, taking != combo {
             taking = combo
             return
@@ -264,13 +264,13 @@ private struct KeyBox: View {
         let other = store.owner(of: combo, except: id)
         store.assign(combo, to: id)
         stop()
-        if let other { browser.announce("\(combo.display) moved from \(other.title)") }
+        if let other { browser.announce("\(combo.display) 已从 \(other.title) 移来") }
         // A key macOS keeps for itself, as Spotlight's ⌘Space, reaches
         // Search only while macOS lets go of it (#1956): said, not refused.
         if HotKey.usedByMacOS(code: event.keyCode, modifiers: HotKey.modifiers(of: combo)) {
-            browser.announce("macOS uses \(combo.display) too: change it in System Settings › Keyboard › Keyboard Shortcuts")
+            browser.announce("macOS 也使用了 \(combo.display)：请在「系统设置 › 键盘 › 键盘快捷键」中更改")
         } else if combo == KeyCombo("space") {
-            browser.announce("⌘Space is yours while Spotlight doesn’t use it")
+            browser.announce("Spotlight 未占用时，⌘空格 归你使用")
         }
     }
 

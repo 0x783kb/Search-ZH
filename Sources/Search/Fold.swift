@@ -69,9 +69,9 @@ extension Browser {
     }
 
     static func foldTitle(sidebar: Bool, folded: Bool, shrinks: Bool, icons: Bool) -> String {
-        if shrinks, !folded { return icons ? "Show Sidebar Titles" : "Show Sidebar as Icons Only" }
-        if sidebar { return folded ? "Show Sidebar" : "Hide Sidebar" }
-        return folded ? "Show Tab Bar" : "Hide Tab Bar"
+        if shrinks, !folded { return icons ? "显示边栏标题" : "仅将边栏显示为图标" }
+        if sidebar { return folded ? "显示边栏" : "隐藏边栏" }
+        return folded ? "显示标签栏" : "隐藏标签栏"
     }
 
     /// ⌘S. The column, or the strip across the top, out of the way, or back.

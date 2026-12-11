@@ -18,7 +18,8 @@ import Foundation
 
 @MainActor
 enum AISignIn {
-    static let callback = URL(string: "https://officecommun.com/search/ai/callback")!
+    // 本地汉化版：AI 官方登录已关闭，回跳地址不再指向原作者服务器。
+    static let callback = URL(string: "http://127.0.0.1:1/ai/callback")!
 
     /// openrouter.ai itself, where you sign in — in a test run, the stand-in.
     static var site: URL {
@@ -42,20 +43,9 @@ enum AISignIn {
     static var waiting: Bool { flow.map { Date().timeIntervalSince($0.started) < 600 } ?? false }
 
     static func start(in browser: Browser) {
-        var bytes = [UInt8](repeating: 0, count: 32)
-        guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else { return }
-        let verifier = Passkeys.text(Data(bytes))
-        let challenge = Passkeys.text(Data(SHA256.hash(data: Data(verifier.utf8))))
-        var parts = URLComponents(url: site.appendingPathComponent("auth"), resolvingAgainstBaseURL: false)
-        parts?.queryItems = [
-            URLQueryItem(name: "callback_url", value: callback.absoluteString),
-            URLQueryItem(name: "code_challenge", value: challenge),
-            URLQueryItem(name: "code_challenge_method", value: "S256"),
-            URLQueryItem(name: "key_label", value: "Search"),
-        ]
-        guard let url = parts?.url else { return }
-        let tab = browser.open(url, foreground: true)
-        flow = Flow(tab: tab.id, verifier: verifier, started: Date())
+        // 本地汉化版：已关闭经 OpenRouter 的在线登录——回跳会指向原作者服务器，
+        // 且依赖官方域名。请在设置里手动粘贴自己的 API Key，功能不受影响。
+        ended?(false, "汉化版已关闭在线登录，请手动粘贴 API Key")
     }
 
     /// The callback, about to load in `tab`: taken — true — when it is the

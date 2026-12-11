@@ -691,10 +691,10 @@ private struct LauncherField: NSViewRepresentable {
         field.cell?.wraps = false
         field.cell?.isScrollable = true
         field.placeholderAttributedString = NSAttributedString(
-            string: "Search or enter a web address",
+            string: "搜索或输入网址",
             attributes: [.font: Self.font, .foregroundColor: NSColor(Palette.ink.opacity(0.3))]
         )
-        field.setAccessibilityLabel("Address, opened in Search")
+        field.setAccessibilityLabel("地址，在 Search 中打开")
         return field
     }
 
@@ -839,7 +839,7 @@ struct LauncherKeyBox: View {
                     .lineLimit(1)
             }
             if prefs.launcherKey == nil, !listening {
-                Pill("Use \(LauncherKey.suggested.combo.display)") { prefs.launcherKey = .suggested }
+                Pill("使用 \(LauncherKey.suggested.combo.display)") { prefs.launcherKey = .suggested }
             }
             Button(action: listen) {
                 Text(label)
@@ -857,7 +857,7 @@ struct LauncherKeyBox: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Click, then press the key. ⌫ takes it away")
+            .help("先点击，再按下按键。按 ⌫ 清除")
             .onHover { hovering = $0 }
             .onDisappear(perform: stop)
         }
@@ -865,7 +865,7 @@ struct LauncherKeyBox: View {
 
     private var label: String {
         if let note { return note }
-        if listening { return "Type a shortcut" }
+        if listening { return "输入快捷键" }
         return prefs.launcherKey?.combo.display ?? "None"
     }
 
@@ -891,9 +891,9 @@ struct LauncherKeyBox: View {
         }
         guard let combo = KeyCombo(event: event) else { return }
         guard combo.isUsable else { return say("Add ⌘, ⌥ or ⌃") }
-        guard LauncherKey.allows(combo) else { return say("Can’t be used") }
+        guard LauncherKey.allows(combo) else { return say("无法使用") }
         guard !HotKey.usedByMacOS(code: event.keyCode, modifiers: HotKey.modifiers(of: combo)) else {
-            return say("Used by macOS")
+            return say("已被 macOS 使用")
         }
         prefs.launcherKey = LauncherKey(combo: combo, code: event.keyCode)
         stop()

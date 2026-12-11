@@ -351,7 +351,7 @@ final class Browser: NSObject, ObservableObject {
         if let folder { bookmarks.move(id, into: folder) }
         guard !folded, !prefs.hidesBookmarksDoor else {
             let name = folder.flatMap { bookmarks.bookmark($0)?.title }
-            announce(kept == nil ? name.map { "Bookmarked in \($0)" } ?? "Bookmarked" : "Already a bookmark")
+            announce(kept == nil ? name.map { "已加书签到「\($0)」" } ?? "已加书签" : "已经是书签了")
             return
         }
         bookmarkCard = id
@@ -400,11 +400,11 @@ final class Browser: NSObject, ObservableObject {
         let (count, already, ids) = bookmarks.takeNoting(found, from: source.name)
         ImportRecords.note(source.name, bookmarks: ids, bookmarks: count)
         announce(
-            kept ? "Couldn't read all of \(source.name)'s bookmarks: what came from it before was kept"
-                : Bookmarks.count(found) == 0 ? "No bookmarks in \(source.name)"
-                : count == 0 ? "The bookmarks from \(source.name) were all here already"
-                : already == 0 ? "\(count) bookmarks from \(source.name)"
-                : "\(count) new bookmarks from \(source.name), \(already) already here"
+            kept ? "「\(source.name)」的书签没能全部读取：之前导进来的那些保留着"
+                : Bookmarks.count(found) == 0 ? "「\(source.name)」里没有书签"
+                : count == 0 ? "「\(source.name)」的书签早就都在这儿了"
+                : already == 0 ? "从「\(source.name)」导入 \(count) 个书签"
+                : "从「\(source.name)」导入 \(count) 个新书签，\(already) 个原来就有"
         )
         let urls = Bookmarks.urls(found)
         DispatchQueue.global(qos: .utility).async {
@@ -439,7 +439,7 @@ final class Browser: NSObject, ObservableObject {
     func cancelFileImport() {
         guard fileImport != nil else { return }
         fileImport?.cancelling = true
-        fileImport?.message = "Cancelling…"
+        fileImport?.message = "正在取消…"
         fileImportControl?.cancel()
     }
     /// The sheet opened from Settings › Extensions: only the extensions
@@ -789,13 +789,13 @@ final class Browser: NSObject, ObservableObject {
     var findStatus: String? {
         guard !needle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let result = findResult else { return nil }
-        guard result.available else { return "Search unavailable" }
+        guard result.available else { return "这个页面没法查找" }
         if result.nativeFallback {
-            if wholeWords && !result.wholeWordsAvailable { return "Whole words unavailable" }
-            return result.found ? "Match found" : "No matches"
+            if wholeWords && !result.wholeWordsAvailable { return "这个页面不支持全词匹配" }
+            return result.found ? "找到一处匹配" : "没有匹配"
         }
-        guard let index = result.index, let count = result.count, count > 0 else { return "No matches" }
-        return "\(index) of \(count)\(result.more ? "+" : "")"
+        guard let index = result.index, let count = result.count, count > 0 else { return "没有匹配" }
+        return "第 \(index) 项，共 \(count) 项\(result.more ? "+" : "")"
     }
 
     /// ⌘F on the Settings tab: its Find a setting field takes the keys.
@@ -942,7 +942,7 @@ final class Browser: NSObject, ObservableObject {
         // An empty handler, not nil: see Tab.discard (#1031).
         tab.web.pauseAllMediaPlayback {}
         Store.interacted(with: tab.web)
-        announce("Paused")
+        announce("已暂停")
     }
 
     // MARK: - taking things off pages
@@ -981,7 +981,7 @@ final class Browser: NSObject, ObservableObject {
     func editSiteStyle() {
         guard styling == nil else { styling = nil; return }
         guard prefs.sitesStyles, let tab = active, tab.isWeb else { return }
-        guard !tab.shy else { return announce("Not in a private tab") }
+        guard !tab.shy else { return announce("隐私标签页中不可用") }
         guard let host = SiteStyles.host(of: tab.address) else { return }
         if veiling { stopHiding() }
         reviewing = false
@@ -1040,12 +1040,12 @@ final class Browser: NSObject, ObservableObject {
             list.removeLast()
             passingVeils[tab.id] = list
             tab.applyVeils(curtain.css(on: hereHost) + passingCSS(tab.id))
-            announce("It's back")
+            announce("已恢复")
             return
         }
         guard let host = hereHost, let back = curtain.undo(on: host) else { return }
         redress()
-        announce("\(back.label) is back")
+        announce("\(back.label) 已恢复")
     }
 
     /// The pointer resting on a row in the list brings that one thing back,
@@ -1070,7 +1070,7 @@ final class Browser: NSObject, ObservableObject {
         curtain.restoreAll(on: host)
         redress()
         reviewing = false
-        announce("Everything is back")
+        announce("全部已恢复")
     }
 
     /// Both the page in front of you and the one that loads next time.
@@ -1216,7 +1216,7 @@ final class Browser: NSObject, ObservableObject {
         offering = nil
         let login = offer.login
         guard Vault.save(host: login.host, user: login.user, password: login.password, used: Date(), clear: login.clear) else {
-            announce("The keychain refused it")
+            announce("钥匙串拒绝了此操作")
             return
         }
         relist()
@@ -1245,11 +1245,11 @@ final class Browser: NSObject, ObservableObject {
         cardOffering = nil
         guard CardKeeper.macHasPassword else { announce(CardKeeper.needsPassword); return }
         guard CardKeeper.shelf.keep(offer.secret, nickname: "", replacing: nil) != nil else {
-            announce(CardKeeper.macHasPassword ? "The keychain refused it" : CardKeeper.needsPassword)
+            announce(CardKeeper.macHasPassword ? "钥匙串拒绝了此操作" : CardKeeper.needsPassword)
             return
         }
         cardsChanged &+= 1
-        announce("\(offer.title) saved in Search")
+        announce("\(offer.title) 已保存到 Search")
     }
 
     func dropCardOffer() { cardOffering = nil }
@@ -1259,7 +1259,7 @@ final class Browser: NSObject, ObservableObject {
         guard let offer = cardOffering else { return }
         CardKeeper.never.insert(offer.site)
         cardOffering = nil
-        announce("Never for \(offer.site)")
+        announce("不再为 \(offer.site) 询问")
     }
 
     /// Bumped when Settings' list of cards or addresses should read again.
@@ -1300,7 +1300,7 @@ final class Browser: NSObject, ObservableObject {
         guard let offer = offering else { return }
         Vault.never(offer.login.host)
         offering = nil
-        announce("Never for \(offer.login.host)")
+        announce("不再为 \(offer.login.host) 询问")
     }
 
     /// The caret in a sign-in box: the accounts kept for this site, and the
@@ -1532,7 +1532,7 @@ final class Browser: NSObject, ObservableObject {
         guard let page = list.page, let origin = Tab.origin(of: page), Tab.origin(of: tab.pageAddress) == origin else { return }
         pickedInto = tab.id
         tab.fillContact(contact.fields, alone: alone, box: list.box, onlyOn: page, flash: !Motion.reduced) { [weak self] worked in
-            if !worked { self?.announce("Couldn't find the form's boxes anymore") }
+            if !worked { self?.announce("找不到表单的输入框了") }
         }
     }
 
@@ -1569,15 +1569,15 @@ final class Browser: NSObject, ObservableObject {
             tab.cardKinds(box: list.box, frame: frame, origin: origin) { [weak self] kinds in
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    guard !kinds.isEmpty else { self.announce("Couldn't find the card's boxes anymore"); return }
+                    guard !kinds.isEmpty else { self.announce("找不到卡片的输入框了"); return }
                     guard let secret = CardKeeper.shelf.secret(of: card.id, context: context) else {
-                        self.announce("The keychain didn't hand the card over")
+                        self.announce("钥匙串没有交出这张卡片")
                         return
                     }
                     tab.fillCard(secret.fields(for: Set(kinds)), box: list.box, frame: frame, origin: origin,
                                  flash: !Motion.reduced) { [weak self] filled in
                         MainActor.assumeIsolated {
-                            if filled <= 0 { self?.announce("Couldn't find the card's boxes anymore") }
+                            if filled <= 0 { self?.announce("找不到卡片的输入框了") }
                         }
                     }
                 }
@@ -1599,7 +1599,7 @@ final class Browser: NSObject, ObservableObject {
         pickedInto = tab.id
         if list.nameOnly {
             tab.fillName(apple.user) { [weak self] worked in
-                if !worked { self?.announce("Couldn't find the sign-in fields anymore") }
+                if !worked { self?.announce("找不到登录字段了") }
             }
             return
         }
@@ -1608,7 +1608,7 @@ final class Browser: NSObject, ObservableObject {
             let found = await keeper.password(for: apple.user, host: appleHost, tab: tab.id)
             guard let self else { return }
             guard let found else {
-                announce("Apple Passwords didn't hand that password over")
+                announce("Apple 密码没有交出该密码")
                 return
             }
             // Touch ID can take a while: the page must still be the one
@@ -1621,7 +1621,7 @@ final class Browser: NSObject, ObservableObject {
             // Over https only, on that host (just checked), and in the page
             // that very origin, port and all (Tab.fill).
             tab.fill(user: apple.user, password: found.password, onlyOn: tab.pageAddress) { [weak self] worked in
-                if !worked { self?.announce("Couldn't find the sign-in fields anymore") }
+                if !worked { self?.announce("找不到登录字段了") }
             }
         }
     }
@@ -1643,7 +1643,7 @@ final class Browser: NSObject, ObservableObject {
             let value = await keeper.code(of: code, host: appleHost, tab: tab.id)
             guard let self else { return }
             guard let value else {
-                announce("Apple Passwords didn't hand that code over")
+                announce("Apple 密码没有交出该验证码")
                 return
             }
             // Touch ID can take a while: the page must still be the one
@@ -1653,7 +1653,7 @@ final class Browser: NSObject, ObservableObject {
                   let page = tab.pageAddress
             else { return }
             tab.fillCode(value, onlyOn: page) { [weak self] worked in
-                if !worked { self?.announce("Couldn't find the box for the code anymore") }
+                if !worked { self?.announce("找不到验证码输入框了") }
             }
         }
     }
@@ -1777,7 +1777,7 @@ final class Browser: NSObject, ObservableObject {
         // A first step: the name alone, the password waits for its page.
         if list.nameOnly {
             tab.fillName(login.user) { [weak self] worked in
-                if !worked { self?.announce("Couldn't find the sign-in fields anymore") }
+                if !worked { self?.announce("找不到登录字段了") }
             }
             return
         }
@@ -1803,11 +1803,11 @@ final class Browser: NSObject, ObservableObject {
               (tab.pageAddress?.scheme?.lowercased() == "http") == clear
         else { return }
         guard let login = Vault.login(kept) else {
-            announce("The keychain refused it")
+            announce("钥匙串拒绝了此操作")
             return
         }
         tab.fill(user: login.user, password: login.password, onlyOn: tab.pageAddress) { [weak self] worked in
-            if !worked { self?.announce("Couldn't find the sign-in fields anymore") }
+            if !worked { self?.announce("找不到登录字段了") }
         }
         Vault.touch(login)
     }
@@ -1904,11 +1904,11 @@ final class Browser: NSObject, ObservableObject {
 
     func keep(host: String, user: String, password: String) {
         guard Vault.save(host: host, user: user, password: password) else {
-            announce("The keychain refused it")
+            announce("钥匙串拒绝了此操作")
             return
         }
         relist()
-        announce("Kept for \(host)")
+        announce("已为 \(host) 保存")
     }
 
     func forget(_ login: Kept) {
@@ -1929,7 +1929,7 @@ final class Browser: NSObject, ObservableObject {
         let many = count == 1 ? "1 password" : "\(count) passwords"
         Ask.sure(
             count == 1 ? "Remove 1 Password?" : "Remove \(count) Passwords?",
-            detail: "They're taken out of your keychain. Only the passwords Search keeps are removed: password managers, other apps and other browsers keep theirs. This can't be undone.",
+            detail: "它们会被从你的钥匙串中移除。只会移除 Search 保存的密码：密码管理器、其他 App 和其他浏览器保存的密码不受影响。此操作无法撤销。",
             confirm: "Remove",
             returnCancels: true
         ) { [weak self] in
@@ -1966,21 +1966,21 @@ final class Browser: NSObject, ObservableObject {
             // Read here, once the Mac has said who this is: what the panel
             // drew its list from holds no secrets.
             guard let password = Vault.secret(of: login) else {
-                self.announce("The keychain refused it")
+                self.announce("钥匙串拒绝了此操作")
                 return
             }
             copySecret(password)
-            announce("Password copied")
+            announce("密码已拷贝")
         }
     }
 
     func copyBenchToken() {
         guard let token = Bench.shared.token else {
-            announce("The bench isn't listening")
+            announce("Bench 未在监听")
             return
         }
         copySecret(token)
-        announce("Bench token copied")
+        announce("Bench 令牌已拷贝")
     }
 
     private func copySecret(_ secret: String) {
@@ -2021,11 +2021,11 @@ final class Browser: NSObject, ObservableObject {
             let locked = found.undecrypted > 0 ? " (\(found.undecrypted) couldn't be decrypted)" : ""
             announce((kept == 0 ? "Nothing new in \(name)" : "\(kept) passwords from \(name)") + locked)
         case .failure(Chromium.Trouble.noPassphrase):
-            announce("\(name) didn't give up its keychain key")
+            announce("\(name) 没有交出它的钥匙串密钥")
         case .failure(Mozilla.Trouble.primaryPassword):
-            announce("\(name) has a primary password — export your passwords from it (Settings › Passwords › ⋯ › Export) and bring in the CSV file")
+            announce("\(name) 设有主密码 —— 请先从它那里导出密码（设置 › 密码 › ⋯ › 导出），再导入该 CSV 文件")
         case .failure:
-            announce("Nothing readable in \(name)")
+            announce("\(name) 中没有可读内容")
         }
     }
 
@@ -2064,12 +2064,12 @@ final class Browser: NSObject, ObservableObject {
         panel.allowsMultipleSelection = false
         if replacing {
             panel.allowedContentTypes = [.html]
-            panel.prompt = "Replace"
-            panel.message = "A bookmarks file (.html), as File › Export Bookmarks… saves one: its bookmarks take the place of the ones here."
+            panel.prompt = "替换"
+            panel.message = "书签文件（.html），即「文件 › 导出书签…」保存的那种：其中的书签会替换这里的书签。"
         } else {
             panel.allowedContentTypes = [.html, .commaSeparatedText, .plainText, .zip, .json]
-            panel.prompt = "Bring In"
-            panel.message = "A file another browser exported: bookmarks (.html), passwords (.csv), Safari's File › Export Browsing Data (.zip), or a Search spaces file (.json)."
+            panel.prompt = "导入"
+            panel.message = "其他浏览器导出的文件：书签（.html）、密码（.csv）、Safari 的「文件 › 导出浏览数据」（.zip），或 Search 的空间文件（.json）。"
         }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         // Search's own spaces file (File › Export Spaces…): its spaces.
@@ -2088,8 +2088,8 @@ final class Browser: NSObject, ObservableObject {
             ? "Replace the \(count(current)) in \(profiles.profile(profileID).name) with the \(count(incoming)) in the file?"
             : "Replace your \(count(current)) with the \(count(incoming)) in the file?"
         alert.informativeText = Browser.replacingDetail(dropped: dropped)
-        alert.addButton(withTitle: "Replace").hasDestructiveAction = true
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "替换").hasDestructiveAction = true
+        alert.addButton(withTitle: "取消")
         return alert.runModal() == .alertFirstButtonReturn
     }
 
@@ -2110,11 +2110,11 @@ final class Browser: NSObject, ObservableObject {
     /// What Replace Bookmarks… says under its question: what goes, that
     /// sync takes it everywhere, and what in the file won't come.
     static func replacingDetail(dropped: Int) -> String {
-        var text = "Every bookmark and folder here now goes, and the file's take their place. With sync on, your other devices get the change too. A copy of the ones here is kept in Backups; to keep one of your own, cancel and choose File › Export Bookmarks…"
+        var text = "这里现有的书签和文件夹都会被换掉，由文件里的那些接手。开着同步时，你其他设备上的也会跟着变。这里的那份会在「备份」里留一份；想自己留一份，就取消然后选「文件 › 导出书签…」"
         if dropped > 0 {
             text += "\n\n" + (dropped == 1
-                ? "1 link in the file isn't a web address (a bookmarklet or a file, say) and won't come in."
-                : "\(dropped.formatted()) links in the file aren't web addresses (bookmarklets or files, say) and won't come in.")
+                ? "文件里有 1 个链接不是网址（比如书签小工具或文件），不会导进来。"
+                : "文件里有 \(dropped.formatted()) 个链接不是网址（比如书签小工具或文件），不会导进来。")
         }
         return text
     }
@@ -2124,9 +2124,9 @@ final class Browser: NSObject, ObservableObject {
     /// there are some here to lose); a no brings nothing in.
     @discardableResult
     func takeFile(_ url: URL, replacing confirm: ((_ incoming: Int, _ current: Int, _ dropped: Int) -> Bool)? = nil) async -> FileTake {
-        guard !Browser.fileImportTerminating, fileImport == nil else { return FileTake(said: "An import is already running", bookmarks: 0, already: 0, places: 0, kept: 0, skipped: 0, cancelled: false) }
+        guard !Browser.fileImportTerminating, fileImport == nil else { return FileTake(said: "已经有一个导入在进行了", bookmarks: 0, already: 0, places: 0, kept: 0, skipped: 0, cancelled: false) }
         let id = UUID()
-        fileImport = FileImportJob(id: id, filename: url.lastPathComponent, message: "Reading…")
+        fileImport = FileImportJob(id: id, filename: url.lastPathComponent, message: "正在读取…")
         let control = ImportFile.Control { [weak self] progress in
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.fileImport?.id == id, self.fileImport?.cancelling == false else { return }
@@ -2331,7 +2331,7 @@ final class Browser: NSObject, ObservableObject {
         cleared.notify(queue: .main, execute: done)
         // And the tabs Backups kept copies of (see Backups).
         Backups.wipe()
-        announce("Signed out of everything")
+        announce("已从所有网站退出登录")
     }
 
     /// Only what was fetched to draw pages, not what identifies you: the
@@ -2358,7 +2358,7 @@ final class Browser: NSObject, ObservableObject {
         // checks), kept in ~/Library/Caches beside WebKit's (idea 1438).
         URLCache.shared.removeAllCachedResponses()
         cleared.notify(queue: .main, execute: done)
-        announce("Cache cleared")
+        announce("缓存已清除")
     }
 
     /// `space`: nil for everywhere you have been, or a space for the
@@ -2409,13 +2409,13 @@ final class Browser: NSObject, ObservableObject {
             Backups.wipe()
         }
         switch span {
-        case .lastHour: announce("Cleared the last hour")
-        case .today: announce("Cleared today's history")
-        case .todayAndYesterday: announce("Cleared today and yesterday")
-        case .lastDay: announce("Cleared the last 24 hours")
-        case .lastWeek: announce("Cleared the last 7 days")
-        case .lastMonth: announce("Cleared the last 30 days")
-        case .all, .custom: announce("History cleared")
+        case .lastHour: announce("已清除最近一小时")
+        case .today: announce("已清除今天的历史记录")
+        case .todayAndYesterday: announce("已清除今天和昨天")
+        case .lastDay: announce("已清除最近 24 小时")
+        case .lastWeek: announce("已清除最近 7 天")
+        case .lastMonth: announce("已清除最近 30 天")
+        case .all, .custom: announce("历史记录已清除")
         }
     }
 
@@ -2628,7 +2628,7 @@ final class Browser: NSObject, ObservableObject {
             Store.settings.removeObject(forKey: key)
         }
         SiteNotifications.shared.objectWillChange.send()
-        announce("Camera, microphone, location and notification choices forgotten")
+        announce("摄像头、麦克风、位置与通知的选择已忘记")
     }
 
     /// What was last answered to a page asking where you are, in a test run
@@ -3209,7 +3209,7 @@ final class Browser: NSObject, ObservableObject {
         guard renamesInPlace(tab) else {
             cancelTabEdit()
             let shown = tab.label
-            Ask.name("Rename Tab", detail: "Without a name, the tab shows its page's title.",
+            Ask.name("重命名标签页", detail: "不填名称时，标签页显示页面的标题。",
                      placeholder: tab.title, initial: shown, confirm: "Rename", empty: true) { [weak self, weak tab] typed in
                 guard let self, let tab else { return }
                 // Rename pressed on the title as it came: still no name (see commitTabEdit).
@@ -3356,7 +3356,7 @@ final class Browser: NSObject, ObservableObject {
         guard let url = (tab ?? tabInFront)?.address else { return }
         board.clearContents()
         board.setString(url.absoluteString, forType: .string)
-        announce("Address copied")
+        announce("地址已拷贝")
     }
 
     /// Edit › Paste and Match Style: the clipboard as plain text, in the
@@ -3369,7 +3369,7 @@ final class Browser: NSObject, ObservableObject {
     func copyCleanLink(of tab: Tab? = nil) {
         guard let url = (tab ?? tabInFront)?.address else { return }
         CleanLink.copy(url)
-        announce("Clean link copied")
+        announce("干净链接已拷贝")
     }
 
     static func ownTitle(of tab: Tab) -> String {
@@ -3386,7 +3386,7 @@ final class Browser: NSObject, ObservableObject {
         guard let tab = tab ?? tabInFront, let url = tab.address else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(Browser.markdownLink(Browser.ownTitle(of: tab), url), forType: .string)
-        announce("Link copied")
+        announce("链接已拷贝")
     }
 
     /// A page as a Markdown link, its title the text. A backslash first, so
@@ -3825,12 +3825,12 @@ final class Browser: NSObject, ObservableObject {
             if prefs.bench {
                 Bench.shared.start(for: self)
             } else if prefs.benchRefused {
-                announce("“Let a script drive Search” was turned on outside Settings, and stays off")
+                announce("「允许脚本驱动 Search」是在设置之外开启的，现保持关闭")
             }
             if prefs.agents {
                 AgentControl.shared.start()
             } else if prefs.agentsRefused {
-                announce("“Let coding agents use Search” was turned on outside Settings, and stays off")
+                announce("「允许编码代理使用 Search」是在设置之外开启的，现保持关闭")
             }
             welcoming = !prefs.welcomed
             newsShowing = WhatsNew.due(prefs: prefs, welcoming: welcoming)
@@ -4261,7 +4261,7 @@ final class Browser: NSObject, ObservableObject {
                     announce(Bench.shared.running ? "Scripts can drive Search — see ./bench" : "The bench couldn't open")
                 } else {
                     Bench.shared.stop()
-                    announce("The bench is closed")
+                    announce("Bench 已关闭")
                 }
             }
             .store(in: &bag)
@@ -6416,7 +6416,7 @@ final class Browser: NSObject, ObservableObject {
         tab.takeMarkdown(document, editor: editor)
         tabs.append(tab)
         select(tab)
-        announce("Kept \(document.url.lastPathComponent) open — it has unsaved changes")
+        announce("已保持 \(document.url.lastPathComponent) 打开 —— 它有未保存的改动")
     }
 
     /// ⌘T or ⇧⌘N with every window closed: the menus act on the window
@@ -6966,17 +6966,17 @@ final class Browser: NSObject, ObservableObject {
         guard let batch = ghost.batch else { return ghost.label }
         let count = ghosts.filter { $0.batch == batch }.count
         switch ghost.kind {
-        case .group: return "Closed Group"
-        case .clear: return count == 1 ? "Cleared Tab" : "\(count) Cleared Tabs"
-        case .tabs: return count == 1 ? "Closed Tab" : "\(count) Closed Tabs"
+        case .group: return "已关闭的组"
+        case .clear: return count == 1 ? "已清除的标签页" : "\(count) 个已清除的标签页"
+        case .tabs: return count == 1 ? "已关闭的标签页" : "\(count) 个已关闭的标签页"
         }
     }
 
     /// What ⇧⌘T brings back: one bulk close, or the last tab or window.
     var reopenTitle: String {
         guard let last = ghosts.last, last.batch != nil,
-              (Browsers.lastClosedAt ?? .distantPast) <= last.at else { return "Reopen Closed Tab" }
-        return "Reopen \(closedTitle(for: last))"
+              (Browsers.lastClosedAt ?? .distantPast) <= last.at else { return "重新打开关闭的标签页" }
+        return "重新打开\(closedTitle(for: last))"
     }
 
     /// Everything one bulk close closed, back as it was: each tab
@@ -7193,7 +7193,7 @@ final class Browser: NSObject, ObservableObject {
             if unsaved {
                 Ask.sure(
                     "Move Tab?",
-                    detail: "This page has unsaved form entries. It will reopen in “\(destination.name)” with that Space’s sign-ins, so the entries may be lost.",
+                    detail: "此页面有未保存的表单内容。它会在「\(destination.name)」中按该空间的登录状态重新打开，这些内容可能会丢失。",
                     confirm: "Move",
                     then: complete
                 )
@@ -7234,7 +7234,7 @@ final class Browser: NSObject, ObservableObject {
             guard unsaved else { return complete() }
             Ask.sure(
                 "Move Group?",
-                detail: "A page in this group has unsaved form entries. The group will reopen in “\(destination.name)” with that Space’s sign-ins, so the entries may be lost.",
+                detail: "此分组中有页面留有未保存的表单内容。该分组会在「\(destination.name)」中按该空间的登录状态重新打开，这些内容可能会丢失。",
                 confirm: "Move",
                 then: complete
             )
@@ -7256,7 +7256,7 @@ final class Browser: NSObject, ObservableObject {
         for tab in members { finishMove(tab, toSpace: destination.id, group: group, quietly: true) }
         writeSession(now: true)
         if let row = parked[destination.id] { writeSession(now: true, space: destination.id, row: row) }
-        announce("Moved \(group.name) to \(destination.name)")
+        announce("已将 \(group.name) 移到 \(destination.name)")
     }
 
     /// Move to Space with several tabs picked: each goes as Move to Space
@@ -7288,7 +7288,7 @@ final class Browser: NSObject, ObservableObject {
             for tab in going { self.finishMove(tab, toSpace: id, quietly: true) }
             self.writeSession(now: true)
             if let row = self.parked[id] { self.writeSession(now: true, space: id, row: row) }
-            self.announce("Moved \(going.count) tabs to \(destination.name)")
+            self.announce("已将 \(going.count) 个标签页移到 \(destination.name)")
             then?()
         }
         let store = Spaces.store(for: id)
@@ -7303,7 +7303,7 @@ final class Browser: NSObject, ObservableObject {
             guard unsaved else { return complete() }
             Ask.sure(
                 "Move Tabs?",
-                detail: "A page among these tabs has unsaved form entries. They will reopen in “\(destination.name)” with that Space’s sign-ins, so the entries may be lost.",
+                detail: "这些标签页中有页面留有未保存的表单内容。它们会在「\(destination.name)」中按该空间的登录状态重新打开，这些内容可能会丢失。",
                 confirm: "Move",
                 then: complete
             )
@@ -7334,7 +7334,7 @@ final class Browser: NSObject, ObservableObject {
             guard unsaved else { return complete() }
             Ask.sure(
                 "Move Tab?",
-                detail: "This page has unsaved form entries. It will reopen in “\(destination.name)” with that Space’s sign-ins, so the entries may be lost.",
+                detail: "此页面有未保存的表单内容。它会在「\(destination.name)」中按该空间的登录状态重新打开，这些内容可能会丢失。",
                 confirm: "Move",
                 then: complete
             )
@@ -7414,7 +7414,7 @@ final class Browser: NSObject, ObservableObject {
         }
         guard !quietly else { return }
         writeSession(now: true, space: source, row: from)
-        announce("Moved to \(destination.name)")
+        announce("已移到 \(destination.name)")
     }
 
     /// A group carried from one space's panel to another's (SpacesSpread.swift):
@@ -7444,7 +7444,7 @@ final class Browser: NSObject, ObservableObject {
             } else if let to = self.parked[target] {
                 self.writeSession(now: true, space: target, row: to)
             }
-            self.announce("Moved \(group.name) to \(destination.name)")
+            self.announce("已将 \(group.name) 移到 \(destination.name)")
         }
         let store = Spaces.store(for: target)
         guard members.contains(where: { !$0.shy && $0.store !== store }) else { return complete() }
@@ -7458,7 +7458,7 @@ final class Browser: NSObject, ObservableObject {
             guard unsaved else { return complete() }
             Ask.sure(
                 "Move Group?",
-                detail: "A page in this group has unsaved form entries. The group will reopen in “\(destination.name)” with that Space’s sign-ins, so the entries may be lost.",
+                detail: "此分组中有页面留有未保存的表单内容。该分组会在「\(destination.name)」中按该空间的登录状态重新打开，这些内容可能会丢失。",
                 confirm: "Move",
                 then: complete
             )
@@ -7547,7 +7547,7 @@ final class Browser: NSObject, ObservableObject {
         guard !quietly else { return true }
         writeSession(now: true)
         writeSession(now: true, space: id, row: row)
-        announce("Moved to \(destination.name)")
+        announce("已移到 \(destination.name)")
         return true
     }
 
@@ -8809,7 +8809,7 @@ final class Browser: NSObject, ObservableObject {
         typed = ""
         editing = false
         focusRequest += 1
-        announce("A tab that keeps nothing")
+        announce("一个不保留任何内容的标签页")
         return tab
     }
 
@@ -8987,7 +8987,7 @@ final class Browser: NSObject, ObservableObject {
             let wrote = (try? data.write(to: file, options: .atomic)) != nil
             if wrote, marked { Browser.markDownloaded(file) }
             DispatchQueue.main.async {
-                if wrote { self?.announce("Saved \(file.lastPathComponent)", file: file) } else { self?.announce(failed) }
+                if wrote { self?.announce("已存储 \(file.lastPathComponent)", file: file) } else { self?.announce(failed) }
                 finished?(wrote)
             }
         }
@@ -9434,12 +9434,12 @@ final class Browser: NSObject, ObservableObject {
                 case "refused":
                     if let spaceRequest { _ = self.spaceFloat.finish(spaceRequest) }
                     letGo()
-                    if !quietly { self.announce("This page keeps its video to itself") }
+                    if !quietly { self.announce("此页面不允许取用其视频") }
                 default:
                     letGo()
                     if let otherwise { return self.picture(otherwise, quietly: quietly, toggle: toggle, spaceRequest: spaceRequest) }
                     if let spaceRequest { _ = self.spaceFloat.finish(spaceRequest) }
-                    if !quietly { self.announce("Nothing is playing here") }
+                    if !quietly { self.announce("这里没有正在播放的内容") }
                 }
             }
         }
@@ -9630,7 +9630,7 @@ final class Browser: NSObject, ObservableObject {
         guard let found = answer as? [String: Any], found["floating"] as? Bool == true else {
             if let otherwise { return lift(otherwise, quietly: quietly, spaceRequest: spaceRequest) }
             if let spaceRequest { _ = spaceFloat.finish(spaceRequest) }
-            if !quietly { announce("Nothing is playing here") }
+            if !quietly { announce("这里没有正在播放的内容") }
             return
         }
         guard finishSpaceFloat(spaceRequest, tab: tab, system: false) else { return }
@@ -9728,7 +9728,7 @@ final class Browser: NSObject, ObservableObject {
                 tab.applyVeils(curtain.css(on: host) + passingCSS(tab.id))
                 tab.stillShows(veil.target) { [weak self, weak tab] shows in
                     guard let self, let tab else { return }
-                    guard shows else { return announce("Hidden on this page — ⌘Z puts it back") }
+                    guard shows else { return announce("已在此页面隐藏 —— 按 ⌘Z 恢复") }
                     passingVeils[tab.id]?.removeAll { $0.selector == selector }
                     tab.applyVeils(curtain.css(on: host) + passingCSS(tab.id))
                     announce(Self.keptOnScreen)
@@ -9743,7 +9743,7 @@ final class Browser: NSObject, ObservableObject {
             // neither kept nor listed.
             tab.stillShows(veil.target) { [weak self, weak tab] shows in
                 guard let self, let tab else { return }
-                guard shows else { return announce("Hidden — ⌘Z puts it back") }
+                guard shows else { return announce("已隐藏 —— 按 ⌘Z 恢复") }
                 if let veil = curtain.veils(on: host).first(where: { $0.selector == selector }) {
                     curtain.restore(veil, on: host)
                 }
@@ -9838,7 +9838,7 @@ final class Browser: NSObject, ObservableObject {
             self?.cardSent(from: tab, site: host, fields)
         }
         tab.onPickTrouble = { [weak self] _, reason in
-            self?.announce("Couldn't hide that — \(reason)")
+            self?.announce("无法隐藏 —— \(reason)")
         }
 
         // The line at the bottom doubles as the zoom read-out: it keeps being
@@ -10819,7 +10819,7 @@ final class Browser: NSObject, ObservableObject {
         guard let tab = active else { return }
         tab.toggleReader { [weak self] worked in
             guard !worked else { return }
-            self?.announce("Nothing to read on this page")
+            self?.announce("此页面没有可阅读的内容")
         }
     }
 
@@ -11252,10 +11252,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
                 let name = Mail.webmail.title
                 ask(from: webView, show: {
                     let alert = NSAlert()
-                    alert.messageText = "Write an email in \u{201C}\(name)\u{201D}?"
+                    alert.messageText = "要在「\(name)」中写邮件吗？"
                     alert.informativeText = "\(webView.url?.host() ?? "This page") wants to start an email."
-                    alert.addButton(withTitle: "Write")
-                    alert.addButton(withTitle: "Cancel")
+                    alert.addButton(withTitle: "撰写")
+                    alert.addButton(withTitle: "取消")
                     Dialogs.show(alert, over: webView) { [weak self, weak source] answer in
                         guard answer == .alertFirstButtonReturn else { return }
                         self?.openCompose(compose, beside: source)
@@ -11301,10 +11301,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // Over its own tab only, as a page's own questions are (see ask).
         ask(from: webView, show: {
             let alert = NSAlert()
-            alert.messageText = "Open \u{201C}\(name)\u{201D}?"
-            alert.informativeText = "\(webView.url?.host() ?? "This page") wants to open \(name)."
-            alert.addButton(withTitle: "Open")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = "要打开「\(name)」吗？"
+            alert.informativeText = "\(webView.url?.host() ?? "此页面")想要打开 \(name)。"
+            alert.addButton(withTitle: "打开")
+            alert.addButton(withTitle: "取消")
             // The box, only where there is a pair to keep. Unticked each
             // time: a yes for this link is not a yes for every one after.
             let offered = site.flatMap { site in appID.map { (site, $0) } }
@@ -11596,7 +11596,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     /// A click on the line goes to the tab, as Arc's does (#1897).
     private func sayOpenedBehind(_ foreground: Bool) {
         guard !foreground, folded, !isPopup, prefs.saysOpenedBehind else { return }
-        announce("Opened in a new tab", tab: openedBehindLast.flatMap { id in tabs.contains { $0.id == id } ? id : nil })
+        announce("已在新标签页中打开", tab: openedBehindLast.flatMap { id in tabs.contains { $0.id == id } ? id : nil })
     }
 
     /// The line's tab, from a click on the line; the line goes with it.
@@ -12217,10 +12217,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     private static func name(for type: WKMediaCaptureType) -> String {
         switch type {
-        case .camera: return "camera"
-        case .microphone: return "microphone"
-        case .cameraAndMicrophone: return "camera and microphone"
-        @unknown default: return "camera and microphone"
+        case .camera: return "摄像头"
+        case .microphone: return "麦克风"
+        case .cameraAndMicrophone: return "摄像头和麦克风"
+        @unknown default: return "摄像头和麦克风"
         }
     }
 
@@ -12582,7 +12582,7 @@ extension Browser: WKDownloadDelegate {
         if chosen == nil { fetches.entry(for: download)?.retryName = prefs.asksWhereToSave || askedInstead ? file.lastPathComponent : name }
         if chosen == nil { fetches.entry(for: download)?.inDefaultFolder = !prefs.asksWhereToSave && !askedInstead }
         completionHandler(file)
-        announce("Downloading \(file.lastPathComponent)")
+        announce("正在下载 \(file.lastPathComponent)")
     }
 
     func downloadDidFinish(_ download: WKDownload) {
@@ -12594,14 +12594,14 @@ extension Browser: WKDownloadDelegate {
         (ended?.owner ?? self).relinquish(download)
         guard ended != nil else { return }
         guard let file else {
-            announce("Download finished")
+            announce("下载完成")
             return
         }
         // Where it came from goes with it only where the list keeps it too:
         // never a private page's, nor one whose history was cleared.
         Browser.markDownloaded(file, from: listed && entry?.addressForgotten != true ? source : nil)
         guard listed else {
-            announce("Saved \(file.lastPathComponent)")
+            announce("已存储 \(file.lastPathComponent)")
             return
         }
         if #available(macOS 15.4, *), let asked = source,
@@ -12632,10 +12632,10 @@ extension Browser: WKDownloadDelegate {
             if webView.configuration.websiteDataStore.isPersistent, anyTab(for: webView)?.shy != true {
                 saved(file, from: originatingURL)
             } else {
-                announce("Saved \(file.lastPathComponent)")
+                announce("已存储 \(file.lastPathComponent)")
             }
         } catch {
-            announce("Download failed")
+            announce("下载失败")
         }
     }
 
@@ -12779,7 +12779,7 @@ extension Browser: WKDownloadDelegate {
     private func saved(_ file: URL, from source: URL?, keepsAddress: Bool = true) {
         loot.add(Keep(name: file.lastPathComponent, from: source?.host() ?? "", path: file.path, date: Date(),
                       address: keepsAddress ? Keep.address(of: source) : nil))
-        announce("Saved \(file.lastPathComponent)", file: file)
+        announce("已存储 \(file.lastPathComponent)", file: file)
     }
 
     func download(
@@ -12795,7 +12795,7 @@ extension Browser: WKDownloadDelegate {
             DispatchQueue.main.async { [weak self] in self?.moveAfterRefusal(entry) }
             return
         }
-        if ended.announceFailure { announce("Download failed") }
+        if ended.announceFailure { announce("下载失败") }
     }
 
     /// A download the downloads folder refused before a byte was written
@@ -12841,7 +12841,7 @@ extension Browser: WKDownloadDelegate {
             let waiting = Browser.waitingAfterRefusal ?? []
             Browser.waitingAfterRefusal = nil
             guard let picked else {
-                announce("Download failed")
+                announce("下载失败")
                 return
             }
             keepDownloadsFolder(picked.deletingLastPathComponent(), for: refused)

@@ -57,9 +57,9 @@ enum SleepPace: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .later: return "Later"
-        case .normal: return "Normal"
-        case .sooner: return "Sooner"
+        case .later: return "较久"
+        case .normal: return "正常"
+        case .sooner: return "较快"
         }
     }
 
@@ -75,9 +75,9 @@ enum SleepPace: String, CaseIterable, Identifiable {
     /// What the line in Settings says under the choice.
     var detail: String {
         switch self {
-        case .later: return "After two hours away."
-        case .normal: return "After half an hour away."
-        case .sooner: return "After ten minutes away."
+        case .later: return "离开两小时后。"
+        case .normal: return "离开半小时后。"
+        case .sooner: return "离开十分钟后。"
         }
     }
 
@@ -308,7 +308,7 @@ extension Browser {
     func sleepFront() {
         guard let tab = active, tab.isWeb, activeSplit == nil else { return }
         if let reason = awake(because: tab, onScreen: false, byHand: true) {
-            announce("Stays awake: \(reason)")
+            announce("保持唤醒：\(reason)")
             return
         }
         tab.unsaved { [weak self, weak tab] typed in
@@ -317,7 +317,7 @@ extension Browser {
                 guard let self, let tab, self.active === tab else { return }
                 self.leave(tab)
                 self.sleep(tab, byHand: true, typedOK: true) { outcome in
-                    if outcome != "asleep" { self.announce("Stays awake: \(outcome)") }
+                    if outcome != "asleep" { self.announce("保持唤醒：\(outcome)") }
                 }
             }
             // Asked for by name: something typed asks first rather than
@@ -332,13 +332,13 @@ extension Browser {
     func sleepByHand(_ tab: Tab, done: ((String) -> Void)? = nil) {
         sleep(tab, byHand: true) { [weak self, weak tab] outcome in
             guard outcome == Browser.typedReason, let self, let tab else {
-                if outcome != "asleep" { self?.announce("Stays awake: \(outcome)") }
+                if outcome != "asleep" { self?.announce("保持唤醒：\(outcome)") }
                 done?(outcome)
                 return
             }
             Browser.askSleepTyped(then: {
                 self.sleep(tab, byHand: true, typedOK: true) { outcome in
-                    if outcome != "asleep" { self.announce("Stays awake: \(outcome)") }
+                    if outcome != "asleep" { self.announce("保持唤醒：\(outcome)") }
                     done?(outcome)
                 }
             }, cancelled: { done?("cancelled") })
@@ -356,7 +356,7 @@ extension Browser {
             sleep(each, byHand: true) { [weak self] outcome in
                 guard !announced, outcome != "asleep", outcome != "already asleep" else { return }
                 announced = true
-                self?.announce("Stays awake: \(outcome)")
+                self?.announce("保持唤醒：\(outcome)")
             }
         }
     }
@@ -367,8 +367,8 @@ extension Browser {
     /// The question Put to Sleep asks of a page holding something typed,
     /// as a sheet on the window in front.
     static func askSleepTyped(then: @escaping () -> Void, cancelled: (() -> Void)? = nil) {
-        Ask.sure("Put Tab to Sleep?",
-                 detail: "This page may have text that isn\u{2019}t saved yet. Put it to sleep anyway?",
+        Ask.sure("让标签页休眠？",
+                 detail: "此页面可能有尚未保存的文字。仍要让标签页休眠吗？",
                  confirm: "Put to Sleep", then: then, cancelled: cancelled)
     }
 

@@ -74,19 +74,19 @@ struct SettingsPanel: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .general: return "General"
-            case .appearance: return "Appearance"
-            case .themes: return "Themes"
-            case .tabs: return "Tabs"
-            case .browsing: return "Browsing"
-            case .spaces: return "Spaces & Pins"
-            case .passwords: return "Passwords"
-            case .privacy: return "Privacy"
+            case .general: return "通用"
+            case .appearance: return "外观"
+            case .themes: return "主题"
+            case .tabs: return "标签页"
+            case .browsing: return "浏览"
+            case .spaces: return "空间与固定项"
+            case .passwords: return "密码"
+            case .privacy: return "隐私"
             case .ai: return "AI"
-            case .extensions: return "Extensions"
-            case .keyboard: return "Keyboard & Mouse"
-            case .about: return "About"
-            case .whatsNew: return "What's New"
+            case .extensions: return "扩展"
+            case .keyboard: return "键盘与鼠标"
+            case .about: return "关于"
+            case .whatsNew: return "新功能"
             }
         }
         var icon: String {
@@ -231,7 +231,7 @@ struct SettingsPanel: View {
     private var pages: some View {
         let counts = Dictionary(grouping: hits, by: \.page).mapValues(\.count)
         return VStack(alignment: .leading, spacing: 2) {
-            Text("Settings")
+            Text("设置")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 10)
@@ -342,7 +342,7 @@ struct SettingsPanel: View {
                     .foregroundStyle(Palette.muted)
                 ZStack(alignment: .leading) {
                     if typed.isEmpty {
-                        Text("Find a setting").foregroundStyle(Palette.muted.opacity(0.8))
+                        Text("查找设置").foregroundStyle(Palette.muted.opacity(0.8))
                     }
                     TextField("", text: $typed)
                         .textFieldStyle(.plain)
@@ -351,7 +351,7 @@ struct SettingsPanel: View {
                         // Escape empties it; empty, it lets go of the keys,
                         // for Tab and the arrows to move around Settings.
                         .onExitCommand { if typed.isEmpty { focus.wrappedValue = false } else { typed = "" } }
-                        .accessibilityLabel("Find a setting")
+                        .accessibilityLabel("查找设置")
                 }
                 .font(.system(size: 12.5))
                 if typed.isEmpty {
@@ -398,7 +398,7 @@ struct SettingsPanel: View {
                     Spacer(minLength: 0)
                     if dot, count == nil {
                         Circle().fill(Palette.ink).frame(width: 6, height: 6)
-                            .accessibilityLabel("New")
+                            .accessibilityLabel("新")
                     }
                     if let count, count > 0 {
                         Text("\(count)")
@@ -438,13 +438,13 @@ struct SettingsPanel: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Palette.ink)
                 }
-                Text(searching ? "Settings matching “\(query.trimmingCharacters(in: .whitespaces))”" : page.title)
+                Text(searching ? "匹配「\(query.trimmingCharacters(in: .whitespaces))」的设置" : page.title)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
                 Spacer()
                 if !asTab {
-                    Door(icon: "xmark", help: "Done   esc") { browser.tuning = false }
+                    Door(icon: "xmark", help: "完成   esc") { browser.tuning = false }
                 }
             }
             .padding(.bottom, 18)
@@ -488,7 +488,7 @@ struct SettingsPanel: View {
             groups(of: page)
         case .keyboard:
             groups(of: page)
-            GroupBlock(title: "Shortcuts", icon: "command") {
+            GroupBlock(title: "快捷键", icon: "command") {
                 if let navigation = SettingsIndex.item("keys.singleNavigation") {
                     Card { row(navigation) }
                 }
@@ -496,7 +496,7 @@ struct SettingsPanel: View {
             }
         case .privacy:
             groups(of: page)
-            GroupBlock(title: "Proxy", icon: "network") {
+            GroupBlock(title: "代理", icon: "network") {
                 ProxySettings()
             }
         case .extensions:
@@ -523,8 +523,8 @@ struct SettingsPanel: View {
                 Text("Search \(release.version)")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                Text((release.changes == nil ? "" : WhatsNew.summary(release) + ". ")
-                     + (release.highlights.isEmpty ? "Everything is already set as it should be: try what you like, at your own pace." : "What changed, and nothing to decide."))
+                Text((release.changes == nil ? "" : WhatsNew.summary(release) + "。")
+                     + (release.highlights.isEmpty ? "一切已按应有的样子设置好：按自己的节奏随便试。" : "有哪些变化，无需你做选择。"))
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -534,12 +534,12 @@ struct SettingsPanel: View {
                 Card { HighlightList(highlights: release.highlights).padding(14) }
             }
             if !items.isEmpty {
-                GroupBlock(title: "New and changed settings", icon: "slider.horizontal.3") {
+                GroupBlock(title: "新增与变更的设置", icon: "slider.horizontal.3") {
                     Card { rows(items, searched: true) }
                 }
             }
             if !release.lines.isEmpty {
-                GroupBlock(title: "Also new", icon: "sparkle") {
+                GroupBlock(title: "其他新增", icon: "sparkle") {
                     Card {
                         ForEach(Array(release.lines.enumerated()), id: \.offset) { index, line in
                             if index > 0 { Rule() }
@@ -559,13 +559,13 @@ struct SettingsPanel: View {
             }
             let worthRows = (worth ?? []).compactMap(SettingsIndex.item)
             if !worthRows.isEmpty {
-                GroupBlock(title: "Worth a look", icon: "hand.thumbsup") {
+                GroupBlock(title: "值得一看", icon: "hand.thumbsup") {
                     Card { rows(worthRows, searched: true) }
                 }
             }
             HStack {
                 Spacer()
-                Pill("Every version's notes…") { browser.show(InternalPage(.notes)) }
+                Pill("所有版本更新说明…") { browser.show(InternalPage(.notes)) }
             }
         }
     }
@@ -597,7 +597,7 @@ struct SettingsPanel: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
                             .rotationEffect(.degrees(open ? 90 : 0))
-                        Text("ADVANCED")
+                        Text("高级")
                             .font(.system(size: 10.5, weight: .semibold))
                             .tracking(0.5)
                         Text("\(all.filter(shown).count + earlier.count)")
@@ -609,7 +609,7 @@ struct SettingsPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(open ? "Hide advanced settings" : "Show advanced settings")
+                .accessibilityLabel(open ? "隐藏高级设置" : "显示高级设置")
                 if open {
                     Card { rows(all.filter(shown), searched: false) }
                         .transition(.opacity)
@@ -633,7 +633,7 @@ struct SettingsPanel: View {
         let words = query.lowercased().split(separator: " ").map(String.init)
         guard !words.isEmpty else { return [] }
         return earlier.filter { item in
-            let text = (item.title + " your earlier choices advanced retired old").lowercased()
+            let text = (item.title + " 你早前的选择 高级 已停用 旧").lowercased()
             return words.allSatisfy { text.contains($0) }
         }
     }
@@ -696,7 +696,7 @@ struct SettingsPanel: View {
         let all = hits
         let mine = earlierHits
         if all.isEmpty && mine.isEmpty {
-            Card { Nothing("No setting called that. Try other words, like dark, tabs or video") }
+            Card { Nothing("没有叫这个名字的设置。换个说法试试，比如「深色」「标签页」或「视频」") }
         }
         if !mine.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
@@ -709,7 +709,7 @@ struct SettingsPanel: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "clock.arrow.circlepath").font(.system(size: 10.5, weight: .medium))
-                        Text("General  ›  Your earlier choices".uppercased())
+                        Text("通用 › 你之前的选择".uppercased())
                             .font(.system(size: 10.5, weight: .semibold))
                             .tracking(0.4)
                         Image(systemName: "arrow.right").font(.system(size: 9, weight: .semibold)).opacity(0.6)
@@ -719,7 +719,7 @@ struct SettingsPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Open General at Your earlier choices")
+                .help("打开「通用」中的「你早前的选择」")
                 earlierChoices(mine)
             }
         }
@@ -750,7 +750,7 @@ struct SettingsPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Open \(group.page.title) at \(group.title)")
+                .help("在「\(group.page.title) › \(group.title)」中打开")
                 Card { rows(byGroup[group.id] ?? [], searched: true) }
             }
         }
@@ -758,7 +758,7 @@ struct SettingsPanel: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.circle").font(.system(size: 10.5, weight: .medium))
-                    Text("Always on, nothing to set".uppercased())
+                    Text("始终开启，无需设置".uppercased())
                         .font(.system(size: 10.5, weight: .semibold))
                         .tracking(0.4)
                 }
@@ -775,7 +775,7 @@ struct SettingsPanel: View {
         switch item.id {
         case "updates.version": return versionTitle
         // ⌃ while it picks the tabs (Settings › Spaces & Pins).
-        case "tabs.shortcuts" where prefs.usesSpaces && prefs.spacesOnCommand: return "Show tab numbers while ⌃ is held"
+        case "tabs.shortcuts" where prefs.usesSpaces && prefs.spacesOnCommand: return "按住 ⌃ 时显示标签页编号"
         default: return item.title
         }
     }
@@ -783,12 +783,12 @@ struct SettingsPanel: View {
     private func detail(of item: SettingsItem) -> String {
         switch item.id {
         case "general.default":
-            return isDefault ? "Search is the default browser on this Mac" : item.detail
+            return isDefault ? "Search 是这台 Mac 上的默认浏览器" : item.detail
         case "mail.default":
-            if mailDefault { return "Email links from other apps open here" }
-            return mailHandler.map { "Email links from other apps go to \($0) now" } ?? item.detail
+            if mailDefault { return "其他应用中的邮件链接在此打开" }
+            return mailHandler.map { "其他应用中的邮件链接现在由 \($0) 打开" } ?? item.detail
         case "downloads.folder":
-            return profiles.several ? "Each profile's folder" : shortPath(prefs.downloads)
+            return profiles.several ? "每个配置文件的文件夹" : shortPath(prefs.downloads)
         case "sync": return sync.on ? sync.summary : item.detail
         case "icloud":
             // Which profile goes up, with more than one (idea 1330): only
@@ -808,13 +808,13 @@ struct SettingsPanel: View {
         case "passwords.save": return savingDetail
         case "passkeys":
             return !prefs.passkeysPossible
-                ? "Needs an Apple entitlement this build doesn't have"
+                ? "需要此项构建不具备的 Apple 授权"
                 : Passkeys.access == .denied
-                ? "macOS was told no: System Settings › Privacy & Security › Passkeys"
+                ? "macOS 已被拒绝：系统设置 › 隐私与安全性 › 通行密钥"
                 : item.detail
         case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
-        case "arc.import": return arcHere ? item.detail : "Arc isn't on this Mac. Bring Things Over can read an export"
+        case "arc.import": return arcHere ? item.detail : "这台 Mac 上没有 Arc。「迁移数据」可以读取它的导出文件"
         default: return item.detail
         }
     }
@@ -886,10 +886,10 @@ struct SettingsPanel: View {
                     .foregroundStyle(Palette.ink)
                     .frame(width: 24)
             } else {
-                Pill("Make default", filled: true) {
+                Pill("设为默认", filled: true) {
                     Links.becomeDefault { worked in
                         isDefault = Links.isDefault
-                        browser.announce(worked && isDefault ? "Links now open here" : "macOS didn't change it")
+                        browser.announce(worked && isDefault ? "链接现在会在此打开" : "macOS 未做更改")
                     }
                 }
             }
@@ -911,22 +911,22 @@ struct SettingsPanel: View {
                     .frame(width: 24)
             } else {
                 // Only ever from this click: macOS asks to confirm.
-                Pill("Make default", filled: true) {
+                Pill("设为默认", filled: true) {
                     Mail.becomeDefault { worked in
                         mailDefault = Mail.isDefault
                         mailHandler = Mail.handlerName
-                        browser.announce(worked && mailDefault ? "Email links now open here" : "macOS didn't change it")
+                        browser.announce(worked && mailDefault ? "邮件链接现在会在此打开" : "macOS 未做更改")
                     }
                 }
             }
         case "general.import":
             // Coming from another browser, now or any time later: the same
             // page as File › Bring Things Over… and the Welcome's.
-            Pill("Bring Things Over…") { browser.lead(to: InternalPage(.importing)) }
+            Pill("导入数据…") { browser.lead(to: InternalPage(.importing)) }
         case "general.exportSpaces":
-            Pill("Export Spaces…") { browser.exportSpaces() }
+            Pill("导出空间…") { browser.exportSpaces() }
         case "general.exportBookmarks":
-            Pill("Export Bookmarks…") { browser.exportBookmarks() }
+            Pill("导出书签…") { browser.exportBookmarks() }
         case "sync":
             // On asks for the folder first; cancelled, it stays off. With
             // Sync with iCloud too, this Mac bridges the two (ICloudSync).
@@ -940,12 +940,12 @@ struct SettingsPanel: View {
                 .disabled(locked)
                 .opacity(locked ? 0.4 : 1)
         case "icloud.erase":
-            Pill("Delete…") {
+            Pill("删除…") {
                 let alert = NSAlert()
-                alert.messageText = "Delete Search's data from iCloud?"
-                alert.informativeText = "Open tabs, pins, spaces, bookmarks and settings leave iCloud for every device. What is on each device stays. Sync with iCloud turns off here and on your other devices."
-                alert.addButton(withTitle: "Delete")
-                alert.addButton(withTitle: "Cancel")
+                alert.messageText = "要从 iCloud 中删除 Search 的数据吗？"
+                alert.informativeText = "已打开的标签页、固定项、空间、书签和设置将从 iCloud 中移除，对所有设备生效。各设备上已有的内容会保留。此处的「通过 iCloud 同步」会关闭，你其他设备上的也会关闭。"
+                alert.addButton(withTitle: "删除")
+                alert.addButton(withTitle: "取消")
                 if alert.runModal() == .alertFirstButtonReturn { icloud.erase() }
             }
         case "quit.confirm": Switch(on: $prefs.confirmsQuit)
@@ -953,14 +953,14 @@ struct SettingsPanel: View {
         case "downloads.folder":
             // With several profiles, each has its own line under the row.
             if !profiles.several {
-                Pill("Change…") { chooseFolder(from: prefs.downloads).map { prefs.downloads = $0 } }
+                Pill("更改…") { chooseFolder(from: prefs.downloads).map { prefs.downloads = $0 } }
             }
         case "downloads.ask": Switch(on: $prefs.asksWhereToSave)
         case "downloads.button": Switch(on: $prefs.alwaysShowsDownloads)
         case "downloads.icons": Switch(on: $prefs.downloadIcons)
         case "downloads.screenshots": ScreenshotsSwitch(prefs: prefs)
         case "downloads.open":
-            Picker("Open Downloads", selection: $prefs.downloadsOpening) {
+            Picker("打开下载文件夹", selection: $prefs.downloadsOpening) {
                 ForEach(DownloadsOpening.allCases) { Text($0.title).tag($0) }
             }
             .labelsHidden()
@@ -975,7 +975,7 @@ struct SettingsPanel: View {
         switch id {
         case "look":
             Pictures(options: Look.allCases.map { look in
-                (look, look == .system ? "Auto" : look.title, AnyView(LookPicture(look: look)))
+                (look, look == .system ? "自动" : look.title, AnyView(LookPicture(look: look)))
             }, selection: $prefs.look)
         case "pages.dusk": Switch(on: $prefs.darkensPages)
         case "inspector.chrome": Switch(on: $prefs.inspectorChrome)
@@ -993,8 +993,8 @@ struct SettingsPanel: View {
         case "sidebar.foldStays": Switch(on: $prefs.foldStaysPut)
         case "fold.saysOpenedBehind": Switch(on: $prefs.saysOpenedBehind)
         case "layout.cards":
-            Pictures(options: [(true, "As a card", AnyView(CardPicture(card: true))),
-                               (false, "Edge to edge", AnyView(CardPicture(card: false)))],
+            Pictures(options: [(true, "以卡片形式", AnyView(CardPicture(card: true))),
+                               (false, "铺满边缘", AnyView(CardPicture(card: false)))],
                      selection: Binding(
                         get: { prefs.cards },
                         set: { on in withAnimation(Motion.glide) { prefs.cards = on } }
@@ -1054,22 +1054,22 @@ struct SettingsPanel: View {
                 set: { on in withAnimation(Motion.glide) { prefs.extensionsAtAddress = on } }
             ))
         case "helm.shown":
-            Ticks(items: [("Back", Binding(get: { !prefs.hidesBack }, set: { on in withAnimation(Motion.glide) { prefs.hidesBack = !on } })),
-                          ("Forward", Binding(get: { !prefs.hidesForward }, set: { on in withAnimation(Motion.glide) { prefs.hidesForward = !on } })),
-                          ("Reload", Binding(get: { !prefs.hidesReload }, set: { on in withAnimation(Motion.glide) { prefs.hidesReload = !on } }))])
+            Ticks(items: [("后退", Binding(get: { !prefs.hidesBack }, set: { on in withAnimation(Motion.glide) { prefs.hidesBack = !on } })),
+                          ("前进", Binding(get: { !prefs.hidesForward }, set: { on in withAnimation(Motion.glide) { prefs.hidesForward = !on } })),
+                          ("重新加载", Binding(get: { !prefs.hidesReload }, set: { on in withAnimation(Motion.glide) { prefs.hidesReload = !on } }))])
         case "foot.shown":
-            Ticks(items: [("New tab", Binding(get: { !prefs.hidesNewTabRow }, set: { on in withAnimation(Motion.glide) { prefs.hidesNewTabRow = !on } })),
-                          ("Extensions", Binding(get: { !prefs.hidesExtensionsDoor }, set: { on in withAnimation(Motion.glide) { prefs.hidesExtensionsDoor = !on } })),
-                          ("Bookmarks", Binding(get: { !prefs.hidesBookmarksDoor }, set: { on in withAnimation(Motion.glide) { prefs.hidesBookmarksDoor = !on } })),
-                          ("Profile", Binding(get: { !prefs.hidesProfileDoor }, set: { on in withAnimation(Motion.glide) { prefs.hidesProfileDoor = !on } }))])
+            Ticks(items: [("新建标签页", Binding(get: { !prefs.hidesNewTabRow }, set: { on in withAnimation(Motion.glide) { prefs.hidesNewTabRow = !on } })),
+                          ("扩展", Binding(get: { !prefs.hidesExtensionsDoor }, set: { on in withAnimation(Motion.glide) { prefs.hidesExtensionsDoor = !on } })),
+                          ("书签", Binding(get: { !prefs.hidesBookmarksDoor }, set: { on in withAnimation(Motion.glide) { prefs.hidesBookmarksDoor = !on } })),
+                          ("配置文件", Binding(get: { !prefs.hidesProfileDoor }, set: { on in withAnimation(Motion.glide) { prefs.hidesProfileDoor = !on } }))])
         case "glyph": Segmented(options: Glyph.allCases.map { ($0, $0.title) }, selection: $prefs.glyph)
         case "tabs.highContrast": Switch(on: $prefs.highContrastText)
         case "bookmarks.bar": Switch(on: $prefs.bookmarksBar)
         case "bookmarks.iconsOnly": Switch(on: $prefs.bookmarksIconsOnly)
         case "bookmarks.newTabOnly": Switch(on: $prefs.bookmarksNewTabOnly)
         case "bookmarks.fromMenu":
-            Ticks(items: [("Bookmark", $prefs.bookmarksFromMenu),
-                          ("Go to selected address", $prefs.goToSelection)])
+            Ticks(items: [("书签：", $prefs.bookmarksFromMenu),
+                          ("前往选中的地址", $prefs.goToSelection)])
         case "bookmarks.side":
             Switch(on: Binding(
                 get: { prefs.bookmarksInSidebar },
@@ -1087,10 +1087,10 @@ struct SettingsPanel: View {
     private func tabsControl(_ id: String) -> some View {
         switch id {
         case "tabs.newPlace":
-            Picker("New tab position", selection: $prefs.newTabPlace) {
-                Text("After current").tag(NewTabPlace.next)
-                Text(prefs.sidebar ? "Top" : "Leftmost").tag(NewTabPlace.top)
-                Text(prefs.sidebar ? "Bottom" : "Rightmost").tag(NewTabPlace.end)
+            Picker("新标签页位置", selection: $prefs.newTabPlace) {
+                Text("在当前之后").tag(NewTabPlace.next)
+                Text(prefs.sidebar ? "顶部" : "最左").tag(NewTabPlace.top)
+                Text(prefs.sidebar ? "底部" : "最右").tag(NewTabPlace.end)
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -1108,10 +1108,10 @@ struct SettingsPanel: View {
         case "tabs.switcherBehindFirst": Switch(on: $prefs.switcherBehindFirst)
         case "tabs.switcherLeavesOutPins": Switch(on: $prefs.switcherLeavesOutPins)
         case "tabs.keysLeaveOutPins":
-            Picker("Pins counted by tab shortcuts", selection: $prefs.tabKeyPins) {
-                Text("All pinned tabs").tag(TabKeyPins.all)
-                Text("Pinned squares only").tag(TabKeyPins.squares)
-                Text("No pinned tabs").tag(TabKeyPins.none)
+            Picker("固定项计入标签页快捷键", selection: $prefs.tabKeyPins) {
+                Text("所有固定标签页").tag(TabKeyPins.all)
+                Text("仅固定方块").tag(TabKeyPins.squares)
+                Text("无固定标签页").tag(TabKeyPins.none)
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -1172,7 +1172,7 @@ struct SettingsPanel: View {
             .fixedSize()
         case "search.shift":
             Picker("", selection: $prefs.shiftEngine) {
-                Text("Off").tag(Engine?.none)
+                Text("关闭").tag(Engine?.none)
                 Divider()
                 ForEach(Engine.allCases) { engine in
                     Text(engine.title).tag(Engine?.some(engine))
@@ -1185,11 +1185,11 @@ struct SettingsPanel: View {
         case "field.top": Switch(on: $prefs.returnTakesTop)
         case "search.keywords":
             if draft == nil {
-                Pill("Add") { draft = Keyword() }
+                Pill("添加") { draft = Keyword() }
             } else {
                 HStack(spacing: 6) {
-                    Pill("Cancel") { draft = nil }
-                    Pill("Save", filled: true) { saveDraft() }
+                    Pill("取消") { draft = nil }
+                    Pill("保存", filled: true) { saveDraft() }
                         .disabled(draftProblem != nil)
                         .opacity(draftProblem == nil ? 1 : 0.4)
                 }
@@ -1201,7 +1201,7 @@ struct SettingsPanel: View {
             Segmented(options: FloatOwn.allCases.map { ($0, $0.title) }, selection: $prefs.floatOwn, wide: true)
                 .frame(maxWidth: 340)
         case "media.click":
-            Picker("Auto-play", selection: $prefs.autoplay) {
+            Picker("自动播放", selection: $prefs.autoplay) {
                 ForEach(AutoplayChoice.allCases) { choice in
                     Text(choice.title).tag(choice)
                 }
@@ -1213,7 +1213,7 @@ struct SettingsPanel: View {
         case "fullscreen.keepsWindow": Switch(on: $prefs.keepsWindow)
         case "translate.target":
             if PageTranslator.available { TranslateTargetPicker(prefs: prefs) }
-            else { Text("Requires macOS 15").foregroundStyle(Palette.muted) }
+            else { Text("需要 macOS 15").foregroundStyle(Palette.muted) }
         case "pageZoom":
             // The number itself takes it back to 100%.
             Steps(stops: Preferences.zooms, value: $prefs.pageZoom, home: 1) { "\(Int(($0 * 100).rounded()))%" }
@@ -1234,22 +1234,22 @@ struct SettingsPanel: View {
         switch id {
         case "arc.setup":
             if likeArc.undoable(prefs) {
-                Pill("Undo") {
+                Pill("撤销") {
                     withAnimation(Motion.glide) { likeArc.undo(prefs) }
-                    browser.announce("Put back as it was")
+                    browser.announce("恢复原样")
                 }
             } else if prefs.looksLikeArc {
-                Always(text: "Set up")
+                Always(text: "设置")
             } else {
-                Pill("Set Up", filled: true) { setUpLikeArc() }
+                Pill("设置", filled: true) { setUpLikeArc() }
             }
         case "arc.import":
-            Pill("Bring Over…") { browser.lead(to: InternalPage(.importing, "Arc")) }
+            Pill("导入…") { browser.lead(to: InternalPage(.importing, "Arc")) }
                 .disabled(!arcHere)
                 .opacity(arcHere ? 1 : 0.4)
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "spaces.commandNumbers": Switch(on: $prefs.spacesOnCommand)
-        case "profiles": Pill("New Profile…") { ProfileMenu.askNew() }
+        case "profiles": Pill("新建配置文件…") { ProfileMenu.askNew() }
         case "profiles.oneWindow": Switch(on: $prefs.profilesInOneWindow)
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
         case "spaces.buttons": Switch(on: $prefs.spaceButtons)
@@ -1274,8 +1274,8 @@ struct SettingsPanel: View {
         case "newtab.arc": Switch(on: $prefs.arcTabPopup)
         case "start.fresh":
             Picker("", selection: $prefs.startupMode) {
-                Text("Continue where you left off").tag(Preferences.StartupMode.continueLast)
-                Text("Open a New Tab page").tag(Preferences.StartupMode.newTab)
+                Text("从上次离开处继续").tag(Preferences.StartupMode.continueLast)
+                Text("打开新标签页").tag(Preferences.StartupMode.newTab)
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -1288,7 +1288,7 @@ struct SettingsPanel: View {
     @ViewBuilder
     private func keptControl(_ id: String) -> some View {
         switch id {
-        case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
+        case "passwords.open": Pill("打开…") { browser.lead(to: InternalPage(.passwords)) }
         case "passwords.save": Switch(on: $prefs.savesPasswords)
         case "passwords.fill": Switch(on: $prefs.fillsPasswords)
         case "passwords.fill.prove": Switch(on: $prefs.asksBeforeFilling)
@@ -1302,11 +1302,11 @@ struct SettingsPanel: View {
                 guard on else { prefs.fillsContacts = false; return }
                 Task { @MainActor in
                     guard await MeCard.shared.ask() else {
-                        browser.announce("Search may not read Contacts: System Settings › Privacy & Security › Contacts")
+                        browser.announce("Search 可能无法读取通讯录：系统设置 › 隐私与安全性 › 通讯录")
                         return
                     }
                     guard await MeCard.shared.reload() else {
-                        browser.announce("No card of yours in Contacts: pick yours there, then Card › Make This My Card")
+                        browser.announce("通讯录中没有你的名片：请在那里选中自己的名片，然后选择 名片 › 将此名片设为我")
                         return
                     }
                     prefs.fillsContacts = true
@@ -1318,7 +1318,7 @@ struct SettingsPanel: View {
             Switch(on: Binding(get: { prefs.fillsCards }, set: { on in
                 guard on else { prefs.fillsCards = false; return }
                 guard CardKeeper.usable else {
-                    browser.announce("This copy of Search can't keep cards in the keychain")
+                    browser.announce("这份 Search 无法把卡片存入钥匙串")
                     return
                 }
                 prefs.fillsCards = true
@@ -1329,18 +1329,18 @@ struct SettingsPanel: View {
         case "privacy.gpc": Switch(on: $prefs.sendsPrivacySignal)
         case "privacy.httpsFirst":
             HStack(spacing: 16) {
-                LabelledSwitch(title: "Wi-Fi sign-in", on: $prefs.detectsCaptivePortals)
-                if HTTPSFirst.possible { LabelledSwitch(title: "HTTPS first", on: $prefs.triesHTTPSFirst) }
+                LabelledSwitch(title: "Wi-Fi 登录", on: $prefs.detectsCaptivePortals)
+                if HTTPSFirst.possible { LabelledSwitch(title: "优先 HTTPS", on: $prefs.triesHTTPSFirst) }
             }
         case "notifications.ask": Switch(on: $prefs.siteNotifications)
-        case "privacy.forget": Pill("Forget choices") { browser.forgetCaptureChoices() }
+        case "privacy.forget": Pill("忘记选择") { browser.forgetCaptureChoices() }
         case "clear.history":
             HStack(spacing: 8) {
-                Pill("Export…") { browser.exportHistory() }
-                Pill("Clear…") { browser.clearBrowsingData() }
+                Pill("导出…") { browser.exportHistory() }
+                Pill("清除…") { browser.clearBrowsingData() }
             }
-        case "clear.cookies": Pill("Sign out of everything") { browser.clearSites() }
-        case "clear.cache": Pill("Clear") { browser.clearCache() }
+        case "clear.cookies": Pill("退出所有账号") { browser.clearSites() }
+        case "clear.cache": Pill("清除") { browser.clearCache() }
         default: EmptyView()
         }
     }
@@ -1349,7 +1349,7 @@ struct SettingsPanel: View {
     private func otherControl(_ id: String) -> some View {
         switch id {
         case "links.peek":
-            Picker("Peek at a link", selection: $prefs.peekChoice) {
+            Picker("快速查看链接", selection: $prefs.peekChoice) {
                 ForEach(PeekChoice.allCases) { choice in
                     Text(choice.title).tag(choice)
                 }
@@ -1377,8 +1377,8 @@ struct SettingsPanel: View {
         case "note.switcher": Always()
         case "updates.version": versionControl
         case "updates.auto": Switch(on: $prefs.installsUpdates)
-        case "about.feedback": Pill("Send Feedback") { Links.writeFeedback() }
-        case "about.notes": Pill("What's New…") { browser.lead(to: InternalPage(.notes)) }
+        case "about.feedback": Pill("发送反馈") { Links.writeFeedback() }
+        case "about.notes": Pill("新功能…") { browser.lead(to: InternalPage(.notes)) }
         case "developer.local": Switch(on: $prefs.developerLocal)
         case "bench": Switch(on: $prefs.bench)
         case "agents": Switch(on: $prefs.agents)
@@ -1410,8 +1410,8 @@ struct SettingsPanel: View {
         case "shield":
             if let trouble = shield.trouble {
                 Rule()
-                Line(trouble, "Nothing is being blocked until this clears. Try again, or restart Search") {
-                    Pill("Try again") { shield.compile() }
+                Line(trouble, "清除之前不会拦截任何内容。请重试，或重启 Search") {
+                    Pill("重试") { shield.compile() }
                 }
                 .under()
             }
@@ -1430,13 +1430,13 @@ struct SettingsPanel: View {
             // asks (Passkeys.wait), so the question is put from here.
             if !searched, prefs.passkeysPossible, prefs.passkeys, passkeyAccess == .notDetermined {
                 Rule()
-                SettingRow(icon: "lock.open", title: "Let Search use this Mac's passkeys",
-                           detail: "macOS asks once. Until then, sign-in fields offer no passkeys") {
-                    Pill("Allow…") {
+                SettingRow(icon: "lock.open", title: "允许 Search 使用这台 Mac 的通行密钥",
+                           detail: "macOS 会询问一次。在此之前，登录框不会提供通行密钥") {
+                    Pill("允许…") {
                         Passkeys.ask {
                             passkeyAccess = Passkeys.access
                             if passkeyAccess == .denied {
-                                browser.announce("macOS was told no: System Settings › Privacy & Security › Passkeys")
+                                browser.announce("macOS 已被拒绝：系统设置 › 隐私与安全性 › 通行密钥")
                             }
                         }
                     }
@@ -1444,19 +1444,19 @@ struct SettingsPanel: View {
             }
             if !searched, !Vault.never.isEmpty {
                 Rule()
-                SettingRow(icon: "hand.raised.slash", title: "Sites never asked",
-                           detail: "\(Vault.never.count) sites told to stop offering") {
-                    Pill("Forget") {
+                SettingRow(icon: "hand.raised.slash", title: "从未询问的网站",
+                           detail: "\(Vault.never.count) 个网站已设为不再询问") {
+                    Pill("忘记") {
                         Vault.never = []
-                        browser.announce("Every site can ask again")
+                        browser.announce("所有网站均可重新询问")
                     }
                 }
             }
         case "bench":
             if prefs.bench, !Store.testing {
                 Rule()
-                Line("Bench token", "Copy it after opening the bench or restarting Search") {
-                    Pill("Copy Token") { browser.copyBenchToken() }
+                Line("测试令牌", "打开测试工具或重启 Search 后复制它") {
+                    Pill("复制令牌") { browser.copyBenchToken() }
                 }
                 .under()
             }
@@ -1502,7 +1502,7 @@ struct SettingsPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             addressField(text, placeholder: "https://example.com/search?q=%s")
             if let suggest {
-                Text("Suggestions address (optional)")
+                Text("建议地址（可选）")
                     .font(.system(size: 11.5))
                     .foregroundStyle(Palette.muted)
                     .padding(.leading, 10)
@@ -1540,7 +1540,7 @@ struct SettingsPanel: View {
                 TextField("", text: Binding(
                     get: { current.keyword },
                     set: { draft?.keyword = $0 }
-                ), prompt: Text("word").italic())
+                ), prompt: Text("关键词").italic())
                 .textFieldStyle(.plain)
                 .frame(width: 50)
                 Text("→").foregroundStyle(Palette.muted)
@@ -1576,7 +1576,7 @@ struct SettingsPanel: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { draft = entry }
-                .help("Click to change")
+                .help("点击以更改")
                 Button {
                     prefs.keywords.removeAll { $0.id == entry.id }
                 } label: {
@@ -1607,9 +1607,9 @@ struct SettingsPanel: View {
     private var keywordDetail: String {
         guard let draft else { return SettingsIndex.item("search.keywords")?.detail ?? "" }
         if draft.keyword.isEmpty, draft.template.isEmpty {
-            return "Type a word, like yt, then the site's search address with %s where the words you type go"
+            return "先输入一个词，比如 yt，再输入该网站的搜索地址，用 %s 表示你输入的文字"
         }
-        return draftProblem ?? "\(draft.keyword.trimmingCharacters(in: .whitespacesAndNewlines)) will search \(draft.name)"
+        return draftProblem ?? "将用 \(draft.keyword.trimmingCharacters(in: .whitespacesAndNewlines)) 搜索 \(draft.name)"
     }
 
     private func saveDraft() {
@@ -1631,41 +1631,41 @@ struct SettingsPanel: View {
     /// Said plainly: turned on, what you type leaves the Mac as you type it.
     private var suggestDetail: String {
         guard EngineSuggest.endpoint(for: prefs.engine, custom: prefs.customSuggest) != nil else {
-            guard prefs.engine == .custom else { return "No suggestions address is set, so nothing is sent" }
+            guard prefs.engine == .custom else { return "未设置建议地址，因此不会发送任何内容" }
             return prefs.customSuggest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ? "A custom engine has no suggestions until you give it an address, so nothing is sent"
-                : "A custom engine's suggestions need an https address with %s, so nothing is sent"
+                ? "自定义引擎在你提供地址之前没有建议，因此不会发送任何内容"
+                : "自定义引擎的建议地址需要是含 %s 的 https 地址，因此不会发送任何内容"
         }
-        if prefs.engine == .custom { return "What you type is sent to the suggestions address as you type" }
+        if prefs.engine == .custom { return "你输入的内容会在输入时发送到建议地址" }
         let name = prefs.engine.name(custom: prefs.customEngine)
-        return "What you type is sent to \(name) as you type"
+        return "你输入的内容会在输入时发送到 \(name)"
     }
 
     private var searchDetail: String {
-        guard prefs.engine == .custom else { return "Where words that aren't an address go" }
+        guard prefs.engine == .custom else { return "不是地址的词会送到这里" }
         guard Engine.accepts(Engine.written(prefs.customEngine)) else {
-            return "An http or https address with %s where the words go. Until then, Google"
+            return "需要一个含 %s 的 http 或 https 地址，%s 处放搜索词。在此之前使用 Google"
         }
-        return "Words go to \(prefs.engine.name(custom: prefs.customEngine))"
+        return "搜索词会送到 \(prefs.engine.name(custom: prefs.customEngine))"
     }
 
     private var shiftDetail: String {
         guard let engine = prefs.shiftEngine else {
             return SettingsIndex.item("search.shift")?.detail ?? ""
         }
-        guard engine == .custom else { return "Shift-Return sends what you typed to \(engine.title)" }
+        guard engine == .custom else { return "Shift-Return 会把你输入的内容送到 \(engine.title)" }
         guard Engine.accepts(Engine.written(prefs.shiftCustom)) else {
-            return "An http or https address with %s where the words go. Until then, Google"
+            return "需要一个含 %s 的 http 或 https 地址，%s 处放搜索词。在此之前使用 Google"
         }
-        return "Shift-Return sends what you typed to \(engine.name(custom: prefs.shiftCustom))"
+        return "Shift-Return 会把你输入的内容送到 \(engine.name(custom: prefs.shiftCustom))"
     }
 
     /// Says so when a password manager extension has taken the saving over.
     private var savingDetail: String {
         if #available(macOS 15.4, *), let name = Extensions.shared.passwordSavingTakenBy {
-            return "\(name) does the saving; it asked Search not to offer"
+            return "由 \(name) 负责保存；它要求 Search 不要询问"
         }
-        return "Asked once per site, never again for a site you refuse"
+        return "每个网站询问一次，拒绝过的网站不再询问"
     }
 
     private func setUpLikeArc() {
@@ -1685,7 +1685,7 @@ struct SettingsPanel: View {
                 Text("Search")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                Text("by Office Commun · version \(Updater.version)")
+                Text("由 Office Commun 出品 · 版本 \(Updater.version)")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
             }
@@ -1696,26 +1696,26 @@ struct SettingsPanel: View {
     /// in place; with none, it is simply this one.
     private var versionTitle: String {
         switch updater.stage {
-        case .none: return "Updates"
-        case .fetching(let next): return "Search \(next.version) is downloading…"
-        case .ready(let next): return "Search \(next.version) is ready"
-        case .offered(let next), .waiting(let next): return "Search \(next.version) is out"
+        case .none: return "更新"
+        case .fetching(let next): return "Search \(next.version) 正在下载…"
+        case .ready(let next): return "Search \(next.version) 已就绪"
+        case .offered(let next), .waiting(let next): return "Search \(next.version) 已发布"
         }
     }
 
     private var versionDetail: String {
         switch updater.stage {
         case .none:
-            return updater.lastChecked.map { "Checked \($0.formatted(.relative(presentation: .named))), every hour on its own" }
-                ?? "Checked every hour on its own"
+            return updater.lastChecked.map { "上次检查：\($0.formatted(.relative(presentation: .named)))，此后每小时自动检查" }
+                ?? "每小时自动检查一次"
         case .fetching(let next):
-            return next.notes ?? "Quietly, in the background. Nothing you have set is touched"
+            return next.notes ?? "在后台安静进行，不会改动你的任何设置"
         case .ready(let next):
-            return next.notes ?? "It's there the next time you open Search"
+            return next.notes ?? "下次打开 Search 时它就在那里"
         case .offered(let next):
-            return next.notes ?? "Open the disk image, the same as the first time"
+            return next.notes ?? "打开磁盘映像，与第一次安装时一样"
         case .waiting(let next):
-            return next.notes ?? "Checked and put in place when you press Install"
+            return next.notes ?? "在你按下「安装」时校验并安装到位"
         }
     }
 
@@ -1723,21 +1723,21 @@ struct SettingsPanel: View {
     private var versionControl: some View {
         switch updater.stage {
         case .none:
-            Pill(updater.checking ? "Checking…" : "Check now") {
+            Pill(updater.checking ? "正在检查…" : "立即检查") {
                 updater.check { found in
-                    if found == nil { browser.announce("This is the latest one") }
+                    if found == nil { browser.announce("这已经是最新版本") }
                 }
             }
             .disabled(updater.checking)
         case .fetching:
             Ring(size: 12)
         case .ready:
-            Pill("Relaunch now", filled: true) { updater.relaunch() }
+            Pill("立即重新启动", filled: true) { updater.relaunch() }
         case .offered:
-            Pill(updater.fetchingDisk ? "Downloading…" : "Download", filled: true) { updater.openDisk() }
+            Pill(updater.fetchingDisk ? "正在下载…" : "下载", filled: true) { updater.openDisk() }
                 .disabled(updater.fetchingDisk)
         case .waiting:
-            Pill("Install", filled: true) { updater.install() }
+            Pill("安装", filled: true) { updater.install() }
         }
     }
 }
@@ -1749,7 +1749,7 @@ private func chooseFolder(from folder: URL) -> URL? {
     panel.canChooseFiles = false
     panel.canCreateDirectories = true
     panel.directoryURL = folder
-    panel.prompt = "Use this folder"
+    panel.prompt = "使用此文件夹"
     guard panel.runModal() == .OK else { return nil }
     return panel.url
 }
@@ -1773,10 +1773,10 @@ private struct ProfileDownloads: View {
                 Line(profile.name, place(of: profile, own: own)) {
                     HStack(spacing: 6) {
                         if own != nil {
-                            Pill("Reset") { profiles.setDownloads(profile.id, to: nil) }
-                                .help("Save to \(personal.name)'s folder again")
+                            Pill("重置") { profiles.setDownloads(profile.id, to: nil) }
+                                .help("再次存储到「\(personal.name)」的文件夹")
                         }
-                        Pill("Change…") {
+                        Pill("更改…") {
                             guard let picked = chooseFolder(from: own ?? prefs.downloads) else { return }
                             if profile.isPersonal { prefs.downloads = picked } else { profiles.setDownloads(profile.id, to: picked) }
                         }
@@ -1841,12 +1841,12 @@ struct EarlierChoices: View {
     var lit: String? = nil
 
     var body: some View {
-        GroupBlock(title: "Your earlier choices", icon: "clock.arrow.circlepath") {
+        GroupBlock(title: "你早前的选择", icon: "clock.arrow.circlepath") {
             Card {
                 ForEach(Array(switches.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Rule() }
                     SettingRow(icon: item.icon, title: item.title,
-                               detail: "Now \(item.builtIn ? "on" : "off") for everyone; your choice is kept",
+                               detail: "现在对所有人默认为\(item.builtIn ? "开启" : "关闭")；你的选择已保留",
                                lit: lit == "earlier." + item.key) {
                         Switch(on: Binding(get: { prefs.retired(item.key) }, set: { prefs.setRetired(item.key, $0) }))
                     }
@@ -1862,9 +1862,9 @@ private struct ExternalLinkDestination: View {
     let usesSpaces: Bool
 
     var body: some View {
-        Picker("Open links from other apps in", selection: $little) {
-            Text("Small window").tag(true)
-            Text(usesSpaces ? "Tab in last-used space" : "Browser tab").tag(false)
+        Picker("在其他应用中打开的链接显示在", selection: $little) {
+            Text("小窗口").tag(true)
+            Text(usesSpaces ? "上次使用的空间中的标签页" : "浏览器标签页").tag(false)
         }
         .labelsHidden()
         .pickerStyle(.menu)
@@ -1906,7 +1906,7 @@ struct SettingRow<Control: View>: View {
                             }
                             .buttonStyle(.plain)
                             .help(more ?? "")
-                            .accessibilityLabel("More about \(title)")
+                            .accessibilityLabel("关于「\(title)」的更多说明")
                         }
                     }
                     if !detail.isEmpty {
@@ -1942,7 +1942,7 @@ struct SettingRow<Control: View>: View {
 
 /// For a feature that is simply there: no switch, a quiet word.
 struct Always: View {
-    var text = "Always on"
+    var text = "始终开启"
     var body: some View {
         Text(text)
             .font(.system(size: 11))
@@ -2244,7 +2244,7 @@ struct Steps: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Back to \(label(home))")
+            .help("返回 \(label(home))")
             Step(icon: "plus", to: above) { value = $0 }
         }
         .padding(.horizontal, 2)
@@ -2329,24 +2329,24 @@ private struct PermissionSites: View {
         if !saved.isEmpty {
             Rule()
             VStack(alignment: .leading, spacing: 10) {
-                Text("Reset asks again next time. Devices already in use keep running.")
+                Text("重置后下次会再次询问。已在使用的设备将继续运行。")
                     .font(.system(size: 11.5)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Hunt(text: $query, prompt: "Find a site", focus: $searching)
-                        .accessibilityLabel("Find a site")
-                    Picker("Filter by permission", selection: $kind) {
-                        Text("All permissions").tag(Optional<CaptureChoices.Kind>.none)
+                    Hunt(text: $query, prompt: "查找网站", focus: $searching)
+                        .accessibilityLabel("查找网站")
+                    Picker("按权限筛选", selection: $kind) {
+                        Text("所有权限").tag(Optional<CaptureChoices.Kind>.none)
                         ForEach(CaptureChoices.listedKinds) { permission in
                             Text(permission.title).tag(Optional(permission))
                         }
                     }
                     .labelsHidden().fixedSize()
-                    .accessibilityLabel("Filter by permission")
+                    .accessibilityLabel("按权限筛选")
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
-            if sites.isEmpty { Nothing("No matching sites") }
+            if sites.isEmpty { Nothing("没有匹配的网站") }
             ForEach(sites.keys.sorted(), id: \.self) { origin in
                 Rule()
                 PermissionSiteRow(origin: origin, entries: sites[origin, default: []],
@@ -2367,7 +2367,7 @@ private struct PermissionSiteRow: View {
     @State private var hovering = false
 
     var body: some View {
-        let count = entries.count == 1 ? "1 permission" : "\(entries.count) permissions"
+        let count = entries.count == 1 ? "1 项权限" : "\(entries.count) 项权限"
         Button { expanded.toggle() } label: {
             HStack(spacing: 8) {
                 Text(origin).font(.system(size: 13)).foregroundStyle(Palette.ink)
@@ -2385,11 +2385,11 @@ private struct PermissionSiteRow: View {
         .padding(.leading, -SettingsPanel.listInset)
         .onHover { hovering = $0 }
         .accessibilityLabel("\(origin), \(count)")
-        .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+        .accessibilityValue(expanded ? "已展开" : "已收起")
 
         if expanded {
             ForEach(entries) { entry in
-                let action = entry.alternativeSpelling ? "Remove record" : "Reset"
+                let action = entry.alternativeSpelling ? "移除记录" : "重置"
                 Line(entry.kind.title, detail(entry)) {
                     Pill(action) { reset(entry) }
                         .accessibilityLabel("\(action): \(entry.kind.title) for \(entry.origin)")
@@ -2400,10 +2400,10 @@ private struct PermissionSiteRow: View {
 
     private func detail(_ entry: CaptureChoices.Saved) -> String {
         let status = entry.alternativeSpelling
-            ? "Saved \(entry.choice.title) · May differ from current permission"
-            : entry.choice == .different ? "Different answers; refusal applies" : entry.choice.title
+            ? "已保存：\(entry.choice.title) · 可能与当前权限不同"
+            : entry.choice == .different ? "答案不一致；以拒绝为准" : entry.choice.title
         if entry.kind == .notifications && !notificationsEnabled {
-            return status + " · Notifications are off"
+            return status + " · 通知已关闭"
         }
         return status
     }
@@ -2419,10 +2419,10 @@ private struct RememberedAgents: View {
         ForEach(trust.remembered) { entry in
             Rule()
             SettingRow(icon: "checkmark.shield", title: entry.client,
-                       detail: (entry.suspended == true ? "Asked again since you stopped it" : "Allowed without asking")
+                       detail: (entry.suspended == true ? "自你停止后已再次询问" : "无需询问即允许")
                            + " · signed by \(entry.signer) · last used \(Self.when(entry.used)) · until \(Self.day(entry.expires))",
                        more: entry.path.isEmpty ? nil : "Started by \((entry.path as NSString).lastPathComponent) (\(entry.identifier), team \(entry.team)), last seen at \(entry.path). Let in only while that program still passes its code signature and it calls itself “\(entry.client)”.") {
-                Pill("Forget") { trust.forget(entry.id) }
+                Pill("忘记") { trust.forget(entry.id) }
             }
         }
     }
@@ -2434,7 +2434,7 @@ private struct RememberedAgents: View {
     private static func when(_ date: Date) -> String {
         let format = RelativeDateTimeFormatter()
         format.unitsStyle = .full
-        return Date().timeIntervalSince(date) < 60 ? "just now" : format.localizedString(for: date, relativeTo: Date())
+        return Date().timeIntervalSince(date) < 60 ? "刚刚" : format.localizedString(for: date, relativeTo: Date())
     }
 }
 

@@ -522,7 +522,7 @@ struct TabSwitcherOverlay: View {
     /// TabSwitcher.Action), under the grid; Open in Search only on a moon.
     private var legend: some View {
         let moon = switcher.selectedID.map(switcher.moons.contains) == true
-        let keys = [("W", "Close"), ("R", "Reload"), ("M", "Mute")] + (moon ? [("O", "Open in Search")] : [])
+        let keys = [("W", "Close"), ("R", "Reload"), ("M", "Mute")] + (moon ? [("O", "在 Search 中打开")] : [])
         return HStack(spacing: 14) {
             ForEach(keys, id: \.0) { key, name in
                 HStack(spacing: 4) {
@@ -612,7 +612,7 @@ struct TabSwitcherOverlay: View {
                 .background(GeometryReader { box in
                     Color.clear.preference(key: CloseFrames.self, value: [id: box.frame(in: .global)])
                 })
-                .accessibilityLabel("Close")
+                .accessibilityLabel("关闭")
                 .transition(.opacity)
         }
     }
@@ -638,7 +638,7 @@ struct TabSwitcherOverlay: View {
         Image(systemName: "speaker.slash.fill")
             .font(.system(size: 9.5))
             .foregroundStyle(Palette.muted)
-            .accessibilityLabel("Muted")
+            .accessibilityLabel("已静音")
     }
 
     /// A card whose page is using the camera, the microphone or the screen,
@@ -648,8 +648,8 @@ struct TabSwitcherOverlay: View {
             Image(systemName: "record.circle")
                 .font(.system(size: 10))
                 .foregroundStyle(.red)
-                .help("Using the camera, microphone or screen")
-                .accessibilityLabel("On a call or recording")
+                .help("正在使用摄像头、麦克风或屏幕")
+                .accessibilityLabel("正在通话或录制")
         }
     }
 
@@ -691,7 +691,7 @@ struct TabSwitcherOverlay: View {
         .background(GeometryReader { box in
             Color.clear.preference(key: CardFrames.self, value: [tab.id: box.frame(in: .global)])
         })
-        .accessibilityLabel("Switch to \(tab.label)")
+        .accessibilityLabel("切换到 \(tab.label)")
         .accessibilityValue(tab.id == switcher.selectedID ? "Selected" : "")
     }
 
@@ -731,7 +731,7 @@ struct TabSwitcherOverlay: View {
         .background(GeometryReader { box in
             Color.clear.preference(key: CardFrames.self, value: [tab.id: box.frame(in: .global)])
         })
-        .accessibilityLabel("Switch to the small window \(tab.label)")
+        .accessibilityLabel("切换到小窗口 \(tab.label)")
         .accessibilityValue(selected ? "Selected" : "")
     }
 }

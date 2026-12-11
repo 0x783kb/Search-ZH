@@ -105,7 +105,7 @@ struct AccountList: View {
             let choices = asked.choices
             ForEach(Array(choices.enumerated()), id: \.offset) { at, choice in
                 if at == asked.othersFrom {
-                    Text("Other accounts on \(Vault.registrable(asked.host))")
+                    Text("\(Vault.registrable(asked.host)) 上的其他账号")
                         .font(.system(size: 10.5))
                         .foregroundStyle(Palette.faint)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,21 +123,21 @@ struct AccountList: View {
         switch choice {
         case .passkey(let passkey):
             Row(mark: .symbol("person.badge.key"), name: passkey.name,
-                detail: "Passkey" + (passkey.provider.map { " · \($0)" } ?? ""), lit: lit) { browser.choose(passkey) }
+                detail: "通行密钥" + (passkey.provider.map { " · \($0)" } ?? ""), lit: lit) { browser.choose(passkey) }
         case .login(let login):
             Row(mark: .letter(login.user.first.map { String($0).uppercased() } ?? "•"),
-                name: login.user.isEmpty ? "No name" : login.user, detail: login.host, lit: lit) { browser.choose(login) }
+                name: login.user.isEmpty ? "未命名" : login.user, detail: login.host, lit: lit) { browser.choose(login) }
         case .apple(let login):
             // The Mac's Passwords app, when turned on (ApplePasswords.swift):
             // the entry's title or site, marked as Apple's.
             Row(mark: .letter(login.user.first.map { String($0).uppercased() } ?? "•"),
                 name: login.user.isEmpty ? "No name" : login.user, detail: login.detail, lit: lit) { browser.choose(login) }
         case .code(let code):
-            Row(mark: .symbol("number"), name: code.user.isEmpty ? "Verification code" : code.user,
-                detail: code.user.isEmpty ? "Apple Passwords" : "Verification code · Apple Passwords", lit: lit) { browser.choose(code) }
+            Row(mark: .symbol("number"), name: code.user.isEmpty ? "验证码" : code.user,
+                detail: code.user.isEmpty ? "Apple 密码" : "验证码 · Apple 密码", lit: lit) { browser.choose(code) }
         case .connect:
-            Row(mark: .symbol("key.icloud"), name: "Connect Apple Passwords…",
-                detail: "Pair once with a code from your Mac", lit: lit) { browser.connectApplePasswords() }
+            Row(mark: .symbol("key.icloud"), name: "连接 Apple 密码…",
+                detail: "用 Mac 上显示的验证码配对一次", lit: lit) { browser.connectApplePasswords() }
         case .offer:
             OfferRow(lit: lit, use: browser.useApplePasswords, never: browser.neverOfferApplePasswords)
         case .contact(let contact):
@@ -145,11 +145,11 @@ struct AccountList: View {
             Row(mark: .symbol("person.crop.circle"), name: contact.title, detail: contact.detail, lit: lit) {
                 browser.choose(contact, alone: NSEvent.modifierFlags.contains(.shift))
             }
-            .help("Fills the form. Shift-click fills only this box.")
+            .help("填写整个表单。Shift 点击只填这一项。")
         case .card(let card):
             // Touch ID first, then the form's card boxes; never the code.
             Row(mark: .symbol("creditcard"), name: card.title, detail: card.detail, lit: lit) { browser.choose(card) }
-                .help("Asks for Touch ID, then fills the card. Type the security code yourself.")
+                .help("先要求 Touch ID，再填入卡片信息。安全码请自行输入。")
         }
     }
 
@@ -166,11 +166,11 @@ struct AccountList: View {
     }
 
     private var footer: String {
-        if !asked.cards.isEmpty { return "Saved in Search · Touch ID to fill" }
-        if contactsOnly { return asked.contacts.allSatisfy { $0.id.hasPrefix("saved-") } ? "Saved in Search" : "From your card in Contacts" }
-        if asked.logins.isEmpty && asked.apple.isEmpty && asked.codes.isEmpty && !asked.appleConnect { return "Passkeys on this Mac" }
-        if asked.logins.isEmpty { return "From Apple Passwords" }
-        return asked.apple.isEmpty ? "From your keychain" : "From your keychain and Apple Passwords"
+        if !asked.cards.isEmpty { return "已保存在 Search · 用 Touch ID 填写" }
+        if contactsOnly { return asked.contacts.allSatisfy { $0.id.hasPrefix("saved-") } ? "已保存在 Search" : "来自联系人中的你的卡片" }
+        if asked.logins.isEmpty && asked.apple.isEmpty && asked.codes.isEmpty && !asked.appleConnect { return "这台 Mac 上的通行密钥" }
+        if asked.logins.isEmpty { return "来自 Apple 密码" }
+        return asked.apple.isEmpty ? "来自你的钥匙串" : "来自你的钥匙串与 Apple 密码"
     }
 
     private enum Mark { case letter(String), symbol(String) }
@@ -211,7 +211,7 @@ struct AccountList: View {
                         Image(systemName: "key")
                             .font(.system(size: 9, weight: .medium))
                             .frame(width: 22)
-                        Text("Use your Apple passwords?")
+                        Text("使用你的 Apple 密码？")
                             .font(.system(size: 11.5))
                             .lineLimit(1)
                         Spacer(minLength: 0)
@@ -220,7 +220,7 @@ struct AccountList: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Turns on Apple Passwords and pairs with a code from your Mac. Settings › Passwords turns it off.")
+                .help("开启 Apple 密码，并用 Mac 上显示的验证码配对。可在「设置 › 密码」中关闭。")
                 Button(action: never) {
                     Image(systemName: "xmark")
                         .font(.system(size: 7.5, weight: .semibold))
@@ -231,8 +231,8 @@ struct AccountList: View {
                 }
                 .buttonStyle(.plain)
                 .onHover { onCross = $0 }
-                .help("Don't offer again")
-                .accessibilityLabel("Don't offer again")
+                .help("不再提示")
+                .accessibilityLabel("不再提示")
             }
             .padding(.leading, 10)
             .padding(.trailing, 8)

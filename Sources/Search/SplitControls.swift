@@ -17,17 +17,17 @@ struct SplitPaneControls: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            Door(icon: "chevron.left", help: "Move Left") { browser.moveInSplit(tab, by: -1) }
+            Door(icon: "chevron.left", help: "左移") { browser.moveInSplit(tab, by: -1) }
                 .disabled(index == 0)
                 .opacity(index == 0 ? 0.35 : 1)
-            Door(icon: "chevron.right", help: "Move Right") { browser.moveInSplit(tab, by: 1) }
+            Door(icon: "chevron.right", help: "右移") { browser.moveInSplit(tab, by: 1) }
                 .disabled(index == count - 1)
                 .opacity(index == count - 1 ? 0.35 : 1)
             // Remove from Split View in the tab's menu; of a pair, the same
             // as Separate Split Tabs.
-            Door(icon: "rectangle.portrait.and.arrow.right", help: "Remove from Split View") { browser.leaveSplit(tab) }
+            Door(icon: "rectangle.portrait.and.arrow.right", help: "从分屏视图中移除") { browser.leaveSplit(tab) }
             // As the row's cross: a grouped page is put away rather than closed.
-            Door(icon: "xmark", help: "Close Tab") { browser.close(tab) }
+            Door(icon: "xmark", help: "关闭标签页") { browser.close(tab) }
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 2)
@@ -56,7 +56,7 @@ struct PaneToolbar: View {
             AddressLine(browser: browser, height: 28, cardAtEnd: true, tab: tab)
                 // Its suggestions hang over the page below.
                 .zIndex(1)
-            Door(icon: "xmark", help: "Close Tab") { browser.close(tab) }
+            Door(icon: "xmark", help: "关闭标签页") { browser.close(tab) }
         }
         .padding(.horizontal, 8)
         .frame(height: PaneToolbar.height)

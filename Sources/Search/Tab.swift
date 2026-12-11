@@ -1527,7 +1527,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         if let worn { return worn }
         if !title.isEmpty { return title }
         if let address { return Address.pretty(address) }
-        return "New Tab"
+        return "新建标签页"
     }
 
     init(shy: Bool = false, bench: Bool = false, configuration: WKWebViewConfiguration? = nil) {
@@ -3104,7 +3104,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     func stop() {
         loadGeneration &+= 1
         if showsMarkdown {
-            if loading { loading = false; failure = "Opening the document was cancelled." }
+            if loading { loading = false; failure = "打开文稿的操作已取消。" }
             return
         }
         web.stopLoading()
@@ -3863,7 +3863,7 @@ final class PageView: WKWebView {
         if let index = menu.items.firstIndex(where: { $0.identifier?.rawValue == "WKMenuItemIdentifierOpenLinkInNewWindow" }) {
             let item = menu.items[index]
             if let front = item.copy() as? NSMenuItem {
-                front.title = "Open Link in New Tab and Go to It"
+                front.title = "在新标签页中打开链接并切换过去"
                 front.keyEquivalentModifierMask = .option
                 front.isAlternate = true
                 menu.insertItem(front, at: index + 1)
@@ -3872,7 +3872,7 @@ final class PageView: WKWebView {
             // as a pair. A copy of WebKit's item, for what WebKit reads off
             // it when the action reaches it.
             if Shared.prefs.splitView, let beside = item.copy() as? NSMenuItem {
-                beside.title = "Open Link in Split View"
+                beside.title = "在分屏视图中打开链接"
                 beside.identifier = NSUserInterfaceItemIdentifier("SearchOpenLinkInSplitView")
                 beside.keyEquivalentModifierMask = []
                 beside.isAlternate = false
@@ -3887,7 +3887,7 @@ final class PageView: WKWebView {
             // after the items above, in a tab that keeps nothing. Not on a
             // private page, where Open Link in New Tab is private already.
             if configuration.websiteDataStore.isPersistent, let shy = item.copy() as? NSMenuItem {
-                shy.title = "Open Link in Private Tab"
+                shy.title = "在隐私标签页中打开链接"
                 shy.identifier = NSUserInterfaceItemIdentifier("SearchOpenLinkInPrivateTab")
                 shy.keyEquivalentModifierMask = []
                 shy.isAlternate = false
@@ -3899,7 +3899,7 @@ final class PageView: WKWebView {
                 menu.insertItem(shy, at: at)
             }
             openLink = (item.target, item.action)
-            item.title = "Open Link in New Tab"
+            item.title = "在新标签页中打开链接"
             item.keyEquivalentModifierMask = []
             item.target = self
             item.action = #selector(openLinkBehind(_:))
@@ -3911,7 +3911,7 @@ final class PageView: WKWebView {
             let item = menu.items[index]
             if let clean = item.copy() as? NSMenuItem {
                 copyLink = (item.target, item.action)
-                clean.title = "Copy Clean Link"
+                clean.title = "拷贝干净链接"
                 clean.identifier = NSUserInterfaceItemIdentifier("SearchCopyCleanLink")
                 clean.target = self
                 clean.action = #selector(copyCleanLink(_:))
@@ -3919,7 +3919,7 @@ final class PageView: WKWebView {
             }
         } else if let url, CleanLink.clean(url) != url,
                   let index = menu.items.firstIndex(where: { $0.identifier?.rawValue == "WKMenuItemIdentifierReload" }) {
-            let clean = NSMenuItem(title: "Copy Clean Link", action: #selector(copyCleanPage(_:)), keyEquivalent: "")
+            let clean = NSMenuItem(title: "拷贝干净链接", action: #selector(copyCleanPage(_:)), keyEquivalent: "")
             clean.identifier = NSUserInterfaceItemIdentifier("SearchCopyCleanLink")
             clean.target = self
             clean.representedObject = url
@@ -3934,7 +3934,7 @@ final class PageView: WKWebView {
            let reload = menu.items.firstIndex(where: { $0.identifier?.rawValue == "WKMenuItemIdentifierReload" }) {
             var at = reload + 1
             if at < menu.items.count, menu.items[at].identifier?.rawValue == "SearchCopyCleanLink" { at += 1 }
-            let item = NSMenuItem(title: bookmarked?() == true ? "Edit Bookmark\u{2026}" : "Bookmark This Page",
+            let item = NSMenuItem(title: bookmarked?() == true ? "Edit Bookmark\u{2026}" : "将此页加入书签",
                                   action: #selector(bookmarkPage(_:)), keyEquivalent: "")
             item.identifier = NSUserInterfaceItemIdentifier("SearchBookmarkPage")
             item.target = self
@@ -3978,7 +3978,7 @@ final class PageView: WKWebView {
             evaluateJavaScript(PageView.selected, in: nil, in: .defaultClient) { [weak self] result in
                 self?.selection = (try? result.get()) as? String ?? ""
             }
-            item.title = "Search with \(name)"
+            item.title = "用 \(name) 搜索"
             item.target = self
             item.action = #selector(searchSelection(_:))
         }
@@ -3997,7 +3997,7 @@ final class PageView: WKWebView {
     func translateItem() -> NSMenuItem? {
         guard PageTranslator.enabled, let on = translating?() else { return nil }
         let language = PageTranslator.name(PageTranslator.code(PageTranslator.preferredTarget))
-        let item = NSMenuItem(title: on ? "Show Original" : "Translate Page to \(language)", action: #selector(translatePage(_:)), keyEquivalent: "")
+        let item = NSMenuItem(title: on ? "显示原文" : "Translate Page to \(language)", action: #selector(translatePage(_:)), keyEquivalent: "")
         item.target = self
         return item
     }
@@ -5491,10 +5491,10 @@ enum PageEnd: Int {
     /// For the log: what to look for there the next time a page gives up.
     var name: String {
         switch self {
-        case .unknown: return "no reason given"
-        case .memory: return "memory limit"
-        case .processor: return "CPU limit"
-        case .asked: return "on request"
+        case .unknown: return "未说明原因"
+        case .memory: return "内存上限"
+        case .processor: return "CPU 上限"
+        case .asked: return "按需"
         case .crash: return "crash"
         }
     }
@@ -5502,8 +5502,8 @@ enum PageEnd: Int {
     /// Over the page, once it has stopped being made again.
     var message: String {
         switch self {
-        case .memory: return "This page kept running out of memory."
-        default: return "This page kept crashing."
+        case .memory: return "此页面反复出现内存不足。"
+        default: return "此页面反复崩溃。"
         }
     }
 }

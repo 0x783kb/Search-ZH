@@ -341,7 +341,7 @@ struct PeekPanel: View {
                         )
                         .shadow(color: .black.opacity(0.25), radius: 30, y: 10)
                     if !browser.peekFill { VStack(spacing: 8) {
-                        Knob("xmark", help: "Close (esc)") { browser.closePeek() }
+                        Knob("xmark", help: "关闭（esc）") { browser.closePeek() }
                         // ⌥ on it keeps the page beside this one, with Split
                         // View on, as the button under it does.
                         Knob("arrow.up.left.and.arrow.down.right", help: "Open as a tab (⌘O or ⌘↩)") {

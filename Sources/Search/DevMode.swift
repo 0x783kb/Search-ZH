@@ -133,7 +133,7 @@ struct DevBar: View {
                     .foregroundStyle(Palette.muted)
                     .padding(.leading, 9)
                     .padding(.trailing, 4)
-                    .help("Developer Mode")
+                    .help("开发者模式")
                 // The whole address, selectable to copy a part of it.
                 Text(url.absoluteString)
                     .font(.system(size: 11, design: .monospaced))
@@ -144,16 +144,16 @@ struct DevBar: View {
                     .frame(maxWidth: 420, alignment: .leading)
                     .padding(.trailing, 6)
                 Divider().frame(height: 14)
-                tool("hammer", "Web Inspector", keys: "view.inspector") { browser.toggleWebInspector() }
-                tool("arrow.clockwise", "Reload Ignoring Cache", keys: "view.reloadOrigin") {
+                tool("hammer", "网页检查器", keys: "view.inspector") { browser.toggleWebInspector() }
+                tool("arrow.clockwise", "忽略缓存重新载入", keys: "view.reloadOrigin") {
                     tab.reload(fromOrigin: true)
                 }
                 tool(noCache ? "externaldrive.fill.badge.xmark" : "externaldrive.badge.xmark",
-                     noCache ? "Cache Off for This Site's Reloads — Turn On" : "Turn Cache Off for This Site's Reloads",
+                     noCache ? "为此网站的重新加载关闭缓存 — 开启" : "为此网站的重新加载关闭缓存",
                      on: noCache) {
                     mode.setSkipsCache(!noCache, for: url)
                 }
-                tool("xmark", "Turn Off Developer Mode for This Site", keys: "view.developerMode") {
+                tool("xmark", "关闭此网站的开发者模式", keys: "view.developerMode") {
                     mode.set(false, for: url, shy: tab.shy)
                 }
                 .padding(.trailing, 3)

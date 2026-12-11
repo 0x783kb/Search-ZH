@@ -492,7 +492,7 @@ final class UserScripts: ObservableObject {
 
             let resolved = file.resolvingSymlinksInPath().standardizedFileURL
             guard resolved.path.hasPrefix(rootPrefix) else {
-                skipped.append(Skipped(id: name, reason: "Link points outside Scripts folder"))
+                skipped.append(Skipped(id: name, reason: "链接指向 Scripts 文件夹之外"))
                 continue
             }
 
@@ -500,7 +500,7 @@ final class UserScripts: ObservableObject {
             guard values?.isRegularFile == true else { continue }
 
             if let size = values?.fileSize, size > sizeLimit {
-                skipped.append(Skipped(id: name, reason: "Larger than 1 MB"))
+                skipped.append(Skipped(id: name, reason: "大于 1 MB"))
                 continue
             }
 
@@ -508,7 +508,7 @@ final class UserScripts: ObservableObject {
                   data.count <= sizeLimit,
                   let source = String(data: data, encoding: .utf8)
             else {
-                skipped.append(Skipped(id: name, reason: "Couldn't read as UTF-8 text"))
+                skipped.append(Skipped(id: name, reason: "无法按 UTF-8 文本读取"))
                 continue
             }
 
@@ -551,15 +551,15 @@ struct UserScriptsControl: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Switch(on: $prefs.userScripts)
-                Pill("Open Folder") { scripts.openFolder() }
+                Pill("打开文件夹") { scripts.openFolder() }
                 if prefs.userScripts {
-                    Pill("Reload") { scripts.reload() }
+                    Pill("重新加载") { scripts.reload() }
                 }
                 Spacer(minLength: 0)
             }
             if prefs.userScripts {
                 if scripts.loaded.isEmpty, scripts.skipped.isEmpty {
-                    Caption("No scripts found. Put .js files with a // @match header in the Scripts folder, then Reload.")
+                    Caption("没有找到脚本。请把带 // @match 头的 .js 文件放入 Scripts 文件夹，然后重新加载。")
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(scripts.loaded) { item in
@@ -581,7 +581,7 @@ struct UserScriptsControl: View {
                                     .font(.system(size: 11, design: .monospaced))
                                     .foregroundStyle(Palette.muted)
                                     .lineLimit(1)
-                                Text("Skipped: \(item.reason)")
+                                Text("已跳过：\(item.reason)")
                                     .font(.system(size: 11))
                                     .foregroundStyle(Palette.muted)
                                     .lineLimit(1)

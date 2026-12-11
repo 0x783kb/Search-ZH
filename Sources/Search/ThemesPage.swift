@@ -38,7 +38,7 @@ struct ThemesPage: View {
 
             switch family {
             case .off:
-                Text("The blank tab stays plain.")
+                Text("空白标签页保持简洁。")
                     .font(.system(size: 12)).foregroundStyle(Palette.muted)
             case .solid:
                 solid
@@ -79,7 +79,7 @@ struct ThemesPage: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(Palette.ground)
                 .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
-                .overlay(Text("Search or enter address")
+                .overlay(Text("搜索或输入地址")
                     .font(.system(size: 11)).foregroundStyle(Palette.muted))
                 .frame(width: 220, height: 30)
             tabs(side: side, right: right)
@@ -192,9 +192,9 @@ struct ThemesPage: View {
                                                        ? Palette.ink : Palette.hairline, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Colour \(hex)")
+                .accessibilityLabel("颜色 \(hex)")
             }
-            ColorPicker("Colour", selection: Binding(
+            ColorPicker("颜色", selection: Binding(
                 get: { Color(hex: prefs.homeTuning.solid) },
                 set: { prefs.homeTuning.solid = $0.hex; prefs.homeTheme = .solid }), supportsOpacity: false)
         }
@@ -214,14 +214,14 @@ struct ThemesPage: View {
                 }
             })
             HStack(spacing: 16) {
-                ColorPicker("From", selection: Binding(
+                ColorPicker("起始色", selection: Binding(
                     get: { Color(hex: prefs.homeTuning.gradientA) },
                     set: { prefs.homeTuning.gradientA = $0.hex; prefs.homeTheme = .gradient }), supportsOpacity: false)
-                ColorPicker("To", selection: Binding(
+                ColorPicker("结束色", selection: Binding(
                     get: { Color(hex: prefs.homeTuning.gradientB) },
                     set: { prefs.homeTuning.gradientB = $0.hex; prefs.homeTheme = .gradient }), supportsOpacity: false)
             }
-            ThemeSlider(title: "Angle", value: prefs.homeTuning.angle, range: 0...360, unit: "°") {
+            ThemeSlider(title: "角度", value: prefs.homeTuning.angle, range: 0...360, unit: "°") {
                 prefs.homeTuning.angle = $0
                 prefs.homeTheme = .gradient
             }
@@ -241,7 +241,7 @@ struct ThemesPage: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
             VStack(alignment: .leading, spacing: 8) {
-                Pill("Choose Image…") {
+                Pill("选择图片…") {
                     // Cancelled, or not copied: what was there stays.
                     guard let kept = HomeTheme.choose() else { return }
                     let old = prefs.homeThemeImage
@@ -250,13 +250,13 @@ struct ThemesPage: View {
                     prefs.homeTheme = .custom
                 }
                 if prefs.homeThemeImage != nil {
-                    Pill("Remove") {
+                    Pill("移除") {
                         HomeTheme.forget(prefs.homeThemeImage)
                         prefs.homeThemeImage = nil
                         if prefs.homeTheme == .custom { prefs.homeTheme = .off }
                     }
                 }
-                Text("A copy is kept inside Search.")
+                Text("Search 内部会保留一份副本。")
                     .font(.system(size: 11)).foregroundStyle(Palette.muted)
             }
         }
@@ -267,7 +267,7 @@ struct ThemesPage: View {
     @ViewBuilder
     private var sliders: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ThemeSlider(title: "Intensity", value: prefs.homeTuning.intensity * 100, range: 0...100, unit: "%") {
+            ThemeSlider(title: "强度", value: prefs.homeTuning.intensity * 100, range: 0...100, unit: "%") {
                 prefs.homeTuning.intensity = $0 / 100
             }
         }
@@ -276,10 +276,10 @@ struct ThemesPage: View {
     private var behindSwitch: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Show behind the tabs")
+                Text("显示在标签页后方")
                     .font(.system(size: 12.5))
                     .foregroundStyle(Palette.ink)
-                Text("Extends the background behind the sidebar or tab bar on a blank tab.")
+                Text("在空白标签页上将背景延伸至边栏或标签栏后方。")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
             }
